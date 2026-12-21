@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Inscribe: make any file permanent</title>
+    <meta name="description" content="Make any file permanent. Fingerprint it on your device, price every chain side by side, keep the proof." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='14' height='14' fill='white' stroke='black' stroke-width='2'/><rect x='5' y='5' width='6' height='6' fill='black'/></svg>" />
+    <title>inscribe: permanent file studio</title>
+    <script>
+      // Apply the saved theme before first paint, so night mode never flashes white.
+      try {
+        if (localStorage.getItem('theme') === 'night') {
+          document.documentElement.dataset.theme = 'night';
+          document.querySelector('meta[name=theme-color]').content = '#0b0b0b';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

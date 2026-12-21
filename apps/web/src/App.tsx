@@ -1,13 +1,17 @@
 import { fingerprint, type Fingerprint } from '@inscribe/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { anchorFingerprint, getQuotes, type JsonQuote, type QuoteResponse, type Tier } from './api';
+import { Rule, Spinner, costBar, gradeMeter } from './ascii';
+import { BRAND, REPO_URL, TAGLINE } from './brand';
 import { base64ToBytes, downloadBytes, formatAmount, formatBytes, formatUsd } from './format';
+import { useTheme } from './theme';
 
 type Status = { kind: 'idle' } | { kind: 'busy'; label: string } | { kind: 'error'; message: string };
 
-const TIER_LABELS: Record<Tier, string> = { economy: 'Economy', normal: 'Normal', fast: 'Fast' };
+const TIERS: Tier[] = ['economy', 'normal', 'fast'];
 
 export function App() {
+  const { theme, toggle } = useTheme();
   const [file, setFile] = useState<File | null>(null);
   const [fp, setFp] = useState<Fingerprint | null>(null);
   const [tier, setTier] = useState<Tier>('normal');
@@ -15,26 +19,27 @@ export function App() {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [anchoring, setAnchoring] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const onFile = useCallback(async (f: File) => {
     setFile(f);
     setFp(null);
     setQuotes(null);
-    setStatus({ kind: 'busy', label: 'Fingerprinting in your browser…' });
+    setStatus({ kind: 'busy', label: 'fingerprinting on this device' });
     try {
       const bytes = new Uint8Array(await f.arrayBuffer());
       setFp(await fingerprint(bytes, { name: f.name, mimeType: f.type }));
       setStatus({ kind: 'idle' });
     } catch (err) {
-      setStatus({ kind: 'error', message: `Could not read the file: ${(err as Error).message}` });
+      setStatus({ kind: 'error', message: `could not read the file: ${(err as Error).message}` });
     }
   }, []);
 
   useEffect(() => {
     if (!fp) return;
     let cancelled = false;
-    setStatus({ kind: 'busy', label: 'Pricing every route…' });
+    setStatus({ kind: 'busy', label: 'pricing every route' });
     getQuotes({ sizeBytes: fp.sizeBytes, zeroBytes: fp.zeroBytes, mimeType: fp.mimeType, tier })
       .then((q) => {
         if (cancelled) return;
@@ -47,6 +52,13 @@ export function App() {
     };
   }, [fp, tier]);
 
+  const copyHash = async () => {
+    if (!fp) return;
+    await navigator.clipboard.writeText(fp.sha256);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   const getProof = async () => {
     if (!fp) return;
     setAnchoring(true);
@@ -54,25 +66,36 @@ export function App() {
       const r = await anchorFingerprint(fp.sha256);
       downloadBytes(base64ToBytes(r.ots), `${fp.name ?? fp.sha256}.ots`);
     } catch (err) {
-      setStatus({ kind: 'error', message: `Timestamp failed: ${(err as Error).message}` });
+      setStatus({ kind: 'error', message: `timestamp failed: ${(err as Error).message}` });
     } finally {
       setAnchoring(false);
     }
   };
 
-  const fallbackSources = quotes
-    ? Object.entries(quotes.sources).filter(([, s]) => s === 'fallback').map(([n]) => n)
-    : [];
+  const sources = quotes ? Object.entries(quotes.sources) : [];
+  const estimated = sources.filter(([, s]) => s === 'fallback').map(([n]) => n);
+  const maxTotal = quotes ? Math.max(...quotes.quotes.filter((q) => q.fits).map((q) => q.totalUsd)) : 0;
 
   return (
-    <main>
-      <header>
-        <h1>Inscribe</h1>
-        <p className="lead">Make any file permanent and public. Compare every chain, see the real price, keep the proof.</p>
+    <div className="page">
+      <header className="top">
+        <a className="logo" href="/" aria-label={`${BRAND} home`}>
+          <span className="logo-mark">[■]</span> {BRAND}
+          <span className="cursor" aria-hidden>
+            _
+          </span>
+        </a>
+        <button className="btn" onClick={toggle} aria-label={`switch to ${theme === 'day' ? 'night' : 'day'} mode`}>
+          {theme === 'day' ? 'night' : 'day'}
+        </button>
       </header>
+      <p className="tagline">
+        <span className="dim">&gt;</span> {TAGLINE}. fingerprint · price · inscribe.
+      </p>
 
+      <Rule index="01" label="drop" />
       <section
-        className={`drop ${dragging ? 'drop--active' : ''}`}
+        className={`drop${dragging ? ' drop--on' : ''}`}
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
@@ -87,6 +110,7 @@ export function App() {
         }}
         role="button"
         tabIndex={0}
+        aria-label="choose a file"
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
       >
         <input
@@ -98,105 +122,183 @@ export function App() {
             if (f) void onFile(f);
           }}
         />
-        <strong>{file ? file.name : 'Drop a file here'}</strong>
-        <span>{file ? 'Drop another file to replace it' : 'or click to choose one. It is hashed on your device and never uploaded.'}</span>
+        {file ? (
+          <>
+            <span className="drop-main">
+              [*] {file.name} <span className="dim">{formatBytes(file.size)}</span>
+            </span>
+            <span className="dim">drop another file to replace it</span>
+          </>
+        ) : (
+          <>
+            <span className="drop-main">[+] drop a file here</span>
+            <span className="dim">or click to choose. it is hashed on this device and never uploaded.</span>
+          </>
+        )}
       </section>
 
-      {status.kind === 'busy' && <p className="status">{status.label}</p>}
-      {status.kind === 'error' && <p className="status status--error">{status.message}</p>}
+      {status.kind !== 'idle' && (
+        <p className={`status${status.kind === 'error' ? ' status--err' : ''}`} role="status" aria-live="polite">
+          {status.kind === 'busy' ? (
+            <>
+              <Spinner /> {status.label}
+            </>
+          ) : (
+            <>! {status.message}</>
+          )}
+        </p>
+      )}
 
       {fp && (
-        <section className="card">
-          <h2>Fingerprint</h2>
-          <dl className="facts">
-            <dt>SHA-256</dt>
+        <>
+          <Rule index="02" label="fingerprint" />
+          <dl className="kv">
+            <dt>sha256</dt>
             <dd>
-              <code>{fp.sha256}</code>
-              <button className="link" onClick={() => navigator.clipboard.writeText(fp.sha256)}>
-                Copy
+              <code className="hash">{fp.sha256}</code>{' '}
+              <button className="btn btn--inline" onClick={copyHash}>
+                {copied ? 'copied' : 'copy'}
               </button>
             </dd>
-            <dt>Size</dt>
-            <dd>{formatBytes(fp.sizeBytes)} ({fp.sizeBytes.toLocaleString('en-US')} bytes)</dd>
-            <dt>Type</dt>
+            <dt>size</dt>
+            <dd>
+              {formatBytes(fp.sizeBytes)} <span className="dim">({fp.sizeBytes.toLocaleString('en-US')} bytes)</span>
+            </dd>
+            <dt>type</dt>
             <dd>{fp.mimeType}</dd>
           </dl>
-        </section>
+        </>
       )}
 
       {quotes && (
-        <section>
-          <div className="routes-head">
-            <h2>Routes</h2>
-            <div className="tiers" role="radiogroup" aria-label="Confirmation speed">
-              {(Object.keys(TIER_LABELS) as Tier[]).map((t) => (
-                <button key={t} role="radio" aria-checked={tier === t} className={tier === t ? 'on' : ''} onClick={() => setTier(t)}>
-                  {TIER_LABELS[t]}
+        <>
+          <Rule index="03" label="routes" />
+          <div className="controls">
+            <div className="tiers" role="radiogroup" aria-label="confirmation speed">
+              <span className="dim">speed</span>
+              {TIERS.map((t) => (
+                <button key={t} role="radio" aria-checked={tier === t} className="radio" onClick={() => setTier(t)}>
+                  {tier === t ? '(*)' : '( )'} {t}
                 </button>
               ))}
             </div>
+            <span className="dim">
+              locked until {new Date(quotes.lockedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              {' · '}live {sources.length - estimated.length}/{sources.length}
+            </span>
           </div>
-          <p className="muted">
-            Prices locked until {new Date(quotes.lockedUntil).toLocaleTimeString()}. Speed tiers apply to Bitcoin and Litecoin.
-          </p>
-          {fallbackSources.length > 0 && (
-            <p className="status status--warn">
-              Live data unavailable for {fallbackSources.join(', ')}: those prices are rough estimates.
-            </p>
+          {estimated.length > 0 && (
+            <p className="note">! estimated, no live data: {estimated.join(', ')}</p>
           )}
-          <div className="routes">
+
+          <div className="table" role="table" aria-label="routes and prices">
+            <div className="row row--head" role="row">
+              <span role="columnheader">route</span>
+              <span role="columnheader">permanence</span>
+              <span role="columnheader">cost</span>
+              <span role="columnheader" className="num">
+                total
+              </span>
+              <span role="columnheader" />
+            </div>
             {quotes.quotes.map((q) => (
-              <RouteCard key={q.route} q={q} onProof={getProof} anchoring={anchoring} />
+              <RouteRow key={q.route} q={q} max={maxTotal} onProof={getProof} anchoring={anchoring} />
             ))}
           </div>
-        </section>
+        </>
       )}
 
-      <footer>
-        Anything inscribed publicly can never be deleted, by you or by us. Inscribing opens in phase 1; this build
-        prices every route and issues free timestamp proofs.
+      <footer className="foot">
+        <Rule />
+        <p>anything inscribed publicly can never be deleted. not by you, not by us.</p>
+        <p className="dim">
+          phase 0 · prices every route · free timestamp proofs ·{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            source
+          </a>
+        </p>
       </footer>
-    </main>
+    </div>
   );
 }
 
-function RouteCard({ q, onProof, anchoring }: { q: JsonQuote; onProof: () => void; anchoring: boolean }) {
+function RouteRow({
+  q,
+  max,
+  onProof,
+  anchoring,
+}: {
+  q: JsonQuote;
+  max: number;
+  onProof: () => void;
+  anchoring: boolean;
+}) {
+  const [open, setOpen] = useState(false);
   const isAnchor = q.route === 'anchor';
+
   return (
-    <article className={`route ${q.fits ? '' : 'route--off'}`}>
-      <div className="route-top">
-        <h3>{q.info.name}</h3>
-        <span className={`grade grade--${q.info.grade.replace('+', 'p').replace('-', 'm')}`} title="Permanence grade">
-          {q.info.grade}
+    <div className={`route${q.fits ? '' : ' route--off'}${open ? ' route--open' : ''}`} role="rowgroup">
+      <div className="row" role="row">
+        <button className="route-name" role="cell" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <span className="dim">{open ? '-' : '+'}</span> {q.info.name.toLowerCase()}
+        </button>
+        <span role="cell" title={`permanence grade ${q.info.grade}`}>
+          <span className="grade">{q.info.grade.padEnd(2, ' ')}</span> {gradeMeter(q.info.grade)}
+        </span>
+        <span role="cell" className="bar" aria-hidden>
+          {q.fits ? costBar(q.totalUsd, max) : '··········'}
+        </span>
+        <span role="cell" className="num total">
+          {q.fits ? formatUsd(q.totalUsd).toLowerCase() : 'too big'}
+        </span>
+        <span role="cell" className="action">
+          {isAnchor ? (
+            <button className="btn btn--solid" onClick={onProof} disabled={anchoring}>
+              {anchoring ? 'working' : 'get proof'}
+            </button>
+          ) : (
+            <span className="dim">{q.info.phase === 1 ? 'phase 1' : 'phase 2'}</span>
+          )}
         </span>
       </div>
-      <p className="price">{q.fits ? formatUsd(q.totalUsd) : 'Does not fit'}</p>
-      {q.fits ? (
-        <ul className="breakdown">
-          <li>
-            Network: {formatAmount(q.network)} ({formatUsd(q.networkUsd)})
-          </li>
-          {q.serviceFeeUsd > 0 && <li>Inscribe fee: {formatUsd(q.serviceFeeUsd)}</li>}
-          {q.postage && (
-            <li>
-              Postage kept in your inscription: {formatAmount(q.postage)} ({formatUsd(q.postageUsd)})
-            </li>
+      {open && (
+        <div className="details">
+          {q.fits ? (
+            <>
+              <p>
+                <span className="dim">network </span>
+                {formatAmount(q.network)} <span className="dim">≈ {formatUsd(q.networkUsd)}</span>
+              </p>
+              {q.serviceFeeUsd > 0 && (
+                <p>
+                  <span className="dim">service </span>
+                  {formatUsd(q.serviceFeeUsd)}
+                </p>
+              )}
+              {q.postage && (
+                <p>
+                  <span className="dim">postage </span>
+                  {formatAmount(q.postage)} <span className="dim">stays in your inscription</span>
+                </p>
+              )}
+              <p>
+                <span className="dim">math </span>
+                {q.detail}
+              </p>
+            </>
+          ) : (
+            <p>{q.reason}</p>
           )}
-          <li className="muted">{q.detail}</li>
-        </ul>
-      ) : (
-        <p className="muted">{q.reason}</p>
+          <p>
+            <span className="dim">stores </span>
+            {q.info.storesFile ? 'the whole file' : 'only the fingerprint'}
+          </p>
+          <p>
+            <span className="dim">relies on </span>
+            {q.info.dependsOn.toLowerCase()}
+          </p>
+        </div>
       )}
-      <p className="depends">
-        {q.info.storesFile ? 'Stores the whole file.' : 'Stores only the fingerprint.'} Depends on: {q.info.dependsOn}
-      </p>
-      {isAnchor ? (
-        <button className="primary" onClick={onProof} disabled={anchoring}>
-          {anchoring ? 'Requesting proof…' : 'Get free proof (.ots)'}
-        </button>
-      ) : (
-        <button disabled>{q.info.phase === 1 ? 'Inscribing opens in phase 1' : 'Coming in phase 2'}</button>
-      )}
-    </article>
+    </div>
   );
 }

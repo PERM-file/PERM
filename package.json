@@ -10,7 +10,8 @@
     "dev": "pnpm --parallel --filter @inscribe/api --filter @inscribe/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "start": "node apps/api/dist/server.js"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -12,6 +12,7 @@ import {
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { getConditions, type ConditionsSnapshot } from './oracles.js';
+import { staticSite } from './static.js';
 
 type Deps = {
   conditions: () => Promise<ConditionsSnapshot>;
@@ -27,8 +28,14 @@ function toBase64(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('base64');
 }
 
-export function createApp(deps: Deps = { conditions: getConditions, submit: submitToCalendar }) {
-  const app = new Hono().basePath('/api');
+const defaultDeps: Deps = { conditions: getConditions, submit: submitToCalendar };
+
+/**
+ * The whole service: the JSON API under /api and, when a web build folder is
+ * given, the studio on every other path.
+ */
+export function createApp(deps: Deps = defaultDeps, opts: { staticDir?: string } = {}) {
+  const app = new Hono();
   app.use('*', cors());
 
   app.get('/health', (c) => c.json({ ok: true }));
@@ -98,5 +105,10 @@ export function createApp(deps: Deps = { conditions: getConditions, submit: subm
     }
   });
 
-  return app;
+  app.notFound((c) => c.json({ error: 'Not found' }, 404));
+
+  const root = new Hono();
+  root.route('/api', app);
+  if (opts.staticDir) root.get('*', staticSite(opts.staticDir));
+  return root;
 }
