@@ -1,0 +1,98 @@
+# Inscribe
+
+Make any file permanent and public. Inscribe is an open-source studio that fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
+
+> Anything inscribed publicly can never be deleted. Not by you, and not by us.
+
+## Status: phase 0 (foundations)
+
+| Works now | Next (phase 1, MVP) |
+| --- | --- |
+| SHA-256 fingerprinting in the browser; the file never leaves your device | Inscribing on Bitcoin, Arweave and Litecoin through wallet connect |
+| Live, all-in quotes for 7 routes, with permanence grades and size checks | Optional in-browser encryption and receipts |
+| Free OpenTimestamps proofs (`.ots`), anchored to Bitcoin | Pre-broadcast safety scanning |
+
+## Routes
+
+| Route | Grade | Max per item | Phase |
+| --- | --- | --- | --- |
+| Fingerprint anchor (OpenTimestamps) | A | any size (hash only) | 0 |
+| Bitcoin Ordinals | A | 390 KB | 1 |
+| Arweave | A− | no practical limit | 1 |
+| Litecoin Ordinals | A− | 390 KB | 1 |
+| Dogecoin Doginals | B+ | 400 KB | 2 |
+| BSV 1Sat Ordinals | B | 10 MB | 2 |
+| Ethereum L1 calldata | B | 125 KB | 2 |
+
+Grades describe how permanent a route is and what that depends on; see `packages/core/src/routes/catalog.ts`.
+
+## Repository layout
+
+```
+packages/core   Fingerprinting, route catalog, cost formulas, OpenTimestamps proof builder
+apps/api        Hono API: fee and price oracles, /quote, /anchor
+apps/web        Vite + React studio
+```
+
+## Quick start
+
+Requires Node 22+ and pnpm 10.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+The studio runs at http://localhost:5173 and the API at http://localhost:8787/api. Copy `apps/api/.env.example` to `apps/api/.env` to change ports or fee settings.
+
+```bash
+pnpm test && pnpm typecheck && pnpm build
+```
+
+## API
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| GET | `/api/routes` | none | The route catalog |
+| POST | `/api/quote` | `{ sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }` | Quotes for every route, which sources were live, and a 10-minute price lock |
+| POST | `/api/anchor` | `{ sha256 }` | A pending OpenTimestamps proof, base64-encoded |
+
+Only facts about a file (size, type, zero-byte count, hash) are sent to the API, never the file.
+
+### How prices are built
+
+- **Bitcoin, Litecoin:** commit and reveal vbytes × the mempool fee rate for the chosen speed tier ([mempool.space](https://mempool.space), [litecoinspace.org](https://litecoinspace.org)), plus 10,000 units of postage that stay in the inscription.
+- **Arweave:** the ArDrive Turbo price for the byte count, paid once.
+- **Ethereum:** calldata gas under EIP-7623 × the current gas price from JSON-RPC.
+- **Dogecoin, BSV:** configured fee rates (`DOGE_KOINU_PER_KB`, `BSV_SAT_PER_KB`) until live sources are wired in.
+- **USD:** CoinGecko prices.
+- **Service fee:** the greater of $1 or 10% of the network cost, 25% off when paid in the token; fingerprint anchors are free.
+
+If a live source is unreachable, the API uses a fallback value and the studio warns that the price is a rough estimate.
+
+### Verifying a proof
+
+`.ots` files are standard OpenTimestamps proofs. They start as pending and complete once the calendar's transaction confirms in Bitcoin, usually within a few hours:
+
+```bash
+pip install opentimestamps-client
+```
+
+```bash
+ots upgrade yourfile.ots && ots verify yourfile.ots
+```
+
+## Before launch: estimates to verify
+
+The roadmap's first gate is that quotes land within 5% of actual fees on testnet. These constants are marked `ASSUMPTION` in `packages/core/src/routes/estimators.ts` and need checking against real transactions:
+
+- Ordinals witness overhead (signature, control block, envelope framing)
+- Doginals bytes per chained transaction and per-transaction overhead
+- BSV transaction overhead and the default fee rate
+
+## License
+
+[MIT](LICENSE)

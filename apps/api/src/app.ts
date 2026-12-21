@@ -1,0 +1,102 @@
+import {
+  QUOTE_LOCK_MS,
+  ROUTES,
+  buildOtsFile,
+  fromHex,
+  prepareOtsSubmission,
+  quoteAll,
+  submitToCalendar,
+  type Amount,
+  type Tier,
+} from '@inscribe/core';
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import { getConditions, type ConditionsSnapshot } from './oracles.js';
+
+type Deps = {
+  conditions: () => Promise<ConditionsSnapshot>;
+  submit: typeof submitToCalendar;
+};
+
+const TIERS: Tier[] = ['economy', 'normal', 'fast'];
+
+/** bigint is not JSON: amounts go out as decimal strings in base units. */
+const amountJson = (a: Amount) => ({ value: a.value.toString(), decimals: a.decimals, symbol: a.symbol });
+
+function toBase64(bytes: Uint8Array): string {
+  return Buffer.from(bytes).toString('base64');
+}
+
+export function createApp(deps: Deps = { conditions: getConditions, submit: submitToCalendar }) {
+  const app = new Hono().basePath('/api');
+  app.use('*', cors());
+
+  app.get('/health', (c) => c.json({ ok: true }));
+
+  app.get('/routes', (c) => c.json({ routes: Object.values(ROUTES) }));
+
+  /**
+   * POST /api/quote
+   * Body: { sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }
+   * Only facts about the file are sent, never the file.
+   */
+  app.post('/quote', async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const sizeBytes = Number(body?.sizeBytes);
+    if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) {
+      return c.json({ error: 'sizeBytes must be a positive integer' }, 400);
+    }
+    const zeroBytes = body?.zeroBytes === undefined ? undefined : Number(body.zeroBytes);
+    if (zeroBytes !== undefined && (!Number.isSafeInteger(zeroBytes) || zeroBytes < 0 || zeroBytes > sizeBytes)) {
+      return c.json({ error: 'zeroBytes must be an integer between 0 and sizeBytes' }, 400);
+    }
+    const tier: Tier = TIERS.includes(body?.tier) ? body.tier : 'normal';
+    const mimeType = typeof body?.mimeType === 'string' && body.mimeType ? body.mimeType.slice(0, 255) : 'application/octet-stream';
+
+    const snapshot = await deps.conditions();
+    const quotes = quoteAll({ sizeBytes, zeroBytes, mimeType }, snapshot.conditions, {
+      tier,
+      payInToken: body?.payInToken === true,
+    });
+
+    return c.json({
+      tier,
+      quotes: quotes.map((q) => ({
+        ...q,
+        network: amountJson(q.network),
+        postage: q.postage ? amountJson(q.postage) : undefined,
+      })),
+      sources: snapshot.sources,
+      fetchedAt: snapshot.fetchedAt,
+      lockedUntil: new Date(Date.now() + QUOTE_LOCK_MS).toISOString(),
+    });
+  });
+
+  /**
+   * POST /api/anchor
+   * Body: { sha256: <64 hex chars> }
+   * Returns a pending OpenTimestamps proof (.ots, base64) for the fingerprint.
+   */
+  app.post('/anchor', async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const hex = typeof body?.sha256 === 'string' ? body.sha256 : '';
+    if (!/^[0-9a-fA-F]{64}$/.test(hex)) {
+      return c.json({ error: 'sha256 must be 64 hex characters' }, 400);
+    }
+    try {
+      const submission = await prepareOtsSubmission(fromHex(hex));
+      const { calendar, timestamp } = await deps.submit(submission.commitment);
+      return c.json({
+        sha256: hex.toLowerCase(),
+        calendar,
+        status: 'pending',
+        ots: toBase64(buildOtsFile(submission, timestamp)),
+        submittedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 502);
+    }
+  });
+
+  return app;
+}
