@@ -1,5 +1,5 @@
 {
-  "name": "@inscribe/api",
+  "name": "@perm/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.13.0",
-    "@inscribe/core": "workspace:*",
+    "@perm/core": "workspace:*",
     "hono": "^4.6.0"
   },
   "devDependencies": {

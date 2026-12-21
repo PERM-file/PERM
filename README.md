@@ -1,8 +1,8 @@
-# Inscribe
+# PERM
 
-Make any file permanent and public. Inscribe is an open-source studio that fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
+Upload once. Keep it forever. PERM is an open-source file host for permanent blockchain storage: it fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
 
-> Anything inscribed publicly can never be deleted. Not by you, and not by us.
+> Anything stored publicly can never be deleted. Not by you, and not by us.
 
 ## Status: phase 0 (foundations)
 

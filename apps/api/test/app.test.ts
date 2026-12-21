@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OTS_HEADER_MAGIC } from '@inscribe/core';
+import { OTS_HEADER_MAGIC } from '@perm/core';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { FALLBACK, type ConditionsSnapshot } from '../src/oracles.js';

@@ -2,7 +2,7 @@ import { countZeroBytes, sha256Hex } from './bytes.js';
 import type { FileFacts } from './routes/types.js';
 
 /**
- * A file's fingerprint: everything Inscribe needs to price and prove a file,
+ * A file's fingerprint: everything PERM needs to price and prove a file,
  * computed locally. The file's bytes never leave the user's device for this.
  */
 export interface Fingerprint extends FileFacts {

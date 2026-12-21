@@ -1,4 +1,4 @@
-import type { AssetSymbol, NetworkConditions, Tier } from '@inscribe/core';
+import type { AssetSymbol, NetworkConditions, Tier } from '@perm/core';
 
 /**
  * Fee and price oracles. Each source is fetched independently; when one

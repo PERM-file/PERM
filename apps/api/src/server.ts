@@ -22,7 +22,7 @@ const server = createAdaptorServer({ fetch: app.fetch });
 
 server.on('listening', () => {
   const { address, port: bound } = server.address() as AddressInfo;
-  console.log(`Inscribe listening on ${address}:${bound}`);
+  console.log(`PERM listening on ${address}:${bound}`);
 });
 
 function listen(i: number) {

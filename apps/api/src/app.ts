@@ -8,7 +8,7 @@ import {
   submitToCalendar,
   type Amount,
   type Tier,
-} from '@inscribe/core';
+} from '@perm/core';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { getConditions, type ConditionsSnapshot } from './oracles.js';

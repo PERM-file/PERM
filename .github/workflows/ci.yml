@@ -25,10 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the production image
-        run: docker build -t inscribe .
+        run: docker build -t perm .
       - name: Smoke-test the image
         run: |
-          docker run -d --name app -p 8080:8080 -e PORT=8080 inscribe
+          docker run -d --name app -p 8080:8080 -e PORT=8080 perm
           for i in $(seq 1 20); do curl -fs localhost:8080/api/health && break; sleep 1; done
           curl -fs localhost:8080/api/health
           curl -fs localhost:8080/ | grep -q '<div id="root">'

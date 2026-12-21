@@ -1,9 +1,9 @@
 {
-  "name": "@inscribe/core",
+  "name": "@perm/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Fingerprinting, route definitions and cost formulas for Inscribe.",
+  "description": "Fingerprinting, route definitions and cost formulas for PERM.",
   "exports": {
     ".": "./src/index.ts"
   },
