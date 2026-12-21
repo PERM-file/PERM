@@ -118,6 +118,10 @@ The roadmap's first gate is that quotes land within 5% of actual fees on testnet
 - Doginals bytes per chained transaction and per-transaction overhead
 - BSV transaction overhead and the default fee rate
 
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE)
