@@ -11,6 +11,7 @@ Upload once. Keep it forever. PERM is an open-source file host for permanent blo
 | SHA-256 fingerprinting in the browser; the file never leaves your device | Inscribing on Bitcoin, Arweave and Litecoin through wallet connect |
 | Live, all-in quotes for 7 routes, with permanence grades and size checks | Optional in-browser encryption and receipts |
 | Free OpenTimestamps proofs (`.ots`), anchored to Bitcoin | Pre-broadcast safety scanning |
+| Free permanent storage on Arweave for files up to 105 KiB (off by default, see below) | Paid storage for larger files |
 
 ## Routes
 
@@ -76,6 +77,7 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `BSV_SAT_PER_KB` | `100` | BSV fee rate until a live source is wired in |
 | `PUBLIC_URL` | the request's own address | Site address used in link previews, such as `https://perm.example` |
 | `TRUSTED_PROXIES` | `1` on Railway, else `0` | Proxies that add the visitor's address to `X-Forwarded-For`; used by the rate limits |
+| `ARWEAVE_STORAGE` | off | Set to `on` to offer free Arweave storage for small files. Read "Free Arweave storage" first |
 
 There is no `railway.json`: Railway has deprecated config-as-code files, so the two settings above live in the dashboard.
 
@@ -86,8 +88,24 @@ There is no `railway.json`: Railway has deprecated config-as-code files, so the 
 | GET | `/api/routes` | none | The route catalog |
 | POST | `/api/quote` | `{ sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }` | Quotes for every route, which sources were live, and a 10-minute price lock |
 | POST | `/api/anchor` | `{ sha256 }` | A pending OpenTimestamps proof, base64-encoded |
+| GET | `/api/config` | none | Which features this server offers: `{ arweaveStorage, arweaveFreeBytes }` |
 
 Only facts about a file (size, type, zero-byte count, hash) are sent to the API, never the file.
+
+### Free Arweave storage
+
+Files up to 105 KiB fit the free tier of the [Turbo](https://docs.ar.io/build/upload/turbo-credits) bundler. The browser stores them without a wallet or an account:
+
+1. It makes a one-time secp256k1 key. The key is never stored or sent anywhere.
+2. It signs the file as an [ANS-104](https://github.com/ArweaveTeam/arweave-standards/blob/master/ans/ANS-104.md) data item (`apps/web/src/ans104.ts`, built on `@noble/curves` and `@noble/hashes`). Tests check every item against the reference implementation, `arbundles`.
+3. It posts the item straight to `upload.ardrive.io`. The file never passes through PERM's server.
+4. It reads the copy back from a gateway and compares SHA-256 with the original.
+
+Public tags: `Content-Type`, `App-Name: PERM`, `App-Version` and `File-SHA-256`. The file name is never published.
+
+Turbo meters the free tier per signer and per IP range, at 10 MiB each over a lifetime. A visitor whose network has used its share gets a clear message, with the free proof offered instead.
+
+**Off by default.** Stored files can never be removed, and PERM does not yet scan files before they are stored (phase 1: pre-broadcast safety scanning). Turn `ARWEAVE_STORAGE` on only once you accept that, for example for a closed test.
 
 ### How prices are built
 
@@ -122,9 +140,11 @@ The roadmap's first gate is that quotes land within 5% of actual fees on testnet
 
 ## Security
 
+- Free Arweave storage asks the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it.
+
 - The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.
 - Rate limits per visitor: 10 free proofs a minute and 200 a day, 60 quotes a minute. Free proofs are also capped at 3,000 an hour across all visitors, to protect the public timestamp calendars.
-- Every response carries a strict Content Security Policy: code, styles, images and API calls load from PERM's own origin only.
+- Every response carries a strict Content Security Policy. Code, styles and images load from PERM's own origin only. API calls are limited to PERM itself, Turbo's upload service and the two Arweave gateways (including their per-item sandbox subdomains).
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

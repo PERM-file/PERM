@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { anchorFingerprint, getQuotes, type QuoteResponse, type Tier } from './api';
+import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
 import { BRAND, LOGO, REPO_URL, TAGLINE } from './brand';
 import { Faq } from './faq';
@@ -7,10 +7,12 @@ import { base64ToBytes, downloadBytes, formatBytes, formatUsd } from './format';
 import { hashFile, type FileFacts } from './hash';
 import { AllNetworks } from './networks';
 import { keepOptions, type KeepOption } from './options';
+import { permalink, receiptJson, storeOnArweave, verifyStored, type StoredFile } from './store';
 import { useTheme } from './theme';
 
 type Step = 'upload' | 'choose' | 'done';
 type Proof = { bytes: Uint8Array; filename: string };
+type Result = { kind: 'proof'; proof: Proof } | { kind: 'stored'; stored: StoredFile };
 
 export function App() {
   const { theme, toggle } = useTheme();
@@ -21,16 +23,23 @@ export function App() {
   const [quotes, setQuotes] = useState<QuoteResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
-  const [proof, setProof] = useState<Proof | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [storing, setStoring] = useState(false);
+  const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0 });
   const [showAll, setShowAll] = useState(false);
 
-  const step: Step = proof ? 'done' : file ? 'choose' : 'upload';
+  const step: Step = result ? 'done' : file ? 'choose' : 'upload';
+
+  useEffect(() => {
+    getConfig().then(setConfig);
+  }, []);
 
   const reset = () => {
     setFile(null);
     setFacts(null);
     setQuotes(null);
-    setProof(null);
+    setResult(null);
+    setStoring(false);
     setError(null);
     setShowAll(false);
     window.scrollTo({ top: 0 });
@@ -69,12 +78,29 @@ export function App() {
       const r = await anchorFingerprint(facts.sha256);
       const p = { bytes: base64ToBytes(r.ots), filename: `${facts.name}.ots` };
       downloadBytes(p.bytes, p.filename);
-      setProof(p);
+      setResult({ kind: 'proof', proof: p });
       window.scrollTo({ top: 0 });
     } catch (err) {
       setError(`the proof could not be created: ${(err as Error).message}. please try again.`);
     } finally {
       setWorking(false);
+    }
+  };
+
+  const store = async () => {
+    if (!file || !facts) return;
+    setWorking(true);
+    setStoring(true);
+    setError(null);
+    try {
+      const stored = await storeOnArweave(file, facts);
+      setResult({ kind: 'stored', stored });
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      setError(storeError(err));
+    } finally {
+      setWorking(false);
+      setStoring(false);
     }
   };
 
@@ -143,8 +169,15 @@ export function App() {
               {quotes && (
                 <>
                   <div className="options">
-                    {keepOptions(quotes.quotes).map((o) => (
-                      <OptionCard key={o.key} o={o} onProof={getProof} working={working} />
+                    {keepOptions(quotes.quotes, config).map((o) => (
+                      <OptionCard
+                        key={o.key}
+                        o={o}
+                        onProof={getProof}
+                        onStore={store}
+                        working={working}
+                        storing={storing}
+                      />
                     ))}
                   </div>
                   <p className="note">
@@ -164,9 +197,8 @@ export function App() {
         </>
       )}
 
-      {step === 'done' && proof && facts && (
-        <Done proof={proof} facts={facts} onAgain={reset} />
-      )}
+      {result?.kind === 'proof' && facts && <Done proof={result.proof} facts={facts} onAgain={reset} />}
+      {result?.kind === 'stored' && <Stored stored={result.stored} onAgain={reset} />}
 
       {step === 'upload' && (
         <>
@@ -361,7 +393,19 @@ function FileCard({
   );
 }
 
-function OptionCard({ o, onProof, working }: { o: KeepOption; onProof: () => void; working: boolean }) {
+function OptionCard({
+  o,
+  onProof,
+  onStore,
+  working,
+  storing,
+}: {
+  o: KeepOption;
+  onProof: () => void;
+  onStore: () => void;
+  working: boolean;
+  storing: boolean;
+}) {
   const free = o.quote.totalUsd === 0;
   return (
     <article className={`option${o.key === 'proof' ? ' option--main' : ''}`}>
@@ -375,19 +419,72 @@ function OptionCard({ o, onProof, working }: { o: KeepOption; onProof: () => voi
       <p className="dim small">
         lasts {gradeMeter(o.quote.info.grade)} {o.quote.info.storesFile ? 'public, can never be deleted' : 'only the fingerprint is published'}
       </p>
-      {o.available ? (
-        <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
-          {working ? 'sealing your proof…' : 'get free proof'}
-        </button>
-      ) : (
+      {!o.available ? (
         <p className="option-soon">
           <span className="btn option-cta" aria-disabled>
             opening soon
           </span>
         </p>
+      ) : o.key === 'proof' ? (
+        <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
+          {working && !storing ? 'sealing your proof…' : 'get free proof'}
+        </button>
+      ) : (
+        <StoreConfirm onStore={onStore} working={working} storing={storing} />
       )}
     </article>
   );
+}
+
+/** Storing is final, so the user confirms both facts before anything leaves the device. */
+function StoreConfirm({ onStore, working, storing }: { onStore: () => void; working: boolean; storing: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [publicOk, setPublicOk] = useState(false);
+  const [rightsOk, setRightsOk] = useState(false);
+
+  if (storing) {
+    return (
+      <p className="status" role="status">
+        <Spinner /> storing your file forever…
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button className="btn btn--solid option-cta" onClick={() => setOpen(true)} disabled={working}>
+        store forever
+      </button>
+    );
+  }
+  return (
+    <div className="confirm">
+      <label className="check">
+        <input type="checkbox" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} />
+        <span>i understand anyone can see this file, and nobody can ever delete it. not even {BRAND}.</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={rightsOk} onChange={(e) => setRightsOk(e.target.checked)} />
+        <span>i have the right to publish this file, and it contains nothing illegal or private about others.</span>
+      </label>
+      <button className="btn btn--solid option-cta" onClick={onStore} disabled={working || !publicOk || !rightsOk}>
+        store forever
+      </button>
+      <button className="link small" onClick={() => setOpen(false)}>
+        cancel
+      </button>
+    </div>
+  );
+}
+
+function storeError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/402|insufficient|balance/i.test(msg)) {
+    return 'the free storage limit was reached for now. please try again later, or get a free proof instead.';
+  }
+  if (/failed to fetch|network/i.test(msg)) {
+    return 'the upload could not reach the storage network. check your connection and try again.';
+  }
+  return `the file could not be stored: ${msg}. nothing was charged. please try again.`;
 }
 
 function Done({ proof, facts, onAgain }: { proof: Proof; facts: FileFacts; onAgain: () => void }) {
@@ -424,6 +521,91 @@ function Done({ proof, facts, onAgain }: { proof: Proof; facts: FileFacts; onAga
         <button className="btn" onClick={() => downloadBytes(proof.bytes, proof.filename)}>
           download again
         </button>
+        <button className="btn btn--solid" onClick={onAgain}>
+          upload another file
+        </button>
+      </div>
+    </section>
+  );
+}
+
+type Check = 'checking' | 'match' | 'mismatch' | 'later';
+
+function Stored({ stored, onAgain }: { stored: StoredFile; onAgain: () => void }) {
+  const link = permalink(stored.id);
+  const [copied, setCopied] = useState(false);
+  const [check, setCheck] = useState<Check>('checking');
+
+  useEffect(() => {
+    let cancelled = false;
+    verifyStored(stored)
+      .then((ok) => !cancelled && setCheck(ok ? 'match' : 'mismatch'))
+      .catch(() => !cancelled && setCheck('later'));
+    return () => {
+      cancelled = true;
+    };
+  }, [stored]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the link is shown in full to copy by hand.
+    }
+  };
+
+  const receipt = () =>
+    downloadBytes(new TextEncoder().encode(receiptJson(stored)), `${stored.name}.perm.json`, 'application/json');
+
+  return (
+    <section className="done" aria-live="polite">
+      <pre className="done-box" aria-hidden>
+        {'+--------------------------------+\n|  done. your file is permanent. |\n+--------------------------------+'}
+      </pre>
+      <h2 className="h2">{stored.name} is stored on arweave, forever.</h2>
+      <p className="dim">this is its permanent link. anyone with it can open the file, today and in a hundred years.</p>
+      <p className="permalink">
+        <a href={link} target="_blank" rel="noreferrer">
+          {link}
+        </a>
+      </p>
+      <div className="done-actions done-actions--tight">
+        <button className="btn" onClick={copy}>
+          {copied ? 'copied' : 'copy link'}
+        </button>
+        <a className="btn" href={link} target="_blank" rel="noreferrer">
+          open
+        </a>
+        <button className="btn" onClick={receipt}>
+          save receipt
+        </button>
+      </div>
+      <ol className="how">
+        <li>
+          <span className="how-n">01</span>
+          <span>
+            {check === 'checking' && (
+              <>
+                <Spinner /> checking that the stored copy matches your file…
+              </>
+            )}
+            {check === 'match' && <>[x] the stored copy matches your file, byte for byte.</>}
+            {check === 'mismatch' && <>! the stored copy does not match your file. please store it again.</>}
+            {check === 'later' && <>the copy is still on its way to the network. the link works within a few minutes.</>}
+          </span>
+        </li>
+        <li>
+          <span className="how-n">02</span>
+          <span>the network settles it into arweave blocks over the next hour. nothing else to do.</span>
+        </li>
+        <li>
+          <span className="how-n">03</span>
+          <span>keep the receipt: it holds the link and the fingerprint anyone can check the file against.</span>
+        </li>
+      </ol>
+      <div className="done-actions">
         <button className="btn btn--solid" onClick={onAgain}>
           upload another file
         </button>

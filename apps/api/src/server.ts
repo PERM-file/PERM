@@ -23,6 +23,7 @@ const app = createApp(undefined, {
   staticDir: hasSite ? staticDir : undefined,
   publicUrl: process.env.PUBLIC_URL || undefined,
   trustedProxies,
+  arweaveStorage: process.env.ARWEAVE_STORAGE === 'on',
 });
 const server = createAdaptorServer({ fetch: app.fetch });
 

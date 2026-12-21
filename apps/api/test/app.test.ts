@@ -126,6 +126,17 @@ describe('share previews', () => {
   });
 });
 
+describe('config', () => {
+  it('keeps Arweave storage off unless switched on', async () => {
+    expect(await (await app.request('/api/config')).json()).toEqual({ arweaveStorage: false, arweaveFreeBytes: 107_520 });
+    const on = createApp(
+      { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) },
+      { arweaveStorage: true },
+    );
+    expect((await (await on.request('/api/config')).json()).arweaveStorage).toBe(true);
+  });
+});
+
 describe('hardening', () => {
   const deps = { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) };
   const sha256 = 'a'.repeat(64);

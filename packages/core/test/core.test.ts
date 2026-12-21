@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ARWEAVE_FREE_BYTES,
   OTS_HEADER_MAGIC,
   ROUTES,
   buildOtsFile,
@@ -81,6 +82,15 @@ describe('route estimators', () => {
   it('prices Arweave linearly per byte', () => {
     const est = estimateRoute('arweave', { sizeBytes: 1 << 30, mimeType: 'x' }, conditions);
     expect(est.network.value).toBe(2_000_000_000_000n);
+  });
+
+  it('stores small files on Arweave for free, with no PERM fee', () => {
+    const small = quoteAll({ sizeBytes: ARWEAVE_FREE_BYTES, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
+    expect(small.free).toBe(true);
+    expect(small.totalUsd).toBe(0);
+    const large = quoteAll({ sizeBytes: ARWEAVE_FREE_BYTES + 1, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
+    expect(large.free).toBeUndefined();
+    expect(large.serviceFeeUsd).toBeGreaterThanOrEqual(1);
   });
 
   it('makes fingerprint anchors free and size-unlimited', () => {

@@ -1,4 +1,4 @@
-import type { JsonQuote } from './api';
+import type { AppConfig, JsonQuote } from './api';
 
 export type OptionKey = 'proof' | 'store' | 'bitcoin';
 
@@ -17,7 +17,7 @@ const TRUSTED = new Set(['A', 'A-']);
  * Turn every network's quote into at most three plain choices:
  * a free proof, the cheapest trusted permanent storage, and Bitcoin.
  */
-export function keepOptions(quotes: JsonQuote[]): KeepOption[] {
+export function keepOptions(quotes: JsonQuote[], config: AppConfig): KeepOption[] {
   const out: KeepOption[] = [];
 
   const proof = quotes.find((q) => q.route === 'anchor');
@@ -35,7 +35,17 @@ export function keepOptions(quotes: JsonQuote[]): KeepOption[] {
   const cheapest = [...storing].sort((a, b) => a.totalUsd - b.totalUsd)[0];
   const bitcoin = storing.find((q) => q.route === 'bitcoin');
 
-  if (cheapest && cheapest.route !== 'bitcoin') {
+  // Small files go to Arweave free of charge, uploaded straight from the browser.
+  const arweave = storing.find((q) => q.route === 'arweave');
+  if (arweave?.free && config.arweaveStorage) {
+    out.push({
+      key: 'store',
+      title: 'permanent storage',
+      lines: ['your file is stored on arweave, public and permanent.', 'free for files up to 105 kb. no wallet needed.'],
+      quote: arweave,
+      available: true,
+    });
+  } else if (cheapest && cheapest.route !== 'bitcoin') {
     out.push({
       key: 'store',
       title: 'permanent storage',

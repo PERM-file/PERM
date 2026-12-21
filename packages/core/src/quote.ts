@@ -47,7 +47,7 @@ export function serviceFeeUsd(
   networkUsd: number,
   payInToken = false,
 ): number {
-  if (!ROUTES[estimate.route].storesFile) return 0;
+  if (!ROUTES[estimate.route].storesFile || estimate.free) return 0;
   const base = Math.max(SERVICE_FEE.minimumUsd, networkUsd * SERVICE_FEE.shareOfNetworkCost);
   return payInToken ? base * (1 - SERVICE_FEE.tokenDiscount) : base;
 }
