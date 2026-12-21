@@ -1,8 +1,8 @@
-# Inscribe
+# PERM
 
-Make any file permanent and public. Inscribe is an open-source studio that fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
+Upload once. Keep it forever. PERM is an open-source file host for permanent blockchain storage: it fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
 
-> Anything inscribed publicly can never be deleted. Not by you, and not by us.
+> Anything stored publicly can never be deleted. Not by you, and not by us.
 
 ## Status: phase 0 (foundations)
 
@@ -30,8 +30,9 @@ Grades describe how permanent a route is and what that depends on; see `packages
 
 ```
 packages/core   Fingerprinting, route catalog, cost formulas, OpenTimestamps proof builder
-apps/api        Hono API: fee and price oracles, /quote, /anchor
-apps/web        Vite + React studio
+apps/api        Hono server: fee and price oracles, /api/quote, /api/anchor, and the built studio
+apps/web        Vite + React studio (monospace ASCII UI, day and night themes)
+Dockerfile      Production image for Railway: one bundled server file plus the static site
 ```
 
 ## Quick start
@@ -51,6 +52,30 @@ The studio runs at http://localhost:5173 and the API at http://localhost:8787/ap
 ```bash
 pnpm test && pnpm typecheck && pnpm build
 ```
+
+To run it the way production does (one process serving the API and the studio on port 8787):
+
+```bash
+pnpm build && pnpm start
+```
+
+## Deploy on Railway
+
+The repo deploys as a single Railway service. Railway finds the `Dockerfile` and builds it; nothing else is required.
+
+1. In Railway, choose **New Project → Deploy from GitHub repo** and pick this repository.
+2. In the service's **Settings → Deploy**, set **Healthcheck Path** to `/api/health`.
+3. In **Settings → Networking**, click **Generate Domain**, or add your own domain.
+
+The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts down cleanly on redeploy. Optional service variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ETH_RPC_URL` | `https://ethereum-rpc.publicnode.com` | Ethereum JSON-RPC used for gas prices |
+| `DOGE_KOINU_PER_KB` | `1000000` | Dogecoin fee rate until a live source is wired in |
+| `BSV_SAT_PER_KB` | `100` | BSV fee rate until a live source is wired in |
+
+There is no `railway.json`: Railway has deprecated config-as-code files, so the two settings above live in the dashboard.
 
 ## API
 
@@ -92,6 +117,10 @@ The roadmap's first gate is that quotes land within 5% of actual fees on testnet
 - Ordinals witness overhead (signature, control block, envelope framing)
 - Doginals bytes per chained transaction and per-transaction overhead
 - BSV transaction overhead and the default fee rate
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

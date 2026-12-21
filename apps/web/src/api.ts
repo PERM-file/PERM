@@ -1,4 +1,4 @@
-import type { PermanenceGrade, RouteId, RouteInfo, Tier } from '@inscribe/core';
+import type { PermanenceGrade, RouteId, RouteInfo, Tier } from '@perm/core';
 
 export interface JsonAmount {
   value: string;

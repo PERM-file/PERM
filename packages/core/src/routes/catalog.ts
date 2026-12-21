@@ -1,7 +1,7 @@
 import type { RouteId, RouteInfo } from './types.js';
 
 /**
- * Every route Inscribe offers. Grades and dependencies follow the product
+ * Every route PERM offers. Grades and dependencies follow the product
  * spec's storage-routes table; size limits are conservative and enforced
  * before a quote is shown as available.
  */

@@ -13,7 +13,7 @@ import type {
 export const SERVICE_FEE = {
   minimumUsd: 1,
   shareOfNetworkCost: 0.1,
-  /** Discount when the service fee is paid in the Inscribe token. */
+  /** Discount when the service fee is paid in the PERM token. */
   tokenDiscount: 0.25,
 } as const;
 

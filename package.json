@@ -1,5 +1,5 @@
 {
-  "name": "inscribe",
+  "name": "perm",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
@@ -7,14 +7,18 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @inscribe/api --filter @inscribe/web dev",
+    "dev": "pnpm --parallel --filter @perm/api --filter @perm/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "start": "node apps/api/dist/server.js"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "esbuild@>=0.27.3 <0.28.1": "^0.28.2"
+    }
   }
 }

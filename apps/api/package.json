@@ -1,5 +1,5 @@
 {
-  "name": "@inscribe/api",
+  "name": "@perm/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hono/node-server": "^1.13.0",
-    "@inscribe/core": "workspace:*",
+    "@hono/node-server": "^2.1.6",
+    "@perm/core": "workspace:*",
     "hono": "^4.6.0"
   },
   "devDependencies": {
@@ -20,6 +20,6 @@
     "tsup": "^8.3.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }

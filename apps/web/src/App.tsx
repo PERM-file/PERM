@@ -1,202 +1,421 @@
-import { fingerprint, type Fingerprint } from '@inscribe/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { anchorFingerprint, getQuotes, type JsonQuote, type QuoteResponse, type Tier } from './api';
-import { base64ToBytes, downloadBytes, formatAmount, formatBytes, formatUsd } from './format';
+import { useEffect, useRef, useState } from 'react';
+import { anchorFingerprint, getQuotes, type QuoteResponse, type Tier } from './api';
+import { Rule, Spinner, gradeMeter } from './ascii';
+import { BRAND, LOGO, REPO_URL, TAGLINE } from './brand';
+import { Faq } from './faq';
+import { base64ToBytes, downloadBytes, formatBytes, formatUsd } from './format';
+import { hashFile, type FileFacts } from './hash';
+import { AllNetworks } from './networks';
+import { keepOptions, type KeepOption } from './options';
+import { useTheme } from './theme';
 
-type Status = { kind: 'idle' } | { kind: 'busy'; label: string } | { kind: 'error'; message: string };
-
-const TIER_LABELS: Record<Tier, string> = { economy: 'Economy', normal: 'Normal', fast: 'Fast' };
+type Step = 'upload' | 'choose' | 'done';
+type Proof = { bytes: Uint8Array; filename: string };
 
 export function App() {
+  const { theme, toggle } = useTheme();
   const [file, setFile] = useState<File | null>(null);
-  const [fp, setFp] = useState<Fingerprint | null>(null);
+  const [facts, setFacts] = useState<FileFacts | null>(null);
+  const [reading, setReading] = useState<number | null>(null);
   const [tier, setTier] = useState<Tier>('normal');
   const [quotes, setQuotes] = useState<QuoteResponse | null>(null);
-  const [status, setStatus] = useState<Status>({ kind: 'idle' });
-  const [anchoring, setAnchoring] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [working, setWorking] = useState(false);
+  const [proof, setProof] = useState<Proof | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
-  const onFile = useCallback(async (f: File) => {
-    setFile(f);
-    setFp(null);
+  const step: Step = proof ? 'done' : file ? 'choose' : 'upload';
+
+  const reset = () => {
+    setFile(null);
+    setFacts(null);
     setQuotes(null);
-    setStatus({ kind: 'busy', label: 'Fingerprinting in your browser…' });
-    try {
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      setFp(await fingerprint(bytes, { name: f.name, mimeType: f.type }));
-      setStatus({ kind: 'idle' });
-    } catch (err) {
-      setStatus({ kind: 'error', message: `Could not read the file: ${(err as Error).message}` });
-    }
-  }, []);
+    setProof(null);
+    setError(null);
+    setShowAll(false);
+    window.scrollTo({ top: 0 });
+  };
 
-  useEffect(() => {
-    if (!fp) return;
-    let cancelled = false;
-    setStatus({ kind: 'busy', label: 'Pricing every route…' });
-    getQuotes({ sizeBytes: fp.sizeBytes, zeroBytes: fp.zeroBytes, mimeType: fp.mimeType, tier })
-      .then((q) => {
-        if (cancelled) return;
-        setQuotes(q);
-        setStatus({ kind: 'idle' });
-      })
-      .catch((err: Error) => !cancelled && setStatus({ kind: 'error', message: err.message }));
-    return () => {
-      cancelled = true;
-    };
-  }, [fp, tier]);
-
-  const getProof = async () => {
-    if (!fp) return;
-    setAnchoring(true);
+  const onFile = async (f: File) => {
+    reset();
+    setFile(f);
+    setReading(0);
     try {
-      const r = await anchorFingerprint(fp.sha256);
-      downloadBytes(base64ToBytes(r.ots), `${fp.name ?? fp.sha256}.ots`);
+      setFacts(await hashFile(f, setReading));
     } catch (err) {
-      setStatus({ kind: 'error', message: `Timestamp failed: ${(err as Error).message}` });
+      setError(`could not read this file: ${(err as Error).message}`);
     } finally {
-      setAnchoring(false);
+      setReading(null);
     }
   };
 
-  const fallbackSources = quotes
-    ? Object.entries(quotes.sources).filter(([, s]) => s === 'fallback').map(([n]) => n)
-    : [];
+  useEffect(() => {
+    if (!facts) return;
+    let cancelled = false;
+    setQuotes(null);
+    getQuotes({ sizeBytes: facts.sizeBytes, zeroBytes: facts.zeroBytes, mimeType: facts.mimeType, tier })
+      .then((q) => !cancelled && setQuotes(q))
+      .catch((err: Error) => !cancelled && setError(`could not load prices: ${err.message}`));
+    return () => {
+      cancelled = true;
+    };
+  }, [facts, tier]);
+
+  const getProof = async () => {
+    if (!facts) return;
+    setWorking(true);
+    setError(null);
+    try {
+      const r = await anchorFingerprint(facts.sha256);
+      const p = { bytes: base64ToBytes(r.ots), filename: `${facts.name}.ots` };
+      downloadBytes(p.bytes, p.filename);
+      setProof(p);
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      setError(`the proof could not be created: ${(err as Error).message}. please try again.`);
+    } finally {
+      setWorking(false);
+    }
+  };
 
   return (
-    <main>
-      <header>
-        <h1>Inscribe</h1>
-        <p className="lead">Make any file permanent and public. Compare every chain, see the real price, keep the proof.</p>
+    <div className="page">
+      <header className="top">
+        <button className="logo" onClick={reset} aria-label={`${BRAND}, start over`}>
+          <span className="logo-mark">[■]</span> {BRAND}
+          <span className="cursor" aria-hidden>
+            _
+          </span>
+        </button>
+        <nav className="nav">
+          {step === 'upload' && <a href="#how">how it works</a>}
+          <a href="#faq">faq</a>
+          <button className="btn" onClick={toggle} aria-label={`switch to ${theme === 'day' ? 'night' : 'day'} mode`}>
+            {theme === 'day' ? 'night' : 'day'}
+          </button>
+        </nav>
       </header>
 
-      <section
-        className={`drop ${dragging ? 'drop--active' : ''}`}
-        onClick={() => inputRef.current?.click()}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
+      {step === 'upload' && (
+        <section className="hero">
+          <pre className="ascii-logo" aria-hidden>
+            {LOGO}
+          </pre>
+          <h1>{TAGLINE}</h1>
+          <p className="lead">
+            make any file permanent on public blockchains, where nobody can delete it.
+            <br />
+            free proof, or permanent storage from about $1. no account needed.
+          </p>
+        </section>
+      )}
+
+      <Steps step={step} />
+
+      {step === 'upload' && <DropZone onFile={onFile} />}
+
+      {step === 'choose' && file && (
+        <>
+          <FileCard file={file} facts={facts} reading={reading} onReplace={onFile} />
+
+          {facts && (
+            <section aria-labelledby="choose-title">
+              <h2 id="choose-title" className="h2">
+                how do you want to keep it?
+              </h2>
+              {!quotes && !error && (
+                <p className="status">
+                  <Spinner /> checking today's prices
+                </p>
+              )}
+              {quotes && (
+                <>
+                  <div className="options">
+                    {keepOptions(quotes.quotes).map((o) => (
+                      <OptionCard key={o.key} o={o} onProof={getProof} working={working} />
+                    ))}
+                  </div>
+                  <p className="note">
+                    prices are held until{' '}
+                    {new Date(quotes.lockedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. you
+                    pay once, no subscription.
+                  </p>
+                  <button className="link" onClick={() => setShowAll((s) => !s)} aria-expanded={showAll}>
+                    {showAll ? '- hide' : '+ compare'} all {quotes.quotes.length} networks (advanced)
+                  </button>
+                  {showAll && <AllNetworks quotes={quotes} tier={tier} onTier={setTier} />}
+                </>
+              )}
+            </section>
+          )}
+          {error && <p className="status status--err">! {error}</p>}
+        </>
+      )}
+
+      {step === 'done' && proof && facts && (
+        <Done proof={proof} facts={facts} onAgain={reset} />
+      )}
+
+      {step === 'upload' && (
+        <>
+          <Rule index="?" label="how it works" />
+          <ol className="how" id="how">
+            <li>
+              <span className="how-n">01</span>
+              <span>
+                <strong>drop a file.</strong> <span className="dim">any type, any size. your browser reads it right here.</span>
+              </span>
+            </li>
+            <li>
+              <span className="how-n">02</span>
+              <span>
+                <strong>choose how to keep it.</strong>{' '}
+                <span className="dim">a free proof, or permanent storage with the price shown up front.</span>
+              </span>
+            </li>
+            <li>
+              <span className="how-n">03</span>
+              <span>
+                <strong>done, forever.</strong>{' '}
+                <span className="dim">keep your proof file, or share your permanent link.</span>
+              </span>
+            </li>
+          </ol>
+        </>
+      )}
+
+      <Rule index="?" label="questions" />
+      <div id="faq">
+        <Faq />
+      </div>
+
+      <footer className="foot">
+        <Rule />
+        <p>stored files are public and can never be deleted. not by you, not by us.</p>
+        <p className="dim">
+          {BRAND} · open source ·{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            github
+          </a>
+        </p>
+      </footer>
+    </div>
+  );
+}
+
+function Steps({ step }: { step: Step }) {
+  const steps: [Step, string][] = [
+    ['upload', 'upload'],
+    ['choose', 'choose'],
+    ['done', 'done'],
+  ];
+  const at = steps.findIndex(([s]) => s === step);
+  return (
+    <ol className="steps" aria-label="progress">
+      {steps.map(([s, label], i) => (
+        <li key={s} className={i === at ? 'on' : i < at ? 'past' : ''} aria-current={i === at ? 'step' : undefined}>
+          {i > 0 && <span className="steps-line" aria-hidden>--</span>}
+          <span className="steps-item">
+            [{i < at ? 'x' : i + 1}] {label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function DropZone({ onFile }: { onFile: (f: File) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  return (
+    <section
+      className={`drop${over ? ' drop--on' : ''}`}
+      onClick={() => inputRef.current?.click()}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const f = e.dataTransfer.files[0];
+        if (f) onFile(f);
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label="choose a file to upload"
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = '';
         }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          const f = e.dataTransfer.files[0];
-          if (f) void onFile(f);
-        }}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
-      >
+      />
+      <pre className="drop-art" aria-hidden>
+        {'   ^\n  /|\\\n   |'}
+      </pre>
+      <span className="drop-main">drop your file here</span>
+      <span className="btn btn--solid">choose a file</span>
+      <span className="dim small">photos, videos, documents, music: anything works</span>
+    </section>
+  );
+}
+
+/** Raster formats every current browser can decode into a bitmap. */
+const PREVIEWABLE = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/bmp']);
+
+function FileCard({
+  file,
+  facts,
+  reading,
+  onReplace,
+}: {
+  file: File;
+  facts: FileFacts | null;
+  reading: number | null;
+  onReplace: (f: File) => void;
+}) {
+  const [hasPreview, setHasPreview] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Decode a small thumbnail straight onto a canvas: the file's bytes never
+  // become a URL or markup, and large photos are never shown at full size.
+  useEffect(() => {
+    setHasPreview(false);
+    if (!PREVIEWABLE.has(file.type) || file.size > 25_000_000) return;
+    let cancelled = false;
+    createImageBitmap(file, { resizeWidth: 192, resizeQuality: 'medium' })
+      .then((bmp) => {
+        const c = canvasRef.current;
+        if (!cancelled && c) {
+          c.width = bmp.width;
+          c.height = bmp.height;
+          c.getContext('2d')?.drawImage(bmp, 0, 0);
+          setHasPreview(true);
+        }
+        bmp.close();
+      })
+      .catch(() => {
+        // Unsupported or damaged image: keep showing the file extension.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
+
+  const ext = (file.name.split('.').pop() ?? 'file').slice(0, 5).toUpperCase();
+
+  return (
+    <section className="file" aria-label="your file">
+      <div className="file-thumb">
+        <canvas ref={canvasRef} hidden={!hasPreview} aria-hidden />
+        {!hasPreview && <span className="file-ext">.{ext.toLowerCase()}</span>}
+      </div>
+      <div className="file-info">
+        <p className="file-name">{file.name}</p>
+        <p className="dim">{formatBytes(file.size)}</p>
+        {reading !== null && (
+          <p className="status">
+            <Spinner /> reading on your device {Math.floor(reading * 100)}%
+          </p>
+        )}
+        {facts && (
+          <p className="dim small fingerprint" title="the file's fingerprint: a unique code for these exact bytes">
+            fingerprint {facts.sha256.slice(0, 12)}…{facts.sha256.slice(-6)}
+          </p>
+        )}
+        <button className="link small" onClick={() => inputRef.current?.click()}>
+          choose a different file
+        </button>
         <input
           ref={inputRef}
           type="file"
           hidden
           onChange={(e) => {
             const f = e.target.files?.[0];
-            if (f) void onFile(f);
+            if (f) onReplace(f);
+            e.target.value = '';
           }}
         />
-        <strong>{file ? file.name : 'Drop a file here'}</strong>
-        <span>{file ? 'Drop another file to replace it' : 'or click to choose one. It is hashed on your device and never uploaded.'}</span>
-      </section>
-
-      {status.kind === 'busy' && <p className="status">{status.label}</p>}
-      {status.kind === 'error' && <p className="status status--error">{status.message}</p>}
-
-      {fp && (
-        <section className="card">
-          <h2>Fingerprint</h2>
-          <dl className="facts">
-            <dt>SHA-256</dt>
-            <dd>
-              <code>{fp.sha256}</code>
-              <button className="link" onClick={() => navigator.clipboard.writeText(fp.sha256)}>
-                Copy
-              </button>
-            </dd>
-            <dt>Size</dt>
-            <dd>{formatBytes(fp.sizeBytes)} ({fp.sizeBytes.toLocaleString('en-US')} bytes)</dd>
-            <dt>Type</dt>
-            <dd>{fp.mimeType}</dd>
-          </dl>
-        </section>
-      )}
-
-      {quotes && (
-        <section>
-          <div className="routes-head">
-            <h2>Routes</h2>
-            <div className="tiers" role="radiogroup" aria-label="Confirmation speed">
-              {(Object.keys(TIER_LABELS) as Tier[]).map((t) => (
-                <button key={t} role="radio" aria-checked={tier === t} className={tier === t ? 'on' : ''} onClick={() => setTier(t)}>
-                  {TIER_LABELS[t]}
-                </button>
-              ))}
-            </div>
-          </div>
-          <p className="muted">
-            Prices locked until {new Date(quotes.lockedUntil).toLocaleTimeString()}. Speed tiers apply to Bitcoin and Litecoin.
-          </p>
-          {fallbackSources.length > 0 && (
-            <p className="status status--warn">
-              Live data unavailable for {fallbackSources.join(', ')}: those prices are rough estimates.
-            </p>
-          )}
-          <div className="routes">
-            {quotes.quotes.map((q) => (
-              <RouteCard key={q.route} q={q} onProof={getProof} anchoring={anchoring} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <footer>
-        Anything inscribed publicly can never be deleted, by you or by us. Inscribing opens in phase 1; this build
-        prices every route and issues free timestamp proofs.
-      </footer>
-    </main>
+      </div>
+    </section>
   );
 }
 
-function RouteCard({ q, onProof, anchoring }: { q: JsonQuote; onProof: () => void; anchoring: boolean }) {
-  const isAnchor = q.route === 'anchor';
+function OptionCard({ o, onProof, working }: { o: KeepOption; onProof: () => void; working: boolean }) {
+  const free = o.quote.totalUsd === 0;
   return (
-    <article className={`route ${q.fits ? '' : 'route--off'}`}>
-      <div className="route-top">
-        <h3>{q.info.name}</h3>
-        <span className={`grade grade--${q.info.grade.replace('+', 'p').replace('-', 'm')}`} title="Permanence grade">
-          {q.info.grade}
-        </span>
+    <article className={`option${o.key === 'proof' ? ' option--main' : ''}`}>
+      <div className="option-head">
+        <h3>{o.title}</h3>
+        <span className="option-price">{free ? 'free' : formatUsd(o.quote.totalUsd)}</span>
       </div>
-      <p className="price">{q.fits ? formatUsd(q.totalUsd) : 'Does not fit'}</p>
-      {q.fits ? (
-        <ul className="breakdown">
-          <li>
-            Network: {formatAmount(q.network)} ({formatUsd(q.networkUsd)})
-          </li>
-          {q.serviceFeeUsd > 0 && <li>Inscribe fee: {formatUsd(q.serviceFeeUsd)}</li>}
-          {q.postage && (
-            <li>
-              Postage kept in your inscription: {formatAmount(q.postage)} ({formatUsd(q.postageUsd)})
-            </li>
-          )}
-          <li className="muted">{q.detail}</li>
-        </ul>
-      ) : (
-        <p className="muted">{q.reason}</p>
-      )}
-      <p className="depends">
-        {q.info.storesFile ? 'Stores the whole file.' : 'Stores only the fingerprint.'} Depends on: {q.info.dependsOn}
+      {o.lines.map((l) => (
+        <p key={l}>{l}</p>
+      ))}
+      <p className="dim small">
+        lasts {gradeMeter(o.quote.info.grade)} {o.quote.info.storesFile ? 'public, can never be deleted' : 'only the fingerprint is published'}
       </p>
-      {isAnchor ? (
-        <button className="primary" onClick={onProof} disabled={anchoring}>
-          {anchoring ? 'Requesting proof…' : 'Get free proof (.ots)'}
+      {o.available ? (
+        <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
+          {working ? 'sealing your proof…' : 'get free proof'}
         </button>
       ) : (
-        <button disabled>{q.info.phase === 1 ? 'Inscribing opens in phase 1' : 'Coming in phase 2'}</button>
+        <p className="option-soon">
+          <span className="btn option-cta" aria-disabled>
+            opening soon
+          </span>
+        </p>
       )}
     </article>
+  );
+}
+
+function Done({ proof, facts, onAgain }: { proof: Proof; facts: FileFacts; onAgain: () => void }) {
+  return (
+    <section className="done" aria-live="polite">
+      <pre className="done-box" aria-hidden>
+        {'+------------------------------+\n|  done. your proof is saved.  |\n+------------------------------+'}
+      </pre>
+      <h2 className="h2">your proof for {facts.name} is downloading.</h2>
+      <p className="dim">
+        it's a small file called <code>{proof.filename}</code>. it proves this exact file existed today.
+      </p>
+      <ol className="how">
+        <li>
+          <span className="how-n">01</span>
+          <span>keep the proof next to your original file. you need both to prove anything.</span>
+        </li>
+        <li>
+          <span className="how-n">02</span>
+          <span>within a few hours, your proof is sealed into a bitcoin block. nothing else to do.</span>
+        </li>
+        <li>
+          <span className="how-n">03</span>
+          <span>
+            anyone can check it later at{' '}
+            <a href="https://opentimestamps.org" target="_blank" rel="noreferrer">
+              opentimestamps.org
+            </a>{' '}
+            with both files.
+          </span>
+        </li>
+      </ol>
+      <div className="done-actions">
+        <button className="btn" onClick={() => downloadBytes(proof.bytes, proof.filename)}>
+          download again
+        </button>
+        <button className="btn btn--solid" onClick={onAgain}>
+          upload another file
+        </button>
+      </div>
+    </section>
   );
 }
