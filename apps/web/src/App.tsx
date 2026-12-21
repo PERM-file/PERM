@@ -267,6 +267,9 @@ function DropZone({ onFile }: { onFile: (f: File) => void }) {
   );
 }
 
+/** Raster formats every current browser can decode into a bitmap. */
+const PREVIEWABLE = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/bmp']);
+
 function FileCard({
   file,
   facts,
@@ -278,14 +281,33 @@ function FileCard({
   reading: number | null;
   onReplace: (f: File) => void;
 }) {
-  const [preview, setPreview] = useState<string | null>(null);
+  const [hasPreview, setHasPreview] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Decode a small thumbnail straight onto a canvas: the file's bytes never
+  // become a URL or markup, and large photos are never shown at full size.
   useEffect(() => {
-    if (!file.type.startsWith('image/') || file.size > 25_000_000) return;
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
+    setHasPreview(false);
+    if (!PREVIEWABLE.has(file.type) || file.size > 25_000_000) return;
+    let cancelled = false;
+    createImageBitmap(file, { resizeWidth: 192, resizeQuality: 'medium' })
+      .then((bmp) => {
+        const c = canvasRef.current;
+        if (!cancelled && c) {
+          c.width = bmp.width;
+          c.height = bmp.height;
+          c.getContext('2d')?.drawImage(bmp, 0, 0);
+          setHasPreview(true);
+        }
+        bmp.close();
+      })
+      .catch(() => {
+        // Unsupported or damaged image: keep showing the file extension.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [file]);
 
   const ext = (file.name.split('.').pop() ?? 'file').slice(0, 5).toUpperCase();
@@ -293,7 +315,8 @@ function FileCard({
   return (
     <section className="file" aria-label="your file">
       <div className="file-thumb">
-        {preview ? <img src={preview} alt="" /> : <span className="file-ext">.{ext.toLowerCase()}</span>}
+        <canvas ref={canvasRef} hidden={!hasPreview} aria-hidden />
+        {!hasPreview && <span className="file-ext">.{ext.toLowerCase()}</span>}
       </div>
       <div className="file-info">
         <p className="file-name">{file.name}</p>
