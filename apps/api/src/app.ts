@@ -113,7 +113,7 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
 
   /**
    * POST /api/quote
-   * Body: { sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }
+   * Body: { sizeBytes, mimeType, zeroBytes?, tier? }
    * Only facts about the file are sent, never the file.
    */
   app.post('/quote', async (c) => {
@@ -130,10 +130,7 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
     const mimeType = typeof body?.mimeType === 'string' && body.mimeType ? body.mimeType.slice(0, 255) : 'application/octet-stream';
 
     const snapshot = await deps.conditions();
-    const quotes = quoteAll({ sizeBytes, zeroBytes, mimeType }, snapshot.conditions, {
-      tier,
-      payInToken: body?.payInToken === true,
-    });
+    const quotes = quoteAll({ sizeBytes, zeroBytes, mimeType }, snapshot.conditions, { tier });
 
     return c.json({
       tier,

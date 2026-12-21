@@ -142,7 +142,7 @@ export function App() {
             <p className="lead">
               make any file permanent on public blockchains, where nobody can delete it.
               <br />
-              free proof, or permanent storage from about $1. no account needed.
+              free proof, or permanent storage at the network's own price. no account, no fees added.
             </p>
           </div>
         </section>

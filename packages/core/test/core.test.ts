@@ -11,7 +11,6 @@ import {
   ordinalsVbytes,
   prepareOtsSubmission,
   quoteAll,
-  serviceFeeUsd,
   sha256Hex,
   toHex,
   type NetworkConditions,
@@ -84,13 +83,13 @@ describe('route estimators', () => {
     expect(est.network.value).toBe(2_000_000_000_000n);
   });
 
-  it('stores small files on Arweave for free, with no PERM fee', () => {
+  it('stores small files on Arweave for free', () => {
     const small = quoteAll({ sizeBytes: ARWEAVE_FREE_BYTES, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
     expect(small.free).toBe(true);
     expect(small.totalUsd).toBe(0);
     const large = quoteAll({ sizeBytes: ARWEAVE_FREE_BYTES + 1, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
     expect(large.free).toBeUndefined();
-    expect(large.serviceFeeUsd).toBeGreaterThanOrEqual(1);
+    expect(large.totalUsd).toBeGreaterThan(0);
   });
 
   it('makes fingerprint anchors free and size-unlimited', () => {
@@ -101,16 +100,11 @@ describe('route estimators', () => {
 });
 
 describe('quotes', () => {
-  it('charges the greater of $1 or 10%, discounted 25% in the token', () => {
-    const est = estimateRoute('bitcoin', kb100, conditions);
-    expect(serviceFeeUsd(est, 5)).toBe(1);
-    expect(serviceFeeUsd(est, 200)).toBe(20);
-    expect(serviceFeeUsd(est, 200, true)).toBe(15);
-  });
-
-  it('charges no service fee for fingerprint anchors', () => {
-    const est = estimateRoute('anchor', kb100, conditions);
-    expect(serviceFeeUsd(est, 0)).toBe(0);
+  it('adds nothing to the network price: PERM takes no fee', () => {
+    for (const q of quoteAll(kb100, conditions)) {
+      expect(q.totalUsd).toBe(q.networkUsd);
+      expect(q).not.toHaveProperty('serviceFeeUsd');
+    }
   });
 
   it('quotes every route, fitting routes first and cheapest first', () => {

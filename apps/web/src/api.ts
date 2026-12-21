@@ -18,7 +18,6 @@ export interface JsonQuote {
   free?: true;
   networkUsd: number;
   postageUsd: number;
-  serviceFeeUsd: number;
   totalUsd: number;
 }
 

@@ -88,12 +88,6 @@ function NetworkRow({ q, max }: { q: JsonQuote; max: number }) {
                 <span className="dim">network fee </span>
                 {formatAmount(q.network)} <span className="dim">≈ {formatUsd(q.networkUsd)}</span>
               </p>
-              {q.serviceFeeUsd > 0 && (
-                <p>
-                  <span className="dim">perm fee </span>
-                  {formatUsd(q.serviceFeeUsd)}
-                </p>
-              )}
               {q.postage && (
                 <p>
                   <span className="dim">postage </span>

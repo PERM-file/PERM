@@ -2,6 +2,8 @@
 
 Upload once. Keep it forever. PERM is an open-source file host for permanent blockchain storage: it fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
 
+PERM is a route manager, not a payment middleman: you pay each network directly, with the wallet that network needs, and PERM adds no fee.
+
 > Anything stored publicly can never be deleted. Not by you, and not by us.
 
 ## Status: phase 0 (foundations)
@@ -114,7 +116,7 @@ Turbo meters the free tier per signer and per IP range, at 10 MiB each over a li
 - **Ethereum:** calldata gas under EIP-7623 × the current gas price from JSON-RPC.
 - **Dogecoin, BSV:** configured fee rates (`DOGE_KOINU_PER_KB`, `BSV_SAT_PER_KB`) until live sources are wired in.
 - **USD:** CoinGecko prices.
-- **Service fee:** the greater of $1 or 10% of the network cost, 25% off when paid in the token; fingerprint anchors are free.
+- **No PERM fee:** PERM routes and runs the job. Each user pays the network directly, with the wallet that network needs; nothing is added on top.
 
 If a live source is unreachable, the API uses a fallback value and the studio warns that the price is a rough estimate.
 
