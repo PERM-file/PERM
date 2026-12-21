@@ -74,6 +74,8 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `ETH_RPC_URL` | `https://ethereum-rpc.publicnode.com` | Ethereum JSON-RPC used for gas prices |
 | `DOGE_KOINU_PER_KB` | `1000000` | Dogecoin fee rate until a live source is wired in |
 | `BSV_SAT_PER_KB` | `100` | BSV fee rate until a live source is wired in |
+| `PUBLIC_URL` | the request's own address | Site address used in link previews, such as `https://perm.example` |
+| `TRUSTED_PROXIES` | `1` on Railway, else `0` | Proxies that add the visitor's address to `X-Forwarded-For`; used by the rate limits |
 
 There is no `railway.json`: Railway has deprecated config-as-code files, so the two settings above live in the dashboard.
 
@@ -119,6 +121,10 @@ The roadmap's first gate is that quotes land within 5% of actual fees on testnet
 - BSV transaction overhead and the default fee rate
 
 ## Security
+
+- The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.
+- Rate limits per visitor: 10 free proofs a minute and 200 a day, 60 quotes a minute. Free proofs are also capped at 3,000 an hour across all visitors, to protect the public timestamp calendars.
+- Every response carries a strict Content Security Policy: code, styles, images and API calls load from PERM's own origin only.
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

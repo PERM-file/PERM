@@ -82,9 +82,12 @@ export function App() {
     <div className="page">
       <header className="top">
         <button className="logo" onClick={reset} aria-label={`${BRAND}, start over`}>
-          <span className="logo-mark">[■]</span> {BRAND}
-          <span className="cursor" aria-hidden>
-            _
+          <img className="logo-mark ink" src="/mark.png" alt="" width={14} height={24} />
+          <span>
+            {BRAND}
+            <span className="cursor" aria-hidden>
+              _
+            </span>
           </span>
         </button>
         <nav className="nav">
@@ -98,15 +101,24 @@ export function App() {
 
       {step === 'upload' && (
         <section className="hero">
-          <pre className="ascii-logo" aria-hidden>
-            {LOGO}
-          </pre>
-          <h1>{TAGLINE}</h1>
-          <p className="lead">
-            make any file permanent on public blockchains, where nobody can delete it.
-            <br />
-            free proof, or permanent storage from about $1. no account needed.
-          </p>
+          <img
+            className="hero-logo ink"
+            src="/logo.png"
+            alt="the PERM logo: a circle of people holding hands under a star"
+            width={477}
+            height={480}
+          />
+          <div className="hero-text">
+            <pre className="ascii-logo" aria-hidden>
+              {LOGO}
+            </pre>
+            <h1>{TAGLINE}</h1>
+            <p className="lead">
+              make any file permanent on public blockchains, where nobody can delete it.
+              <br />
+              free proof, or permanent storage from about $1. no account needed.
+            </p>
+          </div>
         </section>
       )}
 
