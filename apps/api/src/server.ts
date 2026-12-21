@@ -17,7 +17,13 @@ const staticDir = process.env.STATIC_DIR ?? resolve(here, '../../web/dist');
 const hasSite = existsSync(staticDir);
 if (!hasSite) console.warn(`No web build at ${staticDir}; serving the API only.`);
 
-const app = createApp(undefined, { staticDir: hasSite ? staticDir : undefined });
+// Railway's edge proxy adds the visitor's address to X-Forwarded-For.
+const trustedProxies = Number(process.env.TRUSTED_PROXIES ?? (process.env.RAILWAY_ENVIRONMENT ? 1 : 0));
+const app = createApp(undefined, {
+  staticDir: hasSite ? staticDir : undefined,
+  publicUrl: process.env.PUBLIC_URL || undefined,
+  trustedProxies,
+});
 const server = createAdaptorServer({ fetch: app.fetch });
 
 server.on('listening', () => {

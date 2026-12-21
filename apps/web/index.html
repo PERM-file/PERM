@@ -3,19 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PERM: upload once, keep it forever</title>
     <meta name="description" content="PERM makes any file permanent on public blockchains. Get a free proof, or store it forever from about $1. No account needed." />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='14' height='14' fill='white' stroke='black' stroke-width='2'/><rect x='5' y='5' width='6' height='6' fill='black'/></svg>" />
-    <title>PERM: upload once, keep it forever</title>
-    <script>
-      // Apply the saved theme before first paint, so night mode never flashes white.
-      try {
-        if (localStorage.getItem('theme') === 'night') {
-          document.documentElement.dataset.theme = 'night';
-          document.querySelector('meta[name=theme-color]').content = '#0b0b0b';
-        }
-      } catch (e) {}
-    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Share previews. The server fills in the site's own address. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PERM" />
+    <meta property="og:title" content="PERM: upload once, keep it forever" />
+    <meta property="og:description" content="Make any file permanent on public blockchains. Free proof, or permanent storage from about $1." />
+    <meta property="og:url" content="__PERM_ORIGIN__/" />
+    <meta property="og:image" content="__PERM_ORIGIN__/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The PERM logo: a circle of people holding hands under a star" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="__PERM_ORIGIN__/og-image.png" />
+
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

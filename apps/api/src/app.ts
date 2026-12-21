@@ -10,7 +10,9 @@ import {
   type Tier,
 } from '@perm/core';
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
+import { bodyLimit } from 'hono/body-limit';
+import { secureHeaders } from 'hono/secure-headers';
+import { LIMITS, RateLimiter, rateLimit, type Limit } from './limits.js';
 import { getConditions, type ConditionsSnapshot } from './oracles.js';
 import { staticSite } from './static.js';
 
@@ -30,13 +32,59 @@ function toBase64(bytes: Uint8Array): string {
 
 const defaultDeps: Deps = { conditions: getConditions, submit: submitToCalendar };
 
+export interface AppOptions {
+  /** Folder of the built web app; when set, it is served on every non-API path. */
+  staticDir?: string;
+  /** Public origin for share previews, such as https://perm.example. Defaults to the request's own. */
+  publicUrl?: string;
+  /** Proxies in front of the app that append to X-Forwarded-For (1 on Railway). */
+  trustedProxies?: number;
+  /** Override the production rate limits (tests). */
+  limits?: Partial<Record<keyof typeof LIMITS, Limit>>;
+}
+
+/**
+ * The browser may load code, styles, images and API calls from PERM's own
+ * origin only. WebAssembly is allowed for the in-browser SHA-256.
+ */
+const CSP = {
+  defaultSrc: ["'self'"],
+  scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
+  styleSrc: ["'self'"],
+  imgSrc: ["'self'", 'data:', 'blob:'],
+  connectSrc: ["'self'"],
+  fontSrc: ["'self'"],
+  objectSrc: ["'none'"],
+  baseUri: ["'none'"],
+  formAction: ["'self'"],
+  frameAncestors: ["'none'"],
+};
+
 /**
  * The whole service: the JSON API under /api and, when a web build folder is
  * given, the studio on every other path.
  */
-export function createApp(deps: Deps = defaultDeps, opts: { staticDir?: string } = {}) {
+export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
+  const limits = { ...LIMITS, ...opts.limits };
+  const proxies = opts.trustedProxies ?? 0;
   const app = new Hono();
-  app.use('*', cors());
+  // No CORS headers: only PERM's own pages, served from this origin, may call the API.
+  app.use('*', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'request body too large' }, 413) }));
+  app.use(
+    '/quote',
+    rateLimit([{ limiter: new RateLimiter(limits.quotePerIpMinute), scope: 'ip' }], proxies),
+  );
+  app.use(
+    '/anchor',
+    rateLimit(
+      [
+        { limiter: new RateLimiter(limits.anchorPerIpMinute), scope: 'ip' },
+        { limiter: new RateLimiter(limits.anchorPerIpDay), scope: 'ip' },
+        { limiter: new RateLimiter(limits.anchorAllHour), scope: 'global' },
+      ],
+      proxies,
+    ),
+  );
 
   app.get('/health', (c) => c.json({ ok: true }));
 
@@ -108,7 +156,16 @@ export function createApp(deps: Deps = defaultDeps, opts: { staticDir?: string }
   app.notFound((c) => c.json({ error: 'Not found' }, 404));
 
   const root = new Hono();
+  root.use(
+    '*',
+    secureHeaders({
+      contentSecurityPolicy: CSP,
+      xFrameOptions: 'DENY',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
+    }),
+  );
   root.route('/api', app);
-  if (opts.staticDir) root.get('*', staticSite(opts.staticDir));
+  if (opts.staticDir) root.get('*', staticSite(opts.staticDir, { publicUrl: opts.publicUrl, trustedProxies: proxies }));
   return root;
 }

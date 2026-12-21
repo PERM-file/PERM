@@ -103,3 +103,86 @@ describe('static site', () => {
     expect(await res.json()).toEqual({ error: 'Not found' });
   });
 });
+
+describe('share previews', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'site-'));
+  writeFileSync(join(dir, 'index.html'), '<meta property="og:image" content="__PERM_ORIGIN__/og-image.png">');
+  const deps = { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) };
+
+  it('fills in the visitor-facing origin behind the proxy', async () => {
+    const site = createApp(deps, { staticDir: dir, trustedProxies: 1 });
+    const res = await site.request('http://internal:8080/', {
+      headers: { host: 'perm.example', 'x-forwarded-proto': 'https' },
+    });
+    expect(await res.text()).toContain('content="https://perm.example/og-image.png"');
+  });
+
+  it('prefers PUBLIC_URL and never writes a forged Host into the page', async () => {
+    const fixed = createApp(deps, { staticDir: dir, publicUrl: 'https://perm.example/' });
+    expect(await (await fixed.request('/')).text()).toContain('"https://perm.example/og-image.png"');
+    const open = createApp(deps, { staticDir: dir });
+    const res = await open.request('/', { headers: { host: '"><script>x</script>' } });
+    expect(await res.text()).not.toContain('<script>');
+  });
+});
+
+describe('hardening', () => {
+  const deps = { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) };
+  const sha256 = 'a'.repeat(64);
+  const anchor = (a: ReturnType<typeof createApp>, ip: string) =>
+    a.request('/api/anchor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip },
+      body: JSON.stringify({ sha256 }),
+    });
+
+  it('limits free proofs per visitor, with Retry-After', async () => {
+    const limited = createApp(deps, { trustedProxies: 1, limits: { anchorPerIpMinute: { max: 2, windowMs: 60_000 } } });
+    expect((await anchor(limited, '1.1.1.1')).status).toBe(200);
+    expect((await anchor(limited, '1.1.1.1')).status).toBe(200);
+    const blocked = await anchor(limited, '1.1.1.1');
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect((await blocked.json()).error).toContain('too many requests');
+    // Another visitor is unaffected.
+    expect((await anchor(limited, '2.2.2.2')).status).toBe(200);
+  });
+
+  it('counts the address the proxy added, not one the client forged', async () => {
+    const limited = createApp(deps, { trustedProxies: 1, limits: { anchorPerIpMinute: { max: 1, windowMs: 60_000 } } });
+    expect((await anchor(limited, 'forged-1, 3.3.3.3')).status).toBe(200);
+    expect((await anchor(limited, 'forged-2, 3.3.3.3')).status).toBe(429);
+  });
+
+  it('caps free proofs across all visitors', async () => {
+    const limited = createApp(deps, { trustedProxies: 1, limits: { anchorAllHour: { max: 1, windowMs: 3_600_000 } } });
+    expect((await anchor(limited, '4.4.4.4')).status).toBe(200);
+    expect((await anchor(limited, '5.5.5.5')).status).toBe(429);
+  });
+
+  it('limits quotes per visitor', async () => {
+    const limited = createApp(deps, { limits: { quotePerIpMinute: { max: 1, windowMs: 60_000 } } });
+    const quote = () => limited.request('/api/quote', { method: 'POST', body: JSON.stringify({ sizeBytes: 10 }) });
+    expect((await quote()).status).toBe(200);
+    expect((await quote()).status).toBe(429);
+  });
+
+  it('rejects oversized request bodies', async () => {
+    const res = await post('/api/quote', { sizeBytes: 10, padding: 'x'.repeat(20_000) });
+    expect(res.status).toBe(413);
+  });
+
+  it('sends no CORS headers, so other sites cannot call the API', async () => {
+    const res = await app.request('/api/routes', { headers: { origin: 'https://evil.example' } });
+    expect(res.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
+  it('sets browser security headers', async () => {
+    const res = await app.request('/api/health');
+    const csp = res.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(res.headers.get('x-frame-options')).toBe('DENY');
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+});

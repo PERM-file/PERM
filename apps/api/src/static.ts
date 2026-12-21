@@ -29,7 +29,22 @@ async function fileIfExists(path: string): Promise<Buffer | null> {
   }
 }
 
-export function staticSite(dir: string) {
+/** Placeholder in index.html for the absolute origin that share previews need. */
+export const ORIGIN_PLACEHOLDER = '__PERM_ORIGIN__';
+
+const HOST = /^[a-z0-9.-]+(:\d{1,5})?$/i;
+
+/** https://host of this request, as seen by the visitor (Railway terminates TLS). */
+function requestOrigin(c: Context, trustedProxies: number): string {
+  const url = new URL(c.req.url);
+  const forwardedProto = trustedProxies > 0 ? c.req.header('x-forwarded-proto')?.split(',')[0]?.trim() : undefined;
+  const proto = forwardedProto === 'http' || forwardedProto === 'https' ? forwardedProto : url.protocol.slice(0, -1);
+  const host = c.req.header('host') ?? url.host;
+  // A forged Host header must never write markup into the page.
+  return HOST.test(host) ? `${proto}://${host}` : '';
+}
+
+export function staticSite(dir: string, opts: { publicUrl?: string; trustedProxies?: number } = {}) {
   const root = resolve(dir);
 
   return async (c: Context) => {
@@ -52,7 +67,9 @@ export function staticSite(dir: string) {
 
     const index = await fileIfExists(join(root, 'index.html'));
     if (!index) return c.text('Web app not built. Run `pnpm build`.', 404);
-    return c.body(new Uint8Array(index), 200, {
+    const origin = (opts.publicUrl ?? requestOrigin(c, opts.trustedProxies ?? 0)).replace(/\/+$/, '');
+    const html = index.toString('utf8').replaceAll(ORIGIN_PLACEHOLDER, origin);
+    return c.body(html, 200, {
       'Content-Type': TYPES['.html']!,
       'Cache-Control': 'no-cache',
     });
