@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
-import { BRAND, LOGO, REPO_URL, TAGLINE } from './brand';
+import { BRAND, LOGO, REPO_URL, TAGLINE, X_URL } from './brand';
 import { Faq } from './faq';
 import { base64ToBytes, downloadBytes, formatBytes, formatUsd } from './format';
 import { hashFile, type FileFacts } from './hash';
@@ -241,6 +241,10 @@ export function App() {
           {BRAND} · open source ·{' '}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             github
+          </a>{' '}
+          ·{' '}
+          <a href={X_URL} target="_blank" rel="noreferrer">
+            x
           </a>
         </p>
       </footer>
