@@ -67,8 +67,9 @@ pnpm build && pnpm start
 The repo deploys as a single Railway service. Railway finds the `Dockerfile` and builds it; nothing else is required.
 
 1. In Railway, choose **New Project → Deploy from GitHub repo** and pick this repository.
-2. In the service's **Settings → Deploy**, set **Healthcheck Path** to `/api/health`.
-3. In **Settings → Networking**, click **Generate Domain**, or add your own domain.
+2. Railway may detect the pnpm workspace and create one service per package (`@perm/api`, `@perm/web`). PERM runs as **one** service: delete `@perm/web`, then in the remaining service's **Settings** leave **Root Directory** empty, set **Builder** to **Dockerfile** (path `Dockerfile`), and clear any custom build command, start command or watch paths.
+3. In the service's **Settings → Deploy**, set **Healthcheck Path** to `/api/health`.
+4. In **Settings → Networking**, click **Generate Domain** (target port `8787` if asked), or add your own domain.
 
 The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts down cleanly on redeploy. Optional service variables:
 
