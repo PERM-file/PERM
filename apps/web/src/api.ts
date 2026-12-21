@@ -14,9 +14,10 @@ export interface JsonQuote {
   network: JsonAmount;
   postage?: JsonAmount;
   detail: string;
+  /** Set when the network stores this file at no cost. */
+  free?: true;
   networkUsd: number;
   postageUsd: number;
-  serviceFeeUsd: number;
   totalUsd: number;
 }
 
@@ -49,6 +50,22 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 export const getQuotes = (body: { sizeBytes: number; zeroBytes?: number; mimeType: string; tier: Tier }) =>
   post<QuoteResponse>('/api/quote', body);
+
+export interface AppConfig {
+  /** Whether this server offers free Arweave storage for small files. */
+  arweaveStorage: boolean;
+  arweaveFreeBytes: number;
+}
+
+export async function getConfig(): Promise<AppConfig> {
+  try {
+    const res = await fetch('/api/config');
+    if (res.ok) return (await res.json()) as AppConfig;
+  } catch {
+    // Fall through: offer what works without the server's say-so.
+  }
+  return { arweaveStorage: false, arweaveFreeBytes: 0 };
+}
 
 export const anchorFingerprint = (sha256: string) => post<AnchorResponse>('/api/anchor', { sha256 });
 

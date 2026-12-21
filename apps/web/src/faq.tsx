@@ -9,7 +9,7 @@ const QUESTIONS: { q: string; a: string }[] = [
   },
   {
     q: 'is my file uploaded?',
-    a: 'not for a free proof. your browser reads the file and sends only its fingerprint, a short code that cannot be turned back into the file. storage options upload the file, and it becomes public.',
+    a: 'not for a free proof. your browser reads the file and sends only its fingerprint, a short code that cannot be turned back into the file. storage options upload the file straight from your browser to the storage network, never through our server, and it becomes public.',
   },
   {
     q: 'which option should i pick?',

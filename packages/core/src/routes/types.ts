@@ -73,4 +73,6 @@ export interface RouteEstimate {
   postage?: Amount;
   /** Human-readable working, for the quote breakdown. */
   detail: string;
+  /** Covered by a free tier: nothing to pay on the network. */
+  free?: true;
 }

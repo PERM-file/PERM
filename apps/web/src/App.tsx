@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { anchorFingerprint, getQuotes, type QuoteResponse, type Tier } from './api';
+import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
-import { BRAND, LOGO, REPO_URL, TAGLINE } from './brand';
+import { BRAND, LOGO, REPO_URL, TAGLINE, X_URL } from './brand';
 import { Faq } from './faq';
 import { base64ToBytes, downloadBytes, formatBytes, formatUsd } from './format';
 import { hashFile, type FileFacts } from './hash';
 import { AllNetworks } from './networks';
 import { keepOptions, type KeepOption } from './options';
+import { isFree, permalink, prepareItem, receiptJson, uploadItem, verifyStored, type StoredFile } from './store';
+import type { DataItem } from './ans104';
+import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
+import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
 import { useTheme } from './theme';
 
 type Step = 'upload' | 'choose' | 'done';
 type Proof = { bytes: Uint8Array; filename: string };
+type Result = { kind: 'proof'; proof: Proof } | { kind: 'stored'; stored: StoredFile };
 
 export function App() {
   const { theme, toggle } = useTheme();
@@ -21,16 +26,23 @@ export function App() {
   const [quotes, setQuotes] = useState<QuoteResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
-  const [proof, setProof] = useState<Proof | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [storing, setStoring] = useState(false);
+  const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0 });
   const [showAll, setShowAll] = useState(false);
 
-  const step: Step = proof ? 'done' : file ? 'choose' : 'upload';
+  const step: Step = result ? 'done' : file ? 'choose' : 'upload';
+
+  useEffect(() => {
+    getConfig().then(setConfig);
+  }, []);
 
   const reset = () => {
     setFile(null);
     setFacts(null);
     setQuotes(null);
-    setProof(null);
+    setResult(null);
+    setStoring(false);
     setError(null);
     setShowAll(false);
     window.scrollTo({ top: 0 });
@@ -69,13 +81,24 @@ export function App() {
       const r = await anchorFingerprint(facts.sha256);
       const p = { bytes: base64ToBytes(r.ots), filename: `${facts.name}.ots` };
       downloadBytes(p.bytes, p.filename);
-      setProof(p);
+      setResult({ kind: 'proof', proof: p });
       window.scrollTo({ top: 0 });
     } catch (err) {
       setError(`the proof could not be created: ${(err as Error).message}. please try again.`);
     } finally {
       setWorking(false);
     }
+  };
+
+  const onStored = (stored: StoredFile) => {
+    setResult({ kind: 'stored', stored });
+    window.scrollTo({ top: 0 });
+  };
+
+  const onBusy = (busy: boolean) => {
+    setWorking(busy);
+    setStoring(busy);
+    if (busy) setError(null);
   };
 
   return (
@@ -116,7 +139,7 @@ export function App() {
             <p className="lead">
               make any file permanent on public blockchains, where nobody can delete it.
               <br />
-              free proof, or permanent storage from about $1. no account needed.
+              free proof, or permanent storage at the network's own price. no account, no fees added.
             </p>
           </div>
         </section>
@@ -143,8 +166,19 @@ export function App() {
               {quotes && (
                 <>
                   <div className="options">
-                    {keepOptions(quotes.quotes).map((o) => (
-                      <OptionCard key={o.key} o={o} onProof={getProof} working={working} />
+                    {keepOptions(quotes.quotes, config, facts.sizeBytes).map((o) => (
+                      <OptionCard
+                        key={o.key}
+                        o={o}
+                        file={file}
+                        facts={facts}
+                        onProof={getProof}
+                        onBusy={onBusy}
+                        onStored={onStored}
+                        onError={setError}
+                        working={working}
+                        storing={storing}
+                      />
                     ))}
                   </div>
                   <p className="note">
@@ -164,9 +198,8 @@ export function App() {
         </>
       )}
 
-      {step === 'done' && proof && facts && (
-        <Done proof={proof} facts={facts} onAgain={reset} />
-      )}
+      {result?.kind === 'proof' && facts && <Done proof={result.proof} facts={facts} onAgain={reset} />}
+      {result?.kind === 'stored' && <Stored stored={result.stored} onAgain={reset} />}
 
       {step === 'upload' && (
         <>
@@ -208,6 +241,10 @@ export function App() {
           {BRAND} · open source ·{' '}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             github
+          </a>{' '}
+          ·{' '}
+          <a href={X_URL} target="_blank" rel="noreferrer">
+            x
           </a>
         </p>
       </footer>
@@ -361,13 +398,33 @@ function FileCard({
   );
 }
 
-function OptionCard({ o, onProof, working }: { o: KeepOption; onProof: () => void; working: boolean }) {
+function OptionCard({
+  o,
+  file,
+  facts,
+  onProof,
+  onBusy,
+  onStored,
+  onError,
+  working,
+  storing,
+}: {
+  o: KeepOption;
+  file: File;
+  facts: FileFacts;
+  onProof: () => void;
+  onBusy: (busy: boolean) => void;
+  onStored: (s: StoredFile) => void;
+  onError: (msg: string) => void;
+  working: boolean;
+  storing: boolean;
+}) {
   const free = o.quote.totalUsd === 0;
   return (
     <article className={`option${o.key === 'proof' ? ' option--main' : ''}`}>
       <div className="option-head">
         <h3>{o.title}</h3>
-        <span className="option-price">{free ? 'free' : formatUsd(o.quote.totalUsd)}</span>
+        <span className="option-price">{free ? 'free' : approxUsd(o.quote.totalUsd)}</span>
       </div>
       {o.lines.map((l) => (
         <p key={l}>{l}</p>
@@ -375,19 +432,213 @@ function OptionCard({ o, onProof, working }: { o: KeepOption; onProof: () => voi
       <p className="dim small">
         lasts {gradeMeter(o.quote.info.grade)} {o.quote.info.storesFile ? 'public, can never be deleted' : 'only the fingerprint is published'}
       </p>
-      {o.available ? (
-        <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
-          {working ? 'sealing your proof…' : 'get free proof'}
-        </button>
-      ) : (
+      {!o.available ? (
         <p className="option-soon">
           <span className="btn option-cta" aria-disabled>
             opening soon
           </span>
         </p>
+      ) : o.key === 'proof' ? (
+        <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
+          {working && !storing ? 'sealing your proof…' : 'get free proof'}
+        </button>
+      ) : (
+        <StoreFlow file={file} facts={facts} working={working} onBusy={onBusy} onStored={onStored} onError={onError} />
       )}
     </article>
   );
+}
+
+/** "≈ $0.04", or "< $0.01" as it stands: an estimate until the exact price is fetched. */
+const approxUsd = (usd: number) => {
+  const s = formatUsd(usd);
+  return s.startsWith('<') ? s : `≈ ${s}`;
+};
+
+type Ready = { item: DataItem; price: PaymentRequirements | null };
+
+/**
+ * Storing is final, so nothing leaves the device until the visitor has seen
+ * the exact price and confirmed both facts. Small files are free; larger ones
+ * are paid from the visitor's own wallet, straight to the storage network.
+ */
+function StoreFlow({
+  file,
+  facts,
+  working,
+  onBusy,
+  onStored,
+  onError,
+}: {
+  file: File;
+  facts: FileFacts;
+  working: boolean;
+  onBusy: (busy: boolean) => void;
+  onStored: (s: StoredFile) => void;
+  onError: (msg: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState<Ready | null>(null);
+  const [publicOk, setPublicOk] = useState(false);
+  const [rightsOk, setRightsOk] = useState(false);
+  const [wallets, setWallets] = useState<Wallet[] | null>(null);
+  const [step, setStep] = useState<string | null>(null);
+
+  // Sign the item and fetch its exact price as soon as the visitor opens the step.
+  useEffect(() => {
+    if (!open || ready) return;
+    let cancelled = false;
+    (async () => {
+      const item = await prepareItem(file, facts);
+      const price = isFree(item) ? null : await priceStorage(item.bytes.length);
+      if (!cancelled) setReady({ item, price });
+    })().catch((err) => {
+      if (!cancelled) {
+        setOpen(false);
+        onError(storeError(err));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, ready, file, facts, onError]);
+
+  const run = async (work: () => Promise<StoredFile>) => {
+    onBusy(true);
+    try {
+      onStored(await work());
+    } catch (err) {
+      onError(storeError(err));
+    } finally {
+      setStep(null);
+      setWallets(null);
+      onBusy(false);
+    }
+  };
+
+  const storeFree = () =>
+    run(async () => {
+      setStep('storing your file forever…');
+      return uploadItem(ready!.item, facts);
+    });
+
+  const payWith = (w: Wallet) =>
+    run(async () => {
+      const { item, price } = ready!;
+      if (!price) throw new Error('no price');
+      setStep(`connecting to ${w.name}…`);
+      const from = await connect(w);
+      setStep('switching your wallet to base…');
+      await useBase(w);
+      setStep('checking your usdc on base…');
+      const balance = await usdcBalance(w, from);
+      if (balance < BigInt(price.maxAmountRequired)) {
+        throw new Error(
+          `low balance: your wallet has ${formatUsdc(balance.toString())} usdc on base, and this needs ${formatUsdc(price.maxAmountRequired)}.`,
+        );
+      }
+      setStep('approve the payment in your wallet…');
+      const auth = newAuthorization(from, price);
+      const signature = await signTypedData(w, from, typedData(auth, price));
+      setStep('storing your file forever…');
+      return uploadItem(item, facts, { header: paymentHeader(auth, signature), amount: price.maxAmountRequired });
+    });
+
+  const startPayment = async () => {
+    const found = await findWallets();
+    if (found.length === 0) {
+      onError(
+        'no wallet found in this browser. install one such as metamask, rabby or coinbase wallet, or open this page in your wallet app.',
+      );
+    } else if (found.length === 1) {
+      payWith(found[0]!);
+    } else {
+      setWallets(found);
+    }
+  };
+
+  if (step) {
+    return (
+      <p className="status" role="status">
+        <Spinner /> {step}
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button className="btn btn--solid option-cta" onClick={() => setOpen(true)} disabled={working}>
+        store forever
+      </button>
+    );
+  }
+  if (!ready) {
+    return (
+      <p className="status" role="status">
+        <Spinner /> getting the exact price…
+      </p>
+    );
+  }
+
+  const confirmed = publicOk && rightsOk;
+  return (
+    <div className="confirm">
+      {ready.price && (
+        <p className="price-line">
+          <span className="dim">exact price </span>
+          <strong>{formatUsdc(ready.price.maxAmountRequired)} usdc</strong>
+          <span className="dim"> on base, paid from your wallet straight to the storage network.</span>
+        </p>
+      )}
+      <label className="check">
+        <input type="checkbox" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} />
+        <span>i understand anyone can see this file, and nobody can ever delete it. not even {BRAND}.</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={rightsOk} onChange={(e) => setRightsOk(e.target.checked)} />
+        <span>i have the right to publish this file, and it contains nothing illegal or private about others.</span>
+      </label>
+      {wallets ? (
+        <>
+          <p className="dim small">choose a wallet:</p>
+          {wallets.map((w) => (
+            <button key={w.name} className="btn option-cta" onClick={() => payWith(w)} disabled={working}>
+              {w.name.toLowerCase()}
+            </button>
+          ))}
+        </>
+      ) : ready.price ? (
+        <button className="btn btn--solid option-cta" onClick={startPayment} disabled={working || !confirmed}>
+          pay {formatUsdc(ready.price.maxAmountRequired)} usdc & store
+        </button>
+      ) : (
+        <button className="btn btn--solid option-cta" onClick={storeFree} disabled={working || !confirmed}>
+          store forever
+        </button>
+      )}
+      <button
+        className="link small"
+        onClick={() => {
+          setOpen(false);
+          setWallets(null);
+        }}
+      >
+        cancel
+      </button>
+    </div>
+  );
+}
+
+function storeError(err: unknown): string {
+  if (declined(err)) return 'you declined in your wallet. nothing was paid or stored.';
+  const msg = err instanceof Error ? err.message : String(err);
+  if (msg.startsWith('low balance: ')) return msg.slice('low balance: '.length);
+  if (/answered 402/.test(msg)) {
+    return 'the storage network did not accept this. nothing was stored, and no payment went through. please try again, or get a free proof instead.';
+  }
+  if (/failed to fetch|network/i.test(msg)) {
+    return 'the upload could not reach the storage network. check your connection and try again.';
+  }
+  return `the file could not be stored: ${msg}. please try again.`;
 }
 
 function Done({ proof, facts, onAgain }: { proof: Proof; facts: FileFacts; onAgain: () => void }) {
@@ -424,6 +675,110 @@ function Done({ proof, facts, onAgain }: { proof: Proof; facts: FileFacts; onAga
         <button className="btn" onClick={() => downloadBytes(proof.bytes, proof.filename)}>
           download again
         </button>
+        <button className="btn btn--solid" onClick={onAgain}>
+          upload another file
+        </button>
+      </div>
+    </section>
+  );
+}
+
+type Check = 'checking' | 'match' | 'mismatch' | 'later';
+
+function Stored({ stored, onAgain }: { stored: StoredFile; onAgain: () => void }) {
+  const link = permalink(stored.id);
+  const [copied, setCopied] = useState(false);
+  const [check, setCheck] = useState<Check>('checking');
+
+  useEffect(() => {
+    let cancelled = false;
+    verifyStored(stored)
+      .then((ok) => !cancelled && setCheck(ok ? 'match' : 'mismatch'))
+      .catch(() => !cancelled && setCheck('later'));
+    return () => {
+      cancelled = true;
+    };
+  }, [stored]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the link is shown in full to copy by hand.
+    }
+  };
+
+  const receipt = () =>
+    downloadBytes(new TextEncoder().encode(receiptJson(stored)), `${stored.name}.perm.json`, 'application/json');
+
+  return (
+    <section className="done" aria-live="polite">
+      <pre className="done-box" aria-hidden>
+        {'+--------------------------------+\n|  done. your file is permanent. |\n+--------------------------------+'}
+      </pre>
+      <h2 className="h2">{stored.name} is stored on arweave, forever.</h2>
+      <p className="dim">this is its permanent link. anyone with it can open the file, today and in a hundred years.</p>
+      <p className="permalink">
+        <a href={link} target="_blank" rel="noreferrer">
+          {link}
+        </a>
+      </p>
+      <div className="done-actions done-actions--tight">
+        <button className="btn" onClick={copy}>
+          {copied ? 'copied' : 'copy link'}
+        </button>
+        <a className="btn" href={link} target="_blank" rel="noreferrer">
+          open
+        </a>
+        <button className="btn" onClick={receipt}>
+          save receipt
+        </button>
+      </div>
+      <ol className="how">
+        <li>
+          <span className="how-n">01</span>
+          <span>
+            {check === 'checking' && (
+              <>
+                <Spinner /> checking that the stored copy matches your file…
+              </>
+            )}
+            {check === 'match' && <>[x] the stored copy matches your file, byte for byte.</>}
+            {check === 'mismatch' && <>! the stored copy does not match your file. please store it again.</>}
+            {check === 'later' && <>the copy is still on its way to the network. the link works within a few minutes.</>}
+          </span>
+        </li>
+        <li>
+          <span className="how-n">02</span>
+          <span>
+            the network settles it into arweave blocks over the next hour. nothing else to do.
+            {stored.paid && (
+              <>
+                {' '}
+                you paid {stored.paid.usdc} usdc on base
+                {stored.paid.tx && (
+                  <>
+                    {' '}
+                    (
+                    <a href={`https://basescan.org/tx/${stored.paid.tx}`} target="_blank" rel="noreferrer">
+                      payment
+                    </a>
+                    )
+                  </>
+                )}
+                .
+              </>
+            )}
+          </span>
+        </li>
+        <li>
+          <span className="how-n">03</span>
+          <span>keep the receipt: it holds the link and the fingerprint anyone can check the file against.</span>
+        </li>
+      </ol>
+      <div className="done-actions">
         <button className="btn btn--solid" onClick={onAgain}>
           upload another file
         </button>

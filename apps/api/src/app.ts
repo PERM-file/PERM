@@ -1,4 +1,5 @@
 import {
+  ARWEAVE_FREE_BYTES,
   QUOTE_LOCK_MS,
   ROUTES,
   buildOtsFile,
@@ -39,6 +40,11 @@ export interface AppOptions {
   publicUrl?: string;
   /** Proxies in front of the app that append to X-Forwarded-For (1 on Railway). */
   trustedProxies?: number;
+  /**
+   * Offer free Arweave storage for small files (uploaded from the browser to the
+   * Turbo bundler). Off unless switched on: see "Before launch" in the README.
+   */
+  arweaveStorage?: boolean;
   /** Override the production rate limits (tests). */
   limits?: Partial<Record<keyof typeof LIMITS, Limit>>;
 }
@@ -52,7 +58,17 @@ const CSP = {
   scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
   styleSrc: ["'self'"],
   imgSrc: ["'self'", 'data:', 'blob:'],
-  connectSrc: ["'self'"],
+  // Turbo: uploads go from the browser straight to the bundler; the gateways
+  // serve the stored copy back for the integrity check, from a per-item
+  // sandbox subdomain they redirect to. Read-only: nothing there runs here.
+  connectSrc: [
+    "'self'",
+    'https://upload.ardrive.io',
+    'https://turbo-gateway.com',
+    'https://*.turbo-gateway.com',
+    'https://arweave.net',
+    'https://*.arweave.net',
+  ],
   fontSrc: ["'self'"],
   objectSrc: ["'none'"],
   baseUri: ["'none'"],
@@ -90,9 +106,14 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
 
   app.get('/routes', (c) => c.json({ routes: Object.values(ROUTES) }));
 
+  /** What this deployment offers, so the page only shows working buttons. */
+  app.get('/config', (c) =>
+    c.json({ arweaveStorage: opts.arweaveStorage === true, arweaveFreeBytes: ARWEAVE_FREE_BYTES }),
+  );
+
   /**
    * POST /api/quote
-   * Body: { sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }
+   * Body: { sizeBytes, mimeType, zeroBytes?, tier? }
    * Only facts about the file are sent, never the file.
    */
   app.post('/quote', async (c) => {
@@ -109,10 +130,7 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
     const mimeType = typeof body?.mimeType === 'string' && body.mimeType ? body.mimeType.slice(0, 255) : 'application/octet-stream';
 
     const snapshot = await deps.conditions();
-    const quotes = quoteAll({ sizeBytes, zeroBytes, mimeType }, snapshot.conditions, {
-      tier,
-      payInToken: body?.payInToken === true,
-    });
+    const quotes = quoteAll({ sizeBytes, zeroBytes, mimeType }, snapshot.conditions, { tier });
 
     return c.json({
       tier,
