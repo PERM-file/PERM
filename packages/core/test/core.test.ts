@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARWEAVE_FREE_BYTES,
+  ARWEAVE_FREE_FILE_BYTES,
   OTS_HEADER_MAGIC,
   ROUTES,
   buildOtsFile,
@@ -84,10 +84,10 @@ describe('route estimators', () => {
   });
 
   it('stores small files on Arweave for free', () => {
-    const small = quoteAll({ sizeBytes: ARWEAVE_FREE_BYTES, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
+    const small = quoteAll({ sizeBytes: ARWEAVE_FREE_FILE_BYTES, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
     expect(small.free).toBe(true);
     expect(small.totalUsd).toBe(0);
-    const large = quoteAll({ sizeBytes: ARWEAVE_FREE_BYTES + 1, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
+    const large = quoteAll({ sizeBytes: ARWEAVE_FREE_FILE_BYTES + 1, mimeType: 'x' }, conditions).find((q) => q.route === 'arweave')!;
     expect(large.free).toBeUndefined();
     expect(large.totalUsd).toBeGreaterThan(0);
   });

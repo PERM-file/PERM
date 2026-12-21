@@ -130,9 +130,19 @@ const GIB = 1n << 30n;
  */
 export const ARWEAVE_FREE_BYTES = 107_520;
 
+/**
+ * Bytes a signed data item adds around the file: Ethereum signature and owner
+ * (130), presence bytes and tag counts (20), and PERM's four tags (under 200).
+ * The free limit applies to the whole item, so the file must leave room for it.
+ */
+export const ARWEAVE_ITEM_OVERHEAD = 512;
+
+/** Largest file that still fits Turbo's free tier once signed. */
+export const ARWEAVE_FREE_FILE_BYTES = ARWEAVE_FREE_BYTES - ARWEAVE_ITEM_OVERHEAD;
+
 function arweaveEstimate(file: FileFacts, c: NetworkConditions): RouteEstimate {
   const info = ROUTES.arweave;
-  if (file.sizeBytes <= ARWEAVE_FREE_BYTES) {
+  if (file.sizeBytes <= ARWEAVE_FREE_FILE_BYTES) {
     return {
       route: 'arweave',
       ...sizeCheck(info, file),

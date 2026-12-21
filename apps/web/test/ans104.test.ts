@@ -65,3 +65,17 @@ describe('ANS-104 data items', () => {
     expect(oneTimeKey()).not.toEqual(oneTimeKey());
   });
 });
+
+describe('the free-tier margin', () => {
+  it('leaves room for the signature and PERM tags', async () => {
+    const { ARWEAVE_FREE_BYTES, ARWEAVE_FREE_FILE_BYTES } = await import('@perm/core');
+    const tags: Tag[] = [
+      { name: 'Content-Type', value: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' },
+      { name: 'App-Name', value: 'PERM' },
+      { name: 'App-Version', value: '0.1' },
+      { name: 'File-SHA-256', value: 'f'.repeat(64) },
+    ];
+    const item = createDataItem(new Uint8Array(ARWEAVE_FREE_FILE_BYTES), tags, oneTimeKey());
+    expect(item.bytes.length).toBeLessThanOrEqual(ARWEAVE_FREE_BYTES);
+  });
+});

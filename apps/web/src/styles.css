@@ -152,6 +152,7 @@ button:disabled { cursor: default; color: var(--dim); }
 .done-actions--tight { margin-top: 12px; gap: 8px 16px; }
 a.btn { text-decoration: none; }
 .permalink { margin: 16px 0 0; padding: 12px; border: 1px solid var(--fg); overflow-wrap: anywhere; font-weight: 700; }
+.price-line { font-size: 13px; margin: 0; }
 .confirm { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .check { display: flex; gap: 1ch; align-items: flex-start; font-size: 13px; cursor: pointer; }
 .check input { margin-top: 3px; accent-color: var(--fg); }

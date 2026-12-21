@@ -1,4 +1,5 @@
 import type { AppConfig, JsonQuote } from './api';
+import { X402_MAX_BYTES } from './x402';
 
 export type OptionKey = 'proof' | 'store' | 'bitcoin';
 
@@ -17,7 +18,7 @@ const TRUSTED = new Set(['A', 'A-']);
  * Turn every network's quote into at most three plain choices:
  * a free proof, the cheapest trusted permanent storage, and Bitcoin.
  */
-export function keepOptions(quotes: JsonQuote[], config: AppConfig): KeepOption[] {
+export function keepOptions(quotes: JsonQuote[], config: AppConfig, sizeBytes: number): KeepOption[] {
   const out: KeepOption[] = [];
 
   const proof = quotes.find((q) => q.route === 'anchor');
@@ -35,13 +36,16 @@ export function keepOptions(quotes: JsonQuote[], config: AppConfig): KeepOption[
   const cheapest = [...storing].sort((a, b) => a.totalUsd - b.totalUsd)[0];
   const bitcoin = storing.find((q) => q.route === 'bitcoin');
 
-  // Small files go to Arweave free of charge, uploaded straight from the browser.
+  // Arweave through Turbo: free for small files, paid in USDC from the
+  // visitor's own wallet up to Turbo's single-request limit.
   const arweave = storing.find((q) => q.route === 'arweave');
-  if (arweave?.free && config.arweaveStorage) {
+  if (arweave && config.arweaveStorage && sizeBytes <= X402_MAX_BYTES) {
     out.push({
       key: 'store',
       title: 'permanent storage',
-      lines: ['your file is stored on arweave, public and permanent.', 'free for files up to 105 kb. no wallet needed.'],
+      lines: arweave.free
+        ? ['your file is stored on arweave, public and permanent.', 'free for files up to 105 kb. no wallet needed.']
+        : ['your file is stored on arweave, public and permanent.', 'you pay the network directly in usdc on base. no fees added.'],
       quote: arweave,
       available: true,
     });
