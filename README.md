@@ -2,6 +2,8 @@
 
 Upload once. Keep it forever. PERM is an open-source file host for permanent blockchain storage: it fingerprints a file on your device, prices every permanent-storage route side by side, and gives you a proof anyone can verify.
 
+Live at **[perm.cx](https://perm.cx)**.
+
 PERM is a route manager, not a payment middleman: you pay each network directly, with the wallet that network needs, and PERM adds no fee.
 
 > Anything stored publicly can never be deleted. Not by you, and not by us.
@@ -80,7 +82,7 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `ETH_RPC_URL` | `https://ethereum-rpc.publicnode.com` | Ethereum JSON-RPC used for gas prices |
 | `DOGE_KOINU_PER_KB` | `1000000` | Dogecoin fee rate until a live source is wired in |
 | `BSV_SAT_PER_KB` | `100` | BSV fee rate until a live source is wired in |
-| `PUBLIC_URL` | the request's own address | Site address used in link previews, such as `https://perm.example` |
+| `PUBLIC_URL` | the request's own address | Site address used in link previews, such as `https://perm.cx` |
 | `TRUSTED_PROXIES` | `1` on Railway, else `0` | Proxies that add the visitor's address to `X-Forwarded-For`; used by the rate limits |
 | `ARWEAVE_STORAGE` | off | Set to `on` to offer Arweave storage. Read "Arweave storage" first |
 | `INSCRIPTIONS` | off | Set to `on` to offer Bitcoin and Litecoin inscriptions. Read "Bitcoin and Litecoin inscriptions" first |
