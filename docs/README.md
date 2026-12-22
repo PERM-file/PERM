@@ -36,5 +36,6 @@ Everything that matters happens in your browser: the file is read, checked and s
 ## Links
 
 * Studio: [perm.cx](https://perm.cx)
+* Docs: [perm-2.gitbook.io/perm-docs](https://perm-2.gitbook.io/perm-docs)
 * Source code: [github.com/PERM-file/PERM](https://github.com/PERM-file/PERM) (MIT)
 * Updates: [@perm\_file on X](https://x.com/perm_file)

@@ -16,6 +16,7 @@ No account. No custody. No fees added.
 [![CI](https://github.com/PERM-file/PERM/actions/workflows/ci.yml/badge.svg)](https://github.com/PERM-file/PERM/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a)](LICENSE)
 [![Live at perm.cx](https://img.shields.io/badge/live-perm.cx-0a0a0a)](https://perm.cx)
+[![Docs](https://img.shields.io/badge/docs-gitbook-0a0a0a)](https://perm-2.gitbook.io/perm-docs)
 [![X: @perm_file](https://img.shields.io/badge/x-%40perm__file-0a0a0a)](https://x.com/perm_file)
 
 [**Open perm.cx**](https://perm.cx) · [How it works](#how-it-works) · [Docs](docs/README.md) · [Self-hosting](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md)
@@ -205,6 +206,8 @@ Dockerfile      Production image: one bundled server file plus the static site
 ```
 
 ## Documentation
+
+The docs are published at **[perm-2.gitbook.io/perm-docs](https://perm-2.gitbook.io/perm-docs)**, generated from [`docs/`](docs/README.md) in this repository.
 
 | Guide | What's inside |
 | --- | --- |

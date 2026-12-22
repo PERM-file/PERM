@@ -28,6 +28,8 @@ export const HEROES = {
 } as const;
 export const REPO_URL = 'https://github.com/PERM-file/PERM';
 export const X_URL = 'https://x.com/perm_file';
+/** The docs, published from docs/ by GitBook. */
+export const DOCS_URL = 'https://perm-2.gitbook.io/perm-docs';
 
 export const LOGO = [
   ' ____   _____  ____   __  __ ',
