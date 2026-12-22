@@ -10,11 +10,12 @@ PERM is a route manager, not a payment middleman: you pay each network directly,
 
 | Works now | Next |
 | --- | --- |
-| SHA-256 fingerprinting in the browser; the file never leaves your device for a proof | Pre-broadcast safety scanning |
-| Live, all-in quotes for 7 routes, with permanence grades and size checks | Optional in-browser encryption |
-| Free OpenTimestamps proofs (`.ots`), anchored to Bitcoin | Dogecoin, BSV and Ethereum routes (phase 2) |
+| SHA-256 fingerprinting in the browser; the file never leaves your device for a proof | Optional in-browser encryption |
+| Live, all-in quotes for 7 routes, with permanence grades and size checks | Dogecoin, BSV and Ethereum routes (phase 2) |
+| Free OpenTimestamps proofs (`.ots`), anchored to Bitcoin | |
 | Permanent storage on Arweave: free up to 105 KiB, paid in USDC on Base up to 100 MiB (off by default, see below) | |
 | Bitcoin and Litecoin inscriptions up to 390,000 bytes, paid from the visitor's own wallet (off by default, see below) | |
+| A safety check in the browser before anything is stored: secrets, programs, personal data and photo locations | |
 
 ## Routes
 
@@ -119,7 +120,7 @@ Public tags: `Content-Type`, `App-Name: PERM`, `App-Version` and `File-SHA-256`.
 
 Turbo meters the free tier per signer and per IP range, at 10 MiB each over a lifetime. A visitor whose network has used its share gets a clear message, with the free proof offered instead.
 
-**Off by default.** Stored files can never be removed, and PERM does not yet scan files before they are stored (phase 1: pre-broadcast safety scanning). Turn `ARWEAVE_STORAGE` on only once you accept that, for example for a closed test.
+**Off by default.** Stored files can never be removed. Turn `ARWEAVE_STORAGE` on once you accept that the safety check below guards against mistakes, not against someone determined to publish something.
 
 ### Bitcoin and Litecoin inscriptions
 
@@ -134,7 +135,27 @@ Partial payments are summed and the page asks for the rest; anything above the p
 
 Reveal sizes are exact: tests freeze the sizes Bitcoin Core 32.1 and Litecoin Core 0.21.5.8 measured on regtest, from an empty file to 390,000 bytes, and `ord` 0.29 read every test inscription back byte for byte. The quotes in `packages/core` use the same sizes.
 
-**Off by default.** Inscriptions can never be removed, and PERM does not yet scan files before they are written. Turn `INSCRIPTIONS` on only once you accept that, for example for a closed test.
+**Off by default.** Inscriptions can never be removed. Turn `INSCRIPTIONS` on once you accept that the safety check below guards against mistakes, not against someone determined to publish something.
+
+### Safety check
+
+Before any way to store a file is offered, the browser checks it (`apps/web/src/preflight.ts`). Nothing about the file is sent anywhere for this. Files up to 16 MiB are read in full; for larger ones, the first and last 8 MiB.
+
+| Finding | Result |
+| --- | --- |
+| A wallet recovery phrase (valid BIP-39 checksum, 12 to 24 words) | Storing is not offered |
+| A private key: WIF, BIP-32 extended private key or PEM (checksums verified where the format has one) | Storing is not offered |
+| A Windows, Linux or Mac program | Storing is not offered |
+| A 64-character hex code labelled as a private or secret key | Warning |
+| API tokens (AWS, GitHub, Stripe, Slack, Google, AI services) | Warning |
+| Email addresses, `+` phone numbers, IBANs (mod-97 verified) | Warning, with counts |
+| Scripts and installers, archives PERM cannot look into, HTML or SVG with scripts, PDFs with JavaScript or launch actions | Warning |
+| A GPS position in JPEG, PNG or WebP metadata | Warning, with "remove hidden data" |
+| Other image metadata (camera, dates, comments) | Note, with "remove hidden data" |
+
+Warnings need one confirmation. The free proof is always offered: it publishes only the fingerprint. "Remove hidden data" makes a copy without the metadata segments and stores that instead; the picture data is copied unchanged and colour profiles stay.
+
+The check runs in the visitor's browser, and the code is open: it prevents mistakes, it cannot stop anyone who builds their own client.
 
 ### How prices are built
 
@@ -168,7 +189,7 @@ The roadmap's first gate is that quotes land within 5% of actual fees on testnet
 
 ## Security
 
-- Arweave storage and inscriptions ask the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it. Paid routes show the exact price first.
+- Storage and inscriptions are offered only after the safety check above. They ask the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it. Paid routes show the exact price first.
 - Inscription keys are made in the browser for one inscription each and never sent anywhere. Wallets are asked only for addresses and one payment to an address the page shows.
 
 - The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.
