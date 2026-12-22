@@ -1,5 +1,6 @@
-# GitBook Git Sync: publishes docs/ from main. The repository is the only
-# source: edit docs/ here, through pull requests, never in GitBook.
+# GitBook Git Sync publishes docs/ from the gitbook branch, which a workflow
+# keeps equal to main. The repository is the only source: edit docs/ through
+# pull requests, never in GitBook.
 root: ./docs/
 
 structure:

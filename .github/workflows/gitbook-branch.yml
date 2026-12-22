@@ -1,0 +1,29 @@
+name: GitBook branch
+
+# GitBook's Git Sync cannot push to the protected main branch, so it syncs
+# with the gitbook branch instead. This keeps that branch equal to main.
+# main is the only source: anything committed to gitbook directly, such as
+# an edit made in GitBook, is overwritten on the next merge.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Write access is needed to update the gitbook branch. The workflow runs only
+# on main, which takes changes through reviewed pull requests.
+permissions:
+  contents: write
+
+concurrency:
+  group: gitbook-branch
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Point gitbook at main
+        run: git push --force origin HEAD:refs/heads/gitbook
