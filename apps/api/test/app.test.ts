@@ -232,6 +232,15 @@ describe('hardening', () => {
     expect((await site.request('/')).headers.get('x-robots-tag')).toBeNull();
   });
 
+  it('answers a malformed address with 400, not an error', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perm-web-'));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>studio</title>');
+    const site = createApp({ conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) }, { staticDir: dir });
+    expect((await site.request('/i/%E0')).status).toBe(400);
+    expect((await site.request('/%E0%A4')).status).toBe(400);
+    expect((await site.request('/i/abc%20d')).status).toBe(200);
+  });
+
   it('lets the viewer play media it has checked, from blob: URLs only', async () => {
     const csp = (await app.request('/api/health')).headers.get('content-security-policy') ?? '';
     expect(csp).toContain("media-src 'self' blob:");

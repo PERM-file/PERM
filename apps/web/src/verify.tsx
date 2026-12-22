@@ -5,7 +5,7 @@ import { downloadBytes } from './format';
 import { hashFile } from './hash';
 import { digestMatches, parseOts, serializeOts, upgradeProof, verifyProof, type OtsFile, type Verdict } from './ots-verify';
 import { Progress } from './progress-view';
-import { findOnArweave, parseRef, readRef, refId } from './read';
+import { findOnArweave, parseRef, readRef, refId, refPath, viewPath } from './read';
 
 type Mark = 'ok' | 'no' | 'bad' | 'wait';
 const MARK: Record<Mark, string> = { ok: '[x]', no: '[ ]', bad: '[!]', wait: '[~]' };
@@ -82,7 +82,7 @@ export function Verify({ go }: { go: (path: string) => void }) {
                     {found.map((f, i) => (
                       <span key={f.id}>
                         {i > 0 && ', '}
-                        <a href={`/i/${f.id}`} onClick={(e) => (e.preventDefault(), go(`/i/${f.id}`))}>
+                        <a href={viewPath(f.id)} onClick={(e) => (e.preventDefault(), go(viewPath(f.id)))}>
                           {f.id.slice(0, 10)}…
                         </a>
                         {f.time ? ` (${new Date(f.time * 1000).toLocaleDateString()})` : ' (new)'}
@@ -176,7 +176,7 @@ export function Verify({ go }: { go: (path: string) => void }) {
       const read = await readRef(ref);
       const id = refId(ref);
       const link = (
-        <a href={`/i/${id}`} onClick={(ev) => (ev.preventDefault(), go(`/i/${id}`))}>
+        <a href={refPath(ref)} onClick={(ev) => (ev.preventDefault(), go(refPath(ref)))}>
           {id.slice(0, 12)}…
         </a>
       );

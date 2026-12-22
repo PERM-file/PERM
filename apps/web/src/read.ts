@@ -35,7 +35,9 @@ export function parseRef(input: string): Ref | null {
 }
 
 export const refId = (r: Ref) => (r.kind === 'arweave' ? r.id : `${r.txid}i${r.index}`);
-export const refPath = (r: Ref) => `/i/${refId(r)}`;
+/** The viewer's address for an id. Ids are hex or base64url, so encoding changes nothing; it keeps any other text out of the path. */
+export const viewPath = (id: string) => `/i/${encodeURIComponent(id)}`;
+export const refPath = (r: Ref) => viewPath(refId(r));
 
 // --- Inscription envelopes ------------------------------------------------------
 
@@ -400,7 +402,10 @@ export async function findOnArweave(sha256Hex: string): Promise<{ id: string; ti
     'query($v: [String!]!) { transactions(tags: [{ name: "File-SHA-256", values: $v }], first: 20, sort: HEIGHT_DESC) { edges { node { id block { timestamp } } } } }',
     { v: [sha256Hex.toLowerCase()] },
   );
-  return data.transactions.edges.map((e) => ({ id: e.node.id, time: e.node.block?.timestamp }));
+  // Ids come from a gateway: keep only well-formed ones.
+  return data.transactions.edges
+    .filter((e) => /^[A-Za-z0-9_-]{43}$/.test(e.node.id))
+    .map((e) => ({ id: e.node.id, time: e.node.block?.timestamp }));
 }
 
 // --- What kind of content -------------------------------------------------------

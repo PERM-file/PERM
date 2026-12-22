@@ -635,7 +635,7 @@ export function InscribedDone({ r, onAgain }: { r: Inscribed; onAgain: () => voi
         <button className="btn" onClick={copy}>
           {copied ? 'copied' : 'copy id'}
         </button>
-        <a className="btn" href={`/i/${id}`}>
+        <a className="btn" href={`/i/${encodeURIComponent(id)}`}>
           view on {BRAND}
         </a>
         <a className="btn" href={info.inscriptionUrl(id)} target="_blank" rel="noreferrer">

@@ -30,7 +30,15 @@ type Route = { tool: Tool; id: string | null };
 /** The page's address as a tool: / uploads, /view and /i/<id> view, /verify checks a file. */
 function routeOf(path: string): Route {
   if (path === '/view' || path === '/view/') return { tool: 'view', id: null };
-  if (path.startsWith('/i/')) return { tool: 'view', id: decodeURIComponent(path.slice(3)) || null };
+  if (path.startsWith('/i/')) {
+    let id: string | null = null;
+    try {
+      id = decodeURIComponent(path.slice(3)) || null;
+    } catch {
+      // A malformed address: show the empty viewer.
+    }
+    return { tool: 'view', id };
+  }
   if (path === '/verify' || path === '/verify/') return { tool: 'verify', id: null };
   return { tool: 'upload', id: null };
 }
@@ -1023,7 +1031,7 @@ function Stored({ stored, onAgain }: { stored: StoredFile; onAgain: () => void }
         <a className="btn" href={link} target="_blank" rel="noreferrer">
           open
         </a>
-        <a className="btn" href={`/i/${stored.id}`}>
+        <a className="btn" href={`/i/${encodeURIComponent(stored.id)}`}>
           view on {BRAND}
         </a>
         <button className="btn" onClick={receipt}>

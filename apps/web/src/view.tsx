@@ -3,7 +3,7 @@ import { Spinner } from './ascii';
 import { downloadBytes, formatBytes } from './format';
 import type { Finding } from './findings';
 import { Progress } from './progress-view';
-import { MAX_VIEW_BYTES, NotFound, fileName, kindOf, parseRef, readRef, refId, refPath, type Kind, type Read } from './read';
+import { MAX_VIEW_BYTES, NotFound, fileName, kindOf, parseRef, readRef, refId, refPath, viewPath, type Kind, type Read } from './read';
 
 /** The first PERM inscription, offered as an example. */
 export const GENESIS_ID = 'cf38affe98325fd5172caea88efba7934ddfcb86005c3d1405ff46526a547e79i0';
@@ -100,7 +100,7 @@ export function View({ id, go }: { id: string | null; go: (path: string) => void
       {state.kind === 'idle' && (
         <p className="dim small">
           try the{' '}
-          <button className="link" onClick={() => go(`/i/${GENESIS_ID}`)}>
+          <button className="link" onClick={() => go(viewPath(GENESIS_ID))}>
             first PERM inscription
           </button>
           . inscription numbers (#123) need an indexer and are not supported: use the id.
@@ -168,7 +168,7 @@ function Item({ read, findings }: { read: Read; findings: Finding[] }) {
           <>
             <dt>shows</dt>
             <dd>
-              the content of <a href={`/i/${read.delegate}`}>{read.delegate.slice(0, 12)}…</a>, which it points to
+              the content of <a href={viewPath(read.delegate)}>{read.delegate.slice(0, 12)}…</a>, which it points to
             </dd>
           </>
         )}
