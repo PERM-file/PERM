@@ -156,15 +156,17 @@ Also: free [OpenTimestamps](https://opentimestamps.org) proofs anchored to Bitco
 
 ## Routes
 
-| Route | Grade | Max per item | Status |
-| --- | --- | --- | --- |
-| Fingerprint anchor (OpenTimestamps) | A | any size (hash only) | live |
-| Bitcoin Ordinals | A | 390 KB | live |
-| Arweave | A− | 100 MiB in the studio | live |
-| Litecoin Ordinals | A− | 390 KB | live |
-| Dogecoin Doginals | B+ | 400 KB | quotes only |
-| BSV 1Sat Ordinals | B | 10 MB | quotes only |
-| Ethereum L1 calldata | B | 125 KB | quotes only |
+<!-- generated:routes -->
+| Route | Grade | Max per item | Status | Permanence depends on |
+| --- | --- | --- | --- | --- |
+| Fingerprint anchor (OpenTimestamps) | A | any size (fingerprint only) | live | Bitcoin, for the proof. The user keeps their own copy of the file. |
+| Bitcoin Ordinals | A | 390 KB | live | Archival full nodes; pruned nodes drop witness data. |
+| Arweave | A− | 100 MiB in the studio | live | Storage endowment economics and miner incentives. |
+| Litecoin Ordinals | A− | 390 KB | live | A smaller node set than Bitcoin. |
+| Dogecoin Doginals | B+ | 400 KB | quotes only | Doginals indexers to reassemble and display chained data. |
+| BSV 1Sat Ordinals | B | 10 MB | quotes only | A small set of large nodes. |
+| Ethereum L1 calldata | B | 125 KB | quotes only | Clients prune old history (EIP-4444); long-term reads rely on archives. |
+<!-- /generated:routes -->
 
 Grades describe how permanent a route is and what that depends on. See [`packages/core/src/routes/catalog.ts`](packages/core/src/routes/catalog.ts).
 
@@ -206,6 +208,7 @@ Dockerfile      Production image: one bundled server file plus the static site
 
 | Guide | What's inside |
 | --- | --- |
+| [Guides](docs/guides/quick-start.md) | Step by step: quick start, choosing a route, free proofs, Arweave, inscriptions, view, verify, FAQ and glossary |
 | [Arweave storage](docs/arweave.md) | ANS-104 items signed in the browser, the Turbo free tier, x402 payments in USDC on Base |
 | [Bitcoin and Litecoin inscriptions](docs/inscriptions.md) | Commit/reveal built in the browser, wallet-agnostic payment, recovery and refunds |
 | [Viewer and verify](docs/viewer.md) | Reading inscriptions and Arweave items from the chain, showing them safely, and checking proofs |
@@ -234,7 +237,7 @@ Dockerfile      Production image: one bundled server file plus the static site
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and conventions. Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and conventions. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

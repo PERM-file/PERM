@@ -73,7 +73,3 @@ The parser is strict: one known version, one hash operation, a depth limit of 25
 ## What other services see
 
 Your browser talks to mempool.space, litecoinspace.org, turbo-gateway.com and arweave.net directly. They see your IP address and the ids or fingerprints you look up, as with any website you visit. PERM's server sees only `/api/upgrade` requests, which carry a calendar URL and a commitment hash, never the file or its fingerprint.
-
----
-
-[← docs](README.md) · [PERM](../README.md)

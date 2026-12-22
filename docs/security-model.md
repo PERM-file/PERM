@@ -9,8 +9,4 @@
 - The [viewer](viewer.md) never runs what it shows. Images, video and web pages wait for a click. Web pages are shown in a frame with every sandbox permission off, under the same CSP, so they cannot run scripts, submit forms or load anything. Programs and PDFs are never previewed, and risky downloads need a second click. `/i/<id>` pages are sent with `X-Robots-Tag: noindex, nofollow`.
 - `/api/upgrade` forwards requests only to a fixed list of OpenTimestamps calendars.
 
-Please report vulnerabilities privately, as described in [SECURITY.md](../SECURITY.md).
-
----
-
-[← docs](README.md) · [PERM](../README.md)
+Please report vulnerabilities privately, as described in [SECURITY.md](https://github.com/PERM-file/PERM/blob/main/SECURITY.md).

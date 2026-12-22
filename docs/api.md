@@ -13,7 +13,3 @@ It answers PERM's own pages only (no CORS headers), caps request bodies at 16 KB
 | POST | `/api/upgrade` | `{ calendar, commitment }` | Completes a pending proof: `{ status: 'complete', timestamp }` (base64) or `{ status: 'pending' }` |
 
 `/api/upgrade` exists because OpenTimestamps calendars send no CORS headers. It asks only calendars on a fixed list (`OTS_UPGRADE_CALENDARS` in `packages/core/src/ots.ts`), so it cannot be used to reach any other host. Commitments are 1 to 64 bytes of hex, answers are capped at 64 KiB, and it allows 30 requests a minute per visitor.
-
----
-
-[← docs](README.md) · [PERM](../README.md)
