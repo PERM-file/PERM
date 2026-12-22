@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
-import { BRAND, HEROES, LOGO, REPO_URL, X_URL } from './brand';
+import { BRAND, DOCS_URL, HEROES, LOGO, REPO_URL, X_URL } from './brand';
 import { Faq } from './faq';
 import { base64ToBytes, downloadBytes, formatBytes, formatUsd } from './format';
 import { hashFile, type FileFacts } from './hash';
@@ -225,6 +225,9 @@ export function App() {
         <nav className="nav">
           {route.tool === 'upload' && step === 'upload' && <a href="#how">how it works</a>}
           <a href="#faq">faq</a>
+          <a href={DOCS_URL} target="_blank" rel="noreferrer">
+            docs
+          </a>
           <button className="btn" onClick={toggle} aria-label={`switch to ${theme === 'day' ? 'night' : 'day'} mode`}>
             {theme === 'day' ? 'night' : 'day'}
           </button>
@@ -412,6 +415,10 @@ export function App() {
         <BackupPicker onFile={openBackup} />
         <p className="dim">
           {BRAND} · open source ·{' '}
+          <a href={DOCS_URL} target="_blank" rel="noreferrer">
+            docs
+          </a>{' '}
+          ·{' '}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             github
           </a>{' '}
