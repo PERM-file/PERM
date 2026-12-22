@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
-import { BRAND, LOGO, REPO_URL, TAGLINE, X_URL } from './brand';
+import { BRAND, HEROES, LOGO, REPO_URL, X_URL } from './brand';
 import { Faq } from './faq';
 import { base64ToBytes, downloadBytes, formatBytes, formatUsd } from './format';
 import { hashFile, type FileFacts } from './hash';
@@ -199,6 +199,10 @@ export function App() {
     }
   };
 
+  // Each tool opens with the same hero, until there is something of its own to show.
+  const hero = HEROES[route.tool];
+  const showHero = route.tool === 'upload' ? step === 'upload' : route.tool === 'view' ? !route.id : true;
+
   return (
     <div className="page">
       <header className="top">
@@ -227,7 +231,7 @@ export function App() {
         </nav>
       </header>
 
-      {route.tool === 'upload' && step === 'upload' && (
+      {showHero && (
         <section className="hero">
           <img
             className="hero-logo ink"
@@ -240,11 +244,11 @@ export function App() {
             <pre className="ascii-logo" aria-hidden>
               {LOGO}
             </pre>
-            <h1>{TAGLINE}</h1>
+            <h1>{hero.title}</h1>
             <p className="lead">
-              make any file permanent on public blockchains, where nobody can delete it.
+              {hero.lead[0]}
               <br />
-              free proof, or permanent storage at the network's own price. no account, no fees added.
+              {hero.lead[1]}
             </p>
           </div>
         </section>
