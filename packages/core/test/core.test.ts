@@ -54,8 +54,21 @@ describe('route estimators', () => {
     expect(vb.total).toBeLessThan(26_000);
     const est = estimateRoute('bitcoin', kb100, conditions, 'normal');
     expect(est.network.value).toBe(BigInt(Math.ceil(vb.total * 5)));
-    expect(est.postage?.value).toBe(10_000n);
+    expect(est.postage?.value).toBe(546n);
+    expect(estimateRoute('litecoin', kb100, conditions).postage?.value).toBe(10_000n);
     expect(est.fits).toBe(true);
+  });
+
+  // Reveal sizes measured by Bitcoin Core 32.1 on regtest (testmempoolaccept),
+  // for a taproot destination: the quote must match what the network charges.
+  it.each([
+    [0, 137],
+    [1, 138],
+    [520, 269],
+    [100_000, 25_283],
+    [390_000, 98_201],
+  ])('sizes a %i-byte reveal at %i vB, as the node does', (size, vsize) => {
+    expect(ordinalsVbytes(size, 'application/octet-stream').reveal).toBe(vsize);
   });
 
   it('uses the tier fee rate', () => {

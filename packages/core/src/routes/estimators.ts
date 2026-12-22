@@ -30,28 +30,37 @@ function sizeCheck(info: RouteInfo, file: FileFacts): Pick<RouteEstimate, 'fits'
 // --- Bitcoin and Litecoin Ordinals -----------------------------------------
 
 export const ORDINALS = {
-  /** Commit tx: 1 P2TR key-path input, 2 outputs. */
+  /**
+   * Commit tx, paid by the visitor's own wallet: about one input and two
+   * outputs. The wallet sets this fee itself; PERM shows it as an estimate.
+   */
   commitVbytes: 154,
-  /** Reveal tx non-witness part: version, locktime, 1 input, 1 output. */
-  revealBaseVbytes: 95,
-  /** Witness framing: signature, control block, envelope opcodes, pubkey. ASSUMPTION. */
-  witnessOverheadBytes: 120,
-  /** Script pushes are capped at 520 bytes; each costs a 3-byte OP_PUSHDATA2 prefix. */
+  /**
+   * Reveal tx without witness: version, counts, one input, one taproot
+   * output, locktime (94 bytes), at 4 weight units each.
+   */
+  revealBaseWeight: 376,
+  /** Witness framing: marker and flag (2), item count (1), signature (65), control block (34). */
+  revealWitnessFramingBytes: 102,
+  /** Script pushes are capped at 520 bytes. */
   pushChunkBytes: 520,
-  pushPrefixBytes: 3,
-  /** Sats left in the inscription output (ord's default). Kept by the user. */
-  postage: 10_000n,
+  /** Value of the inscription output, which the visitor keeps. */
+  postage: { bitcoin: 546n, litecoin: 10_000n },
 } as const;
 
+const pushBytes = (n: number) => (n === 0 ? 0 : n + (n <= 75 ? 1 : n <= 255 ? 2 : 3));
+const compactSizeBytes = (n: number) => (n < 0xfd ? 1 : n <= 0xffff ? 3 : 5);
+
+/** Exact reveal size for a taproot destination; matches Bitcoin Core and Litecoin Core on regtest. */
 export function ordinalsVbytes(sizeBytes: number, mimeType: string) {
-  const chunks = Math.max(1, Math.ceil(sizeBytes / ORDINALS.pushChunkBytes));
-  const witnessBytes =
-    sizeBytes +
-    chunks * ORDINALS.pushPrefixBytes +
-    new TextEncoder().encode(mimeType).length +
-    ORDINALS.witnessOverheadBytes;
-  // Witness bytes weigh 1 unit each; 4 units make a vbyte.
-  const reveal = ORDINALS.revealBaseVbytes + Math.ceil(witnessBytes / 4);
+  const full = Math.floor(sizeBytes / ORDINALS.pushChunkBytes);
+  const body = full * pushBytes(ORDINALS.pushChunkBytes) + pushBytes(sizeBytes % ORDINALS.pushChunkBytes);
+  const typeBytes = new TextEncoder().encode(mimeType).length;
+  // Script: key push and OP_CHECKSIG (34), OP_FALSE OP_IF (2), "ord" (4), tag (2),
+  // content-type push, OP_0 (1), body, OP_ENDIF (1).
+  const scriptBytes = 44 + pushBytes(typeBytes) + body;
+  const witness = ORDINALS.revealWitnessFramingBytes + compactSizeBytes(scriptBytes) + scriptBytes;
+  const reveal = Math.ceil((ORDINALS.revealBaseWeight + witness) / 4);
   return { commit: ORDINALS.commitVbytes, reveal, total: ORDINALS.commitVbytes + reveal };
 }
 
@@ -68,7 +77,7 @@ function ordinalsEstimate(
     route: id,
     ...sizeCheck(info, file),
     network: { value: fee, decimals: info.asset.decimals, symbol: info.asset.symbol },
-    postage: { value: ORDINALS.postage, decimals: info.asset.decimals, symbol: info.asset.symbol },
+    postage: { value: ORDINALS.postage[id], decimals: info.asset.decimals, symbol: info.asset.symbol },
     detail: `${vb.total.toLocaleString('en-US')} vB (commit ${vb.commit} + reveal ${vb.reveal.toLocaleString('en-US')}) × ${feeRate} ${unit}/vB`,
   };
 }

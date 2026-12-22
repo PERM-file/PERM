@@ -1,6 +1,6 @@
-import { secp256k1 } from '@noble/curves/secp256k1';
-import { sha256, sha384 } from '@noble/hashes/sha2';
-import { keccak_256 } from '@noble/hashes/sha3';
+import { secp256k1 } from '@noble/curves/secp256k1.js';
+import { sha256, sha384 } from '@noble/hashes/sha2.js';
+import { keccak_256 } from '@noble/hashes/sha3.js';
 
 /**
  * Minimal ANS-104 data items signed with an Ethereum (secp256k1) key: the
@@ -93,7 +93,7 @@ const base64url = (b: Uint8Array) =>
     .replace(/=+$/, '');
 
 /** secp256k1 group order: a private key must be below it. */
-const N = secp256k1.CURVE.n;
+const N = secp256k1.Point.CURVE().n;
 
 /**
  * A fresh key for one upload. It is never stored or sent anywhere, so once the
@@ -130,8 +130,9 @@ export function createDataItem(data: Uint8Array, tags: Tag[], privateKey: Uint8A
     rawTags,
     data,
   ]);
-  const sig = secp256k1.sign(personalMessageHash(message), privateKey);
-  const signature = concat([sig.toCompactRawBytes(), new Uint8Array([sig.recovery + 27])]);
+  // The digest is already keccak-256: sign it as is. 'recovered' puts the recovery byte first.
+  const rec = secp256k1.sign(personalMessageHash(message), privateKey, { prehash: false, format: 'recovered' });
+  const signature = concat([rec.subarray(1), new Uint8Array([rec[0]! + 27])]);
   if (signature.length !== SIG_LENGTH) throw new Error('unexpected signature length');
 
   const bytes = concat([

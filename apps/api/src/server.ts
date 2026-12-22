@@ -24,6 +24,7 @@ const app = createApp(undefined, {
   publicUrl: process.env.PUBLIC_URL || undefined,
   trustedProxies,
   arweaveStorage: process.env.ARWEAVE_STORAGE === 'on',
+  inscriptions: process.env.INSCRIPTIONS === 'on',
 });
 const server = createAdaptorServer({ fetch: app.fetch });
 

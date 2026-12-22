@@ -45,6 +45,11 @@ export interface AppOptions {
    * Turbo bundler). Off unless switched on: see "Before launch" in the README.
    */
   arweaveStorage?: boolean;
+  /**
+   * Offer Bitcoin and Litecoin inscriptions, built and signed in the browser
+   * and paid from the visitor's own wallet. Off unless switched on.
+   */
+  inscriptions?: boolean;
   /** Override the production rate limits (tests). */
   limits?: Partial<Record<keyof typeof LIMITS, Limit>>;
 }
@@ -68,6 +73,9 @@ const CSP = {
     'https://*.turbo-gateway.com',
     'https://arweave.net',
     'https://*.arweave.net',
+    // Inscriptions: fee rates, payment checks and broadcast, from the browser.
+    'https://mempool.space',
+    'https://litecoinspace.org',
   ],
   fontSrc: ["'self'"],
   objectSrc: ["'none'"],
@@ -108,7 +116,11 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
 
   /** What this deployment offers, so the page only shows working buttons. */
   app.get('/config', (c) =>
-    c.json({ arweaveStorage: opts.arweaveStorage === true, arweaveFreeBytes: ARWEAVE_FREE_BYTES }),
+    c.json({
+      arweaveStorage: opts.arweaveStorage === true,
+      arweaveFreeBytes: ARWEAVE_FREE_BYTES,
+      inscriptions: opts.inscriptions === true,
+    }),
   );
 
   /**
