@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
 import { BRAND, LOGO, REPO_URL, TAGLINE, X_URL } from './brand';
@@ -12,10 +12,15 @@ import type { DataItem } from './ans104';
 import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
 import { useTheme } from './theme';
+import { InscribedDone, InscribeFlow, ResumeJob, type Inscribed } from './inscribe';
+import { loadJobs, parseBackup, saveJob, type Job } from './jobs';
 
 type Step = 'upload' | 'choose' | 'done';
 type Proof = { bytes: Uint8Array; filename: string };
-type Result = { kind: 'proof'; proof: Proof } | { kind: 'stored'; stored: StoredFile };
+type Result =
+  | { kind: 'proof'; proof: Proof }
+  | { kind: 'stored'; stored: StoredFile }
+  | { kind: 'inscribed'; inscribed: Inscribed };
 
 export function App() {
   const { theme, toggle } = useTheme();
@@ -28,10 +33,12 @@ export function App() {
   const [working, setWorking] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [storing, setStoring] = useState(false);
-  const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0 });
+  const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false });
+  const [pending, setPending] = useState<Job[]>(() => loadJobs());
+  const [resume, setResume] = useState<Job | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const step: Step = result ? 'done' : file ? 'choose' : 'upload';
+  const step: Step = result ? 'done' : file || resume ? 'choose' : 'upload';
 
   useEffect(() => {
     getConfig().then(setConfig);
@@ -39,6 +46,8 @@ export function App() {
 
   const reset = () => {
     setFile(null);
+    setResume(null);
+    setPending(loadJobs());
     setFacts(null);
     setQuotes(null);
     setResult(null);
@@ -90,15 +99,33 @@ export function App() {
     }
   };
 
-  const onStored = (stored: StoredFile) => {
+  const onStored = useCallback((stored: StoredFile) => {
     setResult({ kind: 'stored', stored });
     window.scrollTo({ top: 0 });
-  };
+  }, []);
 
-  const onBusy = (busy: boolean) => {
+  const onInscribed = useCallback((inscribed: Inscribed) => {
+    setResult({ kind: 'inscribed', inscribed });
+    setResume(null);
+    setPending(loadJobs());
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const onBusy = useCallback((busy: boolean) => {
     setWorking(busy);
     setStoring(busy);
     if (busy) setError(null);
+  }, []);
+
+  const openBackup = async (f: File) => {
+    try {
+      const job = parseBackup(await f.text());
+      saveJob(job);
+      reset();
+      setResume(job);
+    } catch (err) {
+      setError((err as Error).message);
+    }
   };
 
   return (
@@ -147,9 +174,26 @@ export function App() {
 
       <Steps step={step} />
 
+      {step === 'upload' &&
+        pending.map((job) => (
+          <p key={job.address} className="notice">
+            ! you have an unfinished {job.chain} inscription for <strong>{job.name}</strong>.{' '}
+            <button className="btn btn--inline" onClick={() => setResume(job)}>
+              finish it
+            </button>
+          </p>
+        ))}
+
       {step === 'upload' && <DropZone onFile={onFile} />}
 
-      {step === 'choose' && file && (
+      {resume && !result && (
+        <>
+          <ResumeJob job={resume} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
+          {error && <p className="status status--err">! {error}</p>}
+        </>
+      )}
+
+      {step === 'choose' && file && !resume && (
         <>
           <FileCard file={file} facts={facts} reading={reading} onReplace={onFile} />
 
@@ -175,6 +219,7 @@ export function App() {
                         onProof={getProof}
                         onBusy={onBusy}
                         onStored={onStored}
+                        onInscribed={onInscribed}
                         onError={setError}
                         working={working}
                         storing={storing}
@@ -200,6 +245,7 @@ export function App() {
 
       {result?.kind === 'proof' && facts && <Done proof={result.proof} facts={facts} onAgain={reset} />}
       {result?.kind === 'stored' && <Stored stored={result.stored} onAgain={reset} />}
+      {result?.kind === 'inscribed' && <InscribedDone r={result.inscribed} onAgain={reset} />}
 
       {step === 'upload' && (
         <>
@@ -237,6 +283,7 @@ export function App() {
       <footer className="foot">
         <Rule />
         <p>stored files are public and can never be deleted. not by you, not by us.</p>
+        <BackupPicker onFile={openBackup} />
         <p className="dim">
           {BRAND} · open source ·{' '}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
@@ -249,6 +296,29 @@ export function App() {
         </p>
       </footer>
     </div>
+  );
+}
+
+/** Finish an inscription from a backup file saved during payment. */
+function BackupPicker({ onFile }: { onFile: (f: File) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <p className="dim small">
+      <button className="link" onClick={() => inputRef.current?.click()}>
+        finish an inscription from a backup file
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = '';
+        }}
+      />
+    </p>
   );
 }
 
@@ -405,6 +475,7 @@ function OptionCard({
   onProof,
   onBusy,
   onStored,
+  onInscribed,
   onError,
   working,
   storing,
@@ -415,6 +486,7 @@ function OptionCard({
   onProof: () => void;
   onBusy: (busy: boolean) => void;
   onStored: (s: StoredFile) => void;
+  onInscribed: (r: Inscribed) => void;
   onError: (msg: string) => void;
   working: boolean;
   storing: boolean;
@@ -442,6 +514,17 @@ function OptionCard({
         <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
           {working && !storing ? 'sealing your proof…' : 'get free proof'}
         </button>
+      ) : o.key === 'bitcoin' || o.key === 'litecoin' ? (
+        <InscribeFlow
+          chain={o.key}
+          file={file}
+          facts={facts}
+          quote={o.quote}
+          working={working}
+          onBusy={onBusy}
+          onDone={onInscribed}
+          onError={onError}
+        />
       ) : (
         <StoreFlow file={file} facts={facts} working={working} onBusy={onBusy} onStored={onStored} onError={onError} />
       )}

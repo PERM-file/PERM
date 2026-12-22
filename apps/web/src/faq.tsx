@@ -16,6 +16,14 @@ const QUESTIONS: { q: string; a: string }[] = [
     a: 'pick the free proof to prove you had a file, like a contract, a photo or a song, without sharing it. pick storage when you want anyone to be able to download it from a link, forever.',
   },
   {
+    q: 'how does bitcoin or litecoin storage work?',
+    a: "your browser makes a one-time address that holds your file. you send the exact amount to it from your own wallet, and your browser then writes the file into the chain and sends the inscription to your address. the money goes to the network, not to us, and the key never leaves your device.",
+  },
+  {
+    q: 'what if i close the page after paying?',
+    a: 'nothing is lost. the inscription is saved in your browser and finishes when you come back. you can also save a backup file during payment and open it from the bottom of this page, on any device, to finish it or send the money back.',
+  },
+  {
     q: 'can i delete it later?',
     a: 'no. stored files can never be removed, by you or by us. only store what you are sure about, and never anything private.',
   },

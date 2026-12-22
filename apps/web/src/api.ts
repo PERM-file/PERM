@@ -55,6 +55,8 @@ export interface AppConfig {
   /** Whether this server offers free Arweave storage for small files. */
   arweaveStorage: boolean;
   arweaveFreeBytes: number;
+  /** Whether this server offers Bitcoin and Litecoin inscriptions. */
+  inscriptions: boolean;
 }
 
 export async function getConfig(): Promise<AppConfig> {
@@ -64,7 +66,7 @@ export async function getConfig(): Promise<AppConfig> {
   } catch {
     // Fall through: offer what works without the server's say-so.
   }
-  return { arweaveStorage: false, arweaveFreeBytes: 0 };
+  return { arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false };
 }
 
 export const anchorFingerprint = (sha256: string) => post<AnchorResponse>('/api/anchor', { sha256 });

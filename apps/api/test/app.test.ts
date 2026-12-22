@@ -128,12 +128,27 @@ describe('share previews', () => {
 
 describe('config', () => {
   it('keeps Arweave storage off unless switched on', async () => {
-    expect(await (await app.request('/api/config')).json()).toEqual({ arweaveStorage: false, arweaveFreeBytes: 107_520 });
+    expect(await (await app.request('/api/config')).json()).toEqual({
+      arweaveStorage: false,
+      arweaveFreeBytes: 107_520,
+      inscriptions: false,
+    });
     const on = createApp(
       { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) },
       { arweaveStorage: true },
     );
     expect((await (await on.request('/api/config')).json()).arweaveStorage).toBe(true);
+  });
+
+  it('keeps inscriptions off unless switched on, and lets the browser reach the chain APIs', async () => {
+    const on = createApp(
+      { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) },
+      { inscriptions: true },
+    );
+    expect((await (await on.request('/api/config')).json()).inscriptions).toBe(true);
+    const csp = (await app.request('/api/health')).headers.get('content-security-policy') ?? '';
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/mempool\.space/);
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/litecoinspace\.org/);
   });
 });
 

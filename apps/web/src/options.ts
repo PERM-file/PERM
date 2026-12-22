@@ -1,7 +1,7 @@
 import type { AppConfig, JsonQuote } from './api';
 import { X402_MAX_BYTES } from './x402';
 
-export type OptionKey = 'proof' | 'store' | 'bitcoin';
+export type OptionKey = 'proof' | 'store' | 'bitcoin' | 'litecoin';
 
 export interface KeepOption {
   key: OptionKey;
@@ -15,8 +15,8 @@ export interface KeepOption {
 const TRUSTED = new Set(['A', 'A-']);
 
 /**
- * Turn every network's quote into at most three plain choices:
- * a free proof, the cheapest trusted permanent storage, and Bitcoin.
+ * Turn every network's quote into a few plain choices: a free proof, the
+ * cheapest trusted permanent storage, and inscriptions on Bitcoin and Litecoin.
  */
 export function keepOptions(quotes: JsonQuote[], config: AppConfig, sizeBytes: number): KeepOption[] {
   const out: KeepOption[] = [];
@@ -35,6 +35,7 @@ export function keepOptions(quotes: JsonQuote[], config: AppConfig, sizeBytes: n
   const storing = quotes.filter((q) => q.fits && q.info.storesFile && TRUSTED.has(q.info.grade));
   const cheapest = [...storing].sort((a, b) => a.totalUsd - b.totalUsd)[0];
   const bitcoin = storing.find((q) => q.route === 'bitcoin');
+  const litecoin = storing.find((q) => q.route === 'litecoin');
 
   // Arweave through Turbo: free for small files, paid in USDC from the
   // visitor's own wallet up to Turbo's single-request limit.
@@ -49,7 +50,7 @@ export function keepOptions(quotes: JsonQuote[], config: AppConfig, sizeBytes: n
       quote: arweave,
       available: true,
     });
-  } else if (cheapest && cheapest.route !== 'bitcoin') {
+  } else if (cheapest && cheapest.route !== 'bitcoin' && !(config.inscriptions && cheapest.route === 'litecoin')) {
     out.push({
       key: 'store',
       title: 'permanent storage',
@@ -64,7 +65,16 @@ export function keepOptions(quotes: JsonQuote[], config: AppConfig, sizeBytes: n
       title: 'bitcoin storage',
       lines: ['your file is written into bitcoin itself.', 'the most durable network. costs more.'],
       quote: bitcoin,
-      available: bitcoin.info.phase === 0,
+      available: config.inscriptions,
+    });
+  }
+  if (litecoin && config.inscriptions) {
+    out.push({
+      key: 'litecoin',
+      title: 'litecoin storage',
+      lines: ['your file is written into litecoin itself.', 'the same method as bitcoin, at a fraction of the cost.'],
+      quote: litecoin,
+      available: true,
     });
   }
   return out;

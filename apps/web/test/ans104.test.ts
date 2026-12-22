@@ -1,7 +1,7 @@
-import { secp256k1 } from '@noble/curves/secp256k1';
-import { sha256 } from '@noble/hashes/sha2';
-import { keccak_256 } from '@noble/hashes/sha3';
-import { bytesToHex, hexToBytes } from '@noble/hashes/utils';
+import { secp256k1 } from '@noble/curves/secp256k1.js';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { keccak_256 } from '@noble/hashes/sha3.js';
+import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { describe, expect, it } from 'vitest';
 import { createDataItem, deepHash, oneTimeKey, serializeTags, type Tag } from '../src/ans104';
 
@@ -51,8 +51,9 @@ describe('ANS-104 data items', () => {
       owner, new Uint8Array(0), new Uint8Array(0), rawTags, data,
     ]);
     const digest = keccak_256(new Uint8Array([...enc.encode(`\x19Ethereum Signed Message:\n${message.length}`), ...message]));
-    const sig = secp256k1.Signature.fromCompact(signature.subarray(0, 64)).addRecoveryBit(signature[64] - 27);
-    expect(sig.recoverPublicKey(digest).toRawBytes(false)).toEqual(owner);
+    const recovered = Uint8Array.of(signature[64]! - 27, ...signature.subarray(0, 64));
+    const pub = secp256k1.recoverPublicKey(recovered, digest, { prehash: false });
+    expect(secp256k1.Point.fromBytes(pub).toBytes(false)).toEqual(owner);
   });
 
   it('encodes tags exactly as the spec\'s Avro schema', () => {

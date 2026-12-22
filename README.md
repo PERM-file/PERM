@@ -6,14 +6,15 @@ PERM is a route manager, not a payment middleman: you pay each network directly,
 
 > Anything stored publicly can never be deleted. Not by you, and not by us.
 
-## Status: phase 0 (foundations)
+## Status: phase 1 (MVP)
 
-| Works now | Next (phase 1, MVP) |
+| Works now | Next |
 | --- | --- |
-| SHA-256 fingerprinting in the browser; the file never leaves your device | Inscribing on Bitcoin, Arweave and Litecoin through wallet connect |
-| Live, all-in quotes for 7 routes, with permanence grades and size checks | Optional in-browser encryption and receipts |
-| Free OpenTimestamps proofs (`.ots`), anchored to Bitcoin | Pre-broadcast safety scanning |
-| Permanent storage on Arweave: free up to 105 KiB, paid in USDC on Base up to 100 MiB (off by default, see below) | Bitcoin and Litecoin inscriptions through their own wallets |
+| SHA-256 fingerprinting in the browser; the file never leaves your device for a proof | Pre-broadcast safety scanning |
+| Live, all-in quotes for 7 routes, with permanence grades and size checks | Optional in-browser encryption |
+| Free OpenTimestamps proofs (`.ots`), anchored to Bitcoin | Dogecoin, BSV and Ethereum routes (phase 2) |
+| Permanent storage on Arweave: free up to 105 KiB, paid in USDC on Base up to 100 MiB (off by default, see below) | |
+| Bitcoin and Litecoin inscriptions up to 390,000 bytes, paid from the visitor's own wallet (off by default, see below) | |
 
 ## Routes
 
@@ -81,6 +82,7 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `PUBLIC_URL` | the request's own address | Site address used in link previews, such as `https://perm.example` |
 | `TRUSTED_PROXIES` | `1` on Railway, else `0` | Proxies that add the visitor's address to `X-Forwarded-For`; used by the rate limits |
 | `ARWEAVE_STORAGE` | off | Set to `on` to offer Arweave storage. Read "Arweave storage" first |
+| `INSCRIPTIONS` | off | Set to `on` to offer Bitcoin and Litecoin inscriptions. Read "Bitcoin and Litecoin inscriptions" first |
 
 There is no `railway.json`: Railway has deprecated config-as-code files, so the two settings above live in the dashboard.
 
@@ -91,7 +93,7 @@ There is no `railway.json`: Railway has deprecated config-as-code files, so the 
 | GET | `/api/routes` | none | The route catalog |
 | POST | `/api/quote` | `{ sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }` | Quotes for every route, which sources were live, and a 10-minute price lock |
 | POST | `/api/anchor` | `{ sha256 }` | A pending OpenTimestamps proof, base64-encoded |
-| GET | `/api/config` | none | Which features this server offers: `{ arweaveStorage, arweaveFreeBytes }` |
+| GET | `/api/config` | none | Which features this server offers: `{ arweaveStorage, arweaveFreeBytes, inscriptions }` |
 
 Only facts about a file (size, type, zero-byte count, hash) are sent to the API, never the file.
 
@@ -119,9 +121,24 @@ Turbo meters the free tier per signer and per IP range, at 10 MiB each over a li
 
 **Off by default.** Stored files can never be removed, and PERM does not yet scan files before they are stored (phase 1: pre-broadcast safety scanning). Turn `ARWEAVE_STORAGE` on only once you accept that, for example for a closed test.
 
+### Bitcoin and Litecoin inscriptions
+
+Files are inscribed with the standard [ordinals](https://docs.ordinals.com/inscriptions.html) commit/reveal pattern, built and signed in the browser (`apps/web/src/ordinals.ts`, on `@scure/btc-signer`):
+
+1. The page makes a one-time key and a taproot address whose script holds the file in an `ord` envelope. The key is also the taproot internal key, so whatever is sent there can always be sent back.
+2. The visitor enters the address that should hold the inscription, or fills it from their wallet. The page shows the exact amount: the reveal fee at the current mempool rate, plus postage that travels with the inscription and stays theirs (546 sats on Bitcoin, 10,000 litoshis on Litecoin). Their wallet adds its own sending fee.
+3. The visitor pays that amount from any wallet: by QR code or copy and paste, or in one click with Xverse, UniSat or Leather (Bitcoin) or LiteScribe (Litecoin). The page asks the wallet for nothing but this one payment.
+4. The page watches the address through [mempool.space](https://mempool.space) or [litecoinspace.org](https://litecoinspace.org). Once enough has arrived, it signs the reveal, broadcasts it, and reads the transaction back to check the chain holds the file byte for byte.
+
+Partial payments are summed and the page asks for the rest; anything above the price comes back as change. Until the reveal goes out, the job is saved in the browser and can be saved as a backup file. Either one finishes the inscription later, on any device, or sends the payment back instead. The backup holds the one-time key: it can spend only what was sent to that one address.
+
+Reveal sizes are exact: tests freeze the sizes Bitcoin Core 32.1 and Litecoin Core 0.21.5.8 measured on regtest, from an empty file to 390,000 bytes, and `ord` 0.29 read every test inscription back byte for byte. The quotes in `packages/core` use the same sizes.
+
+**Off by default.** Inscriptions can never be removed, and PERM does not yet scan files before they are written. Turn `INSCRIPTIONS` on only once you accept that, for example for a closed test.
+
 ### How prices are built
 
-- **Bitcoin, Litecoin:** commit and reveal vbytes × the mempool fee rate for the chosen speed tier ([mempool.space](https://mempool.space), [litecoinspace.org](https://litecoinspace.org)), plus 10,000 units of postage that stay in the inscription.
+- **Bitcoin, Litecoin:** commit and reveal vbytes × the mempool fee rate for the chosen speed tier ([mempool.space](https://mempool.space), [litecoinspace.org](https://litecoinspace.org)), plus postage that stays in the inscription: 546 sats on Bitcoin, 10,000 litoshis on Litecoin. The reveal size is exact; the commit is an estimate, because the visitor's wallet builds it.
 - **Arweave:** the ArDrive Turbo price for the byte count, paid once.
 - **Ethereum:** calldata gas under EIP-7623 × the current gas price from JSON-RPC.
 - **Dogecoin, BSV:** configured fee rates (`DOGE_KOINU_PER_KB`, `BSV_SAT_PER_KB`) until live sources are wired in.
@@ -146,17 +163,17 @@ ots upgrade yourfile.ots && ots verify yourfile.ots
 
 The roadmap's first gate is that quotes land within 5% of actual fees on testnet. These constants are marked `ASSUMPTION` in `packages/core/src/routes/estimators.ts` and need checking against real transactions:
 
-- Ordinals witness overhead (signature, control block, envelope framing)
 - Doginals bytes per chained transaction and per-transaction overhead
 - BSV transaction overhead and the default fee rate
 
 ## Security
 
-- Arweave storage asks the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it. Paid uploads show the exact price first.
+- Arweave storage and inscriptions ask the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it. Paid routes show the exact price first.
+- Inscription keys are made in the browser for one inscription each and never sent anywhere. Wallets are asked only for addresses and one payment to an address the page shows.
 
 - The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.
 - Rate limits per visitor: 10 free proofs a minute and 200 a day, 60 quotes a minute. Free proofs are also capped at 3,000 an hour across all visitors, to protect the public timestamp calendars.
-- Every response carries a strict Content Security Policy. Code, styles and images load from PERM's own origin only. API calls are limited to PERM itself, Turbo's upload service and the two Arweave gateways (including their per-item sandbox subdomains).
+- Every response carries a strict Content Security Policy. Code, styles and images load from PERM's own origin only. API calls are limited to PERM itself, Turbo's upload service, the two Arweave gateways (including their per-item sandbox subdomains), mempool.space and litecoinspace.org.
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
