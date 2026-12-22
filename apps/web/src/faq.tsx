@@ -28,6 +28,22 @@ const QUESTIONS: { q: string; a: string }[] = [
     a: 'before you can store a file, your browser looks through it for things that must never be public: wallet recovery phrases and private keys, programs, passwords and tokens, email addresses, phone numbers, bank details, and the location hidden in photos. nothing is sent anywhere for this. a photo can be cleaned with one click.',
   },
   {
+    q: 'can i look at files other people stored?',
+    a: 'yes. open view and paste an inscription id, an arweave id, or a link to one. it works for anything on bitcoin, litecoin and arweave, not only files stored with perm. your browser reads the file straight from the chain and checks it, and you can download the exact bytes.',
+  },
+  {
+    q: 'is it safe to open things in the viewer?',
+    a: 'the viewer only shows files, it never runs them. pictures, videos and web pages stay hidden until you click show, web pages are shown with all code switched off, and programs or pdfs are never opened. a download only saves the file: it can only harm your device if you open it, so the viewer warns you first about programs and scripts.',
+  },
+  {
+    q: 'how do i check a free proof later?',
+    a: "open verify and drop your file together with its .ots proof. your browser checks the proof against the bitcoin block itself. if the proof was still pending, perm completes it and you can save the finished proof. you can also check it without perm, with the standard ots tool.",
+  },
+  {
+    q: 'does perm see what i view or check?',
+    a: 'no. your browser reads files straight from public sources, such as mempool.space, litecoinspace.org and arweave.net, so those services see your ip address, as with any website. files you check are read on your device and never uploaded.',
+  },
+  {
     q: 'can i delete it later?',
     a: 'no. stored files can never be removed, by you or by us. only store what you are sure about, and never anything private.',
   },

@@ -48,7 +48,12 @@ export function staticSite(dir: string, opts: { publicUrl?: string; trustedProxi
   const root = resolve(dir);
 
   return async (c: Context) => {
-    const urlPath = decodeURIComponent(new URL(c.req.url).pathname);
+    let urlPath: string;
+    try {
+      urlPath = decodeURIComponent(new URL(c.req.url).pathname);
+    } catch {
+      return c.text('Bad request', 400);
+    }
     // Unknown API paths stay JSON 404s, never the web page.
     if (urlPath === '/api' || urlPath.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);
     const target = normalize(join(root, urlPath));
@@ -72,6 +77,8 @@ export function staticSite(dir: string, opts: { publicUrl?: string; trustedProxi
     return c.body(html, 200, {
       'Content-Type': TYPES['.html']!,
       'Cache-Control': 'no-cache',
+      // Viewer pages show whatever is on chain: keep them out of search results.
+      ...(urlPath.startsWith('/i/') ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
     });
   };
 }

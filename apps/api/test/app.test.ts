@@ -203,6 +203,49 @@ describe('hardening', () => {
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
   });
 
+  it('asks only known calendars whether a pending proof is complete', async () => {
+    const asked: string[] = [];
+    const a = createApp({
+      conditions: async () => snapshot,
+      submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }),
+      upgrade: async (calendar, commitment) => {
+        asked.push(calendar);
+        return commitment[0] === 0xaa ? Uint8Array.of(0x00, 0x05) : null;
+      },
+    });
+    const ask = (body: unknown) =>
+      a.request('/api/upgrade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const known = 'https://alice.btc.calendar.opentimestamps.org';
+    expect(await (await ask({ calendar: known, commitment: 'aa'.repeat(32) })).json()).toEqual({ status: 'complete', timestamp: 'AAU=' });
+    expect(await (await ask({ calendar: known, commitment: 'bb'.repeat(32) })).json()).toEqual({ status: 'pending' });
+    expect((await ask({ calendar: 'https://evil.example', commitment: 'aa' })).status).toBe(400);
+    expect((await ask({ calendar: `${known}/x`, commitment: 'aa' })).status).toBe(400);
+    expect((await ask({ calendar: known, commitment: 'not hex' })).status).toBe(400);
+    expect(asked).toEqual([known, known]);
+  });
+
+  it('keeps viewer pages out of search results', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perm-web-'));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>studio</title>');
+    const site = createApp({ conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) }, { staticDir: dir });
+    expect((await site.request('/i/abc')).headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect((await site.request('/')).headers.get('x-robots-tag')).toBeNull();
+  });
+
+  it('answers a malformed address with 400, not an error', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perm-web-'));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>studio</title>');
+    const site = createApp({ conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) }, { staticDir: dir });
+    expect((await site.request('/i/%E0')).status).toBe(400);
+    expect((await site.request('/%E0%A4')).status).toBe(400);
+    expect((await site.request('/i/abc%20d')).status).toBe(200);
+  });
+
+  it('lets the viewer play media it has checked, from blob: URLs only', async () => {
+    const csp = (await app.request('/api/health')).headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("media-src 'self' blob:");
+  });
+
   it('sets browser security headers', async () => {
     const res = await app.request('/api/health');
     const csp = res.headers.get('content-security-policy') ?? '';

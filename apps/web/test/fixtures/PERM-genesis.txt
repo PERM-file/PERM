@@ -1,0 +1,66 @@
+                              .
+                             /|\
+                        ----< * >----
+                             \|/
+                              '
+
+          ____   _____  ____   __  __
+         |  _ \ | ____||  _ \ |  \/  |
+         | |_) ||  _|  | |_) || |\/| |
+         |  __/ | |___ |  _ < | |  | |
+         |_|    |_____||_| \_\|_|  |_|
+
+               upload once. keep it forever.
+
+        o   o   o   o   o   o   o   o   o   o   o   o
+       /|\ /|\ /|\ /|\ /|\ /|\ /|\ /|\ /|\ /|\ /|\ /|\
+       / \ / \ / \ / \ / \ / \ / \ / \ / \ / \ / \ / \
+
++--------------------------------------------------------------+
+| genesis                                                      |
+| the first file ever inscribed with PERM.                     |
+| litecoin, 2026-12-22                                         |
++--------------------------------------------------------------+
+
+-- what is PERM ------------------------------------------------
+
+PERM is an open-source studio for permanent files. drop any
+file, see every way to keep it forever with the price side by
+side, and pick one:
+
+  [1] free proof   the file's sha-256 fingerprint, anchored to
+                   bitcoin through opentimestamps. the file
+                   itself stays private, with you.
+  [2] arweave      the file, stored permanently on arweave.
+  [3] bitcoin      the file, written into the chain itself.
+  [4] litecoin     the same, at a fraction of the cost.
+                   like this one.
+
+-- principles --------------------------------------------------
+
+  - no account. no custody. no fees added.
+    you pay each network directly, from your own wallet.
+  - files and keys never pass through a PERM server.
+    the browser builds, signs and checks everything.
+  - every stored copy is read back from the network and
+    compared with the original, byte for byte.
+  - open source, MIT license. anyone can check the code,
+    and anyone can run it.
+
+-- this inscription --------------------------------------------
+
+one browser, one one-time taproot key, one commit, one reveal.
+nothing else in between. it will outlast the website, the
+servers and everyone who built them. that is the point.
+
+-- links -------------------------------------------------------
+
+  github.com/PERM-file/PERM
+  x.com/perm_file
+
+----------------------------------------------------------------
+
+anything stored publicly can never be deleted.
+not by you, not by us.
+
+                                                         PERM_

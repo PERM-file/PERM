@@ -92,4 +92,6 @@ export const LIMITS = {
   anchorAllHour: { max: 3_000, windowMs: 3_600_000 },
   /** Quotes are served from a 30-second price cache, so they are cheap. */
   quotePerIpMinute: { max: 60, windowMs: 60_000 },
+  /** Upgrade checks for pending proofs: each one asks a public calendar. */
+  upgradePerIpMinute: { max: 30, windowMs: 60_000 },
 } satisfies Record<string, Limit>;

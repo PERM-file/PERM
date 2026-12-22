@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ARWEAVE_FREE_FILE_BYTES,
   OTS_HEADER_MAGIC,
+  OTS_UPGRADE_CALENDARS,
+  fetchUpgrade,
+  isUpgradeCalendar,
   ROUTES,
   buildOtsFile,
   estimateRoute,
@@ -155,5 +158,34 @@ describe('OpenTimestamps', () => {
 
   it('rejects digests of the wrong length', async () => {
     await expect(prepareOtsSubmission(new Uint8Array(20))).rejects.toThrow();
+  });
+});
+
+describe('fetchUpgrade', () => {
+  const known = OTS_UPGRADE_CALENDARS[0];
+  const reply = (status: number, body = new Uint8Array([0, 5])) => vi.fn(async () => new Response(status === 200 ? body : null, { status }));
+
+  it('asks a known calendar for the commitment', async () => {
+    const f = reply(200);
+    expect(await fetchUpgrade(known, new Uint8Array([0xab, 0xcd]), f)).toEqual(new Uint8Array([0, 5]));
+    expect(f).toHaveBeenCalledWith(`${known}/timestamp/abcd`, expect.anything());
+  });
+
+  it('reports pending as null', async () => {
+    expect(await fetchUpgrade(known, new Uint8Array([1]), reply(404))).toBeNull();
+  });
+
+  it('refuses any other host, and bad commitments, without a request', async () => {
+    const f = reply(200);
+    expect(isUpgradeCalendar('https://evil.example')).toBe(false);
+    expect(isUpgradeCalendar(`${known}/x`)).toBe(false);
+    await expect(fetchUpgrade('https://evil.example', new Uint8Array([1]), f)).rejects.toThrow();
+    await expect(fetchUpgrade(known, new Uint8Array(), f)).rejects.toThrow();
+    await expect(fetchUpgrade(known, new Uint8Array(65), f)).rejects.toThrow();
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('refuses oversized answers', async () => {
+    await expect(fetchUpgrade(known, new Uint8Array([1]), reply(200, new Uint8Array(70_000)))).rejects.toThrow();
   });
 });
