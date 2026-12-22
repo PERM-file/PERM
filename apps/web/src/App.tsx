@@ -12,6 +12,7 @@ import type { DataItem } from './ans104';
 import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
 import { useTheme } from './theme';
+import { Progress } from './progress-view';
 import { InscribedDone, InscribeFlow, ResumeJob, type Inscribed } from './inscribe';
 import { loadJobs, parseBackup, saveJob, type Job } from './jobs';
 import { hold, type Finding } from './findings';
@@ -71,6 +72,7 @@ export function App() {
     setReading(0);
     try {
       const fileFacts = await hashFile(f, setReading);
+      setReading(null);
       setFacts(fileFacts);
       const { checkFile } = await import('./preflight');
       setFindings(await checkFile(f, fileFacts.mimeType));
@@ -554,11 +556,6 @@ function FileCard({
       <div className="file-info">
         <p className="file-name">{file.name}</p>
         <p className="dim">{formatBytes(file.size)}</p>
-        {reading !== null && (
-          <p className="status">
-            <Spinner /> reading on your device {Math.floor(reading * 100)}%
-          </p>
-        )}
         {facts && (
           <p className="dim small fingerprint" title="the file's fingerprint: a unique code for these exact bytes">
             fingerprint {facts.sha256.slice(0, 12)}…{facts.sha256.slice(-6)}
@@ -578,6 +575,7 @@ function FileCard({
           }}
         />
       </div>
+      {reading !== null && <Progress label="reading on your device" done={Math.round(reading * file.size)} total={file.size} />}
     </section>
   );
 }
@@ -685,6 +683,8 @@ function StoreFlow({
   const [rightsOk, setRightsOk] = useState(false);
   const [wallets, setWallets] = useState<Wallet[] | null>(null);
   const [step, setStep] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ done: number; total: number } | null>(null);
+  const onSent = (done: number, total: number) => setSent({ done, total });
 
   // Sign the item and fetch its exact price as soon as the visitor opens the step.
   useEffect(() => {
@@ -713,6 +713,7 @@ function StoreFlow({
       onError(storeError(err));
     } finally {
       setStep(null);
+      setSent(null);
       setWallets(null);
       onBusy(false);
     }
@@ -721,7 +722,7 @@ function StoreFlow({
   const storeFree = () =>
     run(async () => {
       setStep('storing your file forever…');
-      return uploadItem(ready!.item, facts);
+      return uploadItem(ready!.item, facts, undefined, onSent);
     });
 
   const payWith = (w: Wallet) =>
@@ -743,7 +744,7 @@ function StoreFlow({
       const auth = newAuthorization(from, price);
       const signature = await signTypedData(w, from, typedData(auth, price));
       setStep('storing your file forever…');
-      return uploadItem(item, facts, { header: paymentHeader(auth, signature), amount: price.maxAmountRequired });
+      return uploadItem(item, facts, { header: paymentHeader(auth, signature), amount: price.maxAmountRequired }, onSent);
     });
 
   const startPayment = async () => {
@@ -759,6 +760,11 @@ function StoreFlow({
     }
   };
 
+  if (step && sent) {
+    return (
+      <Progress label={step} done={sent.done} total={sent.total} finished="every byte is out. waiting for the network to confirm…" />
+    );
+  }
   if (step) {
     return (
       <p className="status" role="status">
