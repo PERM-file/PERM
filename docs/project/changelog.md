@@ -4,6 +4,8 @@ Notable changes to PERM, newest first. Every pull request that changes what visi
 
 ## 2026-12-22
 
+* **Docs on GitBook.** Guides for every tool, a glossary, and FAQ and route sections generated from the code, kept current by CI. ([#16](https://github.com/PERM-file/PERM/pull/16))
+* **One look for every tool.** View and verify open with the same hero as upload, each with its own headline. ([#15](https://github.com/PERM-file/PERM/pull/15))
 * **View and verify.** Open any Bitcoin, Litecoin or Arweave item at `perm.cx/i/<id>`, read and checked in the browser and shown without running it. Check a file against its `.ots` proof, complete pending proofs, and find Arweave copies by fingerprint. New endpoint: `POST /api/upgrade`. ([#14](https://github.com/PERM-file/PERM/pull/14))
 * **Drop zone.** The star from the logo replaces the ASCII arrow. ([#13](https://github.com/PERM-file/PERM/pull/13))
 * **README and docs.** Screenshots, a diagram and a guide for each part. ([#11](https://github.com/PERM-file/PERM/pull/11), [#12](https://github.com/PERM-file/PERM/pull/12))
