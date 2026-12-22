@@ -1,7 +1,0 @@
-# GitBook Git Sync: publishes docs/ from main. The repository is the only
-# source: edit docs/ here, through pull requests, never in GitBook.
-root: ./docs/
-
-structure:
-  readme: README.md
-  summary: SUMMARY.md
