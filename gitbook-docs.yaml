@@ -3,6 +3,7 @@
 # See docs/project/docs.md.
 $schema: https://api.gitbook.com/gitbook-docs.yaml
 site:
+  title: PERM Docs
   structure:
     - type: space
       key: docs
