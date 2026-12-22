@@ -14,6 +14,7 @@ import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, t
 import { useTheme } from './theme';
 import { InscribedDone, InscribeFlow, ResumeJob, type Inscribed } from './inscribe';
 import { loadJobs, parseBackup, saveJob, type Job } from './jobs';
+import { hold, type Finding } from './findings';
 
 type Step = 'upload' | 'choose' | 'done';
 type Proof = { bytes: Uint8Array; filename: string };
@@ -37,6 +38,9 @@ export function App() {
   const [pending, setPending] = useState<Job[]>(() => loadJobs());
   const [resume, setResume] = useState<Job | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [findings, setFindings] = useState<Finding[] | null>(null);
+  const [safetyOk, setSafetyOk] = useState(false);
+  const [cleaned, setCleaned] = useState(false);
 
   const step: Step = result ? 'done' : file || resume ? 'choose' : 'upload';
 
@@ -54,20 +58,34 @@ export function App() {
     setStoring(false);
     setError(null);
     setShowAll(false);
+    setFindings(null);
+    setSafetyOk(false);
+    setCleaned(false);
     window.scrollTo({ top: 0 });
   };
 
-  const onFile = async (f: File) => {
+  const onFile = async (f: File, isCleanCopy = false) => {
     reset();
     setFile(f);
+    setCleaned(isCleanCopy);
     setReading(0);
     try {
-      setFacts(await hashFile(f, setReading));
+      const fileFacts = await hashFile(f, setReading);
+      setFacts(fileFacts);
+      const { checkFile } = await import('./preflight');
+      setFindings(await checkFile(f, fileFacts.mimeType));
     } catch (err) {
       setError(`could not read this file: ${(err as Error).message}`);
     } finally {
       setReading(null);
     }
+  };
+
+  const removeHiddenData = async () => {
+    if (!file) return;
+    const { withoutMetadata } = await import('./preflight');
+    const clean = await withoutMetadata(file);
+    if (clean) await onFile(clean, true);
   };
 
   useEffect(() => {
@@ -196,6 +214,16 @@ export function App() {
       {step === 'choose' && file && !resume && (
         <>
           <FileCard file={file} facts={facts} reading={reading} onReplace={onFile} />
+          {facts && (
+            <Safety
+              findings={findings}
+              confirmed={safetyOk}
+              onConfirm={setSafetyOk}
+              cleaned={cleaned}
+              onClean={removeHiddenData}
+              working={working}
+            />
+          )}
 
           {facts && (
             <section aria-labelledby="choose-title">
@@ -223,6 +251,7 @@ export function App() {
                         onError={setError}
                         working={working}
                         storing={storing}
+                        held={hold(findings, safetyOk)}
                       />
                     ))}
                   </div>
@@ -296,6 +325,91 @@ export function App() {
         </p>
       </footer>
     </div>
+  );
+}
+
+const FINDING_LABEL = { block: 'not allowed', warn: 'check', info: 'note' } as const;
+
+/**
+ * The safety check's result, shown before any way to store the file. Blocks
+ * leave only the free proof; warnings need one confirmation; notes need none.
+ */
+function Safety({
+  findings,
+  confirmed,
+  onConfirm,
+  cleaned,
+  onClean,
+  working,
+}: {
+  findings: Finding[] | null;
+  confirmed: boolean;
+  onConfirm: (ok: boolean) => void;
+  cleaned: boolean;
+  onClean: () => void;
+  working: boolean;
+}) {
+  const [cleaning, setCleaning] = useState(false);
+  if (!findings) {
+    return (
+      <p className="status" role="status">
+        <Spinner /> checking the file for anything that should not be public…
+      </p>
+    );
+  }
+  const blocked = findings.some((f) => f.level === 'block');
+  const warned = findings.some((f) => f.level === 'warn');
+  const canClean = findings.some((f) => f.fix === 'strip-metadata');
+  return (
+    <section className="safety" aria-label="safety check">
+      {findings.length === 0 && (
+        <p>
+          [x] safety check: nothing risky found.
+          {cleaned && <span className="dim"> hidden photo data removed: this clean copy is the one stored.</span>}
+        </p>
+      )}
+      {findings.length > 0 && (
+        <>
+          <p>safety check</p>
+          <ul className="findings">
+            {findings.map((f) => (
+              <li key={f.id} className={`finding finding--${f.level}`}>
+                <strong className="finding-label">{FINDING_LABEL[f.level]}</strong>
+                <span>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {canClean && (
+        <button
+          className="btn"
+          disabled={working || cleaning}
+          onClick={async () => {
+            setCleaning(true);
+            try {
+              await onClean();
+            } finally {
+              setCleaning(false);
+            }
+          }}
+        >
+          {cleaning ? 'removing…' : 'remove hidden data'}
+        </button>
+      )}
+      {blocked ? (
+        <p className="dim small">
+          storing this file is not offered. the free proof still works: it publishes only the fingerprint, never the file.
+        </p>
+      ) : (
+        warned && (
+          <label className="check">
+            <input type="checkbox" checked={confirmed} onChange={(e) => onConfirm(e.target.checked)} />
+            <span>i have checked each point above, and all of it may be public forever.</span>
+          </label>
+        )
+      )}
+    </section>
   );
 }
 
@@ -479,6 +593,7 @@ function OptionCard({
   onError,
   working,
   storing,
+  held,
 }: {
   o: KeepOption;
   file: File;
@@ -490,6 +605,8 @@ function OptionCard({
   onError: (msg: string) => void;
   working: boolean;
   storing: boolean;
+  /** Why storing waits, from the safety check. The free proof never waits. */
+  held: string | null;
 }) {
   const free = o.quote.totalUsd === 0;
   return (
@@ -510,6 +627,8 @@ function OptionCard({
             opening soon
           </span>
         </p>
+      ) : o.key !== 'proof' && held ? (
+        <p className="option-held">{held}</p>
       ) : o.key === 'proof' ? (
         <button className="btn btn--solid option-cta" onClick={onProof} disabled={working}>
           {working && !storing ? 'sealing your proof…' : 'get free proof'}

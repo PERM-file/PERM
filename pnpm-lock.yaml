@@ -53,6 +53,9 @@ importers:
       '@scure/base':
         specifier: 2.5.1
         version: 2.5.1
+      '@scure/bip39':
+        specifier: 2.5.0
+        version: 2.5.0
       '@scure/btc-signer':
         specifier: 2.5.0
         version: 2.5.0
@@ -659,6 +662,9 @@ packages:
 
   '@scure/base@2.5.1':
     resolution: {integrity: sha512-pi38Cjk4fPUzffos11L3gf7w5WQMcY1PUG96T7FNb7OOdUxpvJaKg/SCSU/O8xaDqoJdcfDj1w3bz75wYW6fqQ==}
+
+  '@scure/bip39@2.5.0':
+    resolution: {integrity: sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA==}
 
   '@scure/btc-signer@2.5.0':
     resolution: {integrity: sha512-NEc6GSeHjGEQUfU+pwBEcbujGdbYtnXr1+cJOJ4WL7PnRcYI3M9mkaRtYSlCRCdOVEj5oNIUQyxG0/XVcvc8LQ==}
@@ -1560,6 +1566,10 @@ snapshots:
     optional: true
 
   '@scure/base@2.5.1': {}
+
+  '@scure/bip39@2.5.0':
+    dependencies:
+      '@noble/hashes': 2.5.0
 
   '@scure/btc-signer@2.5.0':
     dependencies:

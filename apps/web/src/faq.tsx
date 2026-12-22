@@ -24,6 +24,10 @@ const QUESTIONS: { q: string; a: string }[] = [
     a: 'nothing is lost. the inscription is saved in your browser and finishes when you come back. you can also save a backup file during payment and open it from the bottom of this page, on any device, to finish it or send the money back.',
   },
   {
+    q: 'what does the safety check look for?',
+    a: 'before you can store a file, your browser looks through it for things that must never be public: wallet recovery phrases and private keys, programs, passwords and tokens, email addresses, phone numbers, bank details, and the location hidden in photos. nothing is sent anywhere for this. a photo can be cleaned with one click.',
+  },
+  {
     q: 'can i delete it later?',
     a: 'no. stored files can never be removed, by you or by us. only store what you are sure about, and never anything private.',
   },
