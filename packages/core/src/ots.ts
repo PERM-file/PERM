@@ -83,3 +83,44 @@ export async function submitToCalendar(
   }
   throw new Error(`No calendar accepted the fingerprint (${errors.join('; ')})`);
 }
+
+/**
+ * Calendars a pending proof may point to, and the only ones PERM's server will
+ * ask for an upgrade: the pools a proof is submitted to, and the calendars
+ * behind them that the pending attestation names.
+ */
+export const OTS_UPGRADE_CALENDARS = [
+  ...OTS_CALENDARS,
+  'https://b.pool.eternitywall.com',
+  'https://alice.btc.calendar.opentimestamps.org',
+  'https://bob.btc.calendar.opentimestamps.org',
+  'https://finney.calendar.eternitywall.com',
+  'https://btc.calendar.catallaxy.com',
+  'https://ots.btc.catallaxy.com',
+] as const;
+
+export const isUpgradeCalendar = (url: string): boolean => (OTS_UPGRADE_CALENDARS as readonly string[]).includes(url);
+
+/**
+ * Ask a calendar whether a pending commitment has reached Bitcoin. Returns the
+ * calendar's timestamp for the commitment once it has, or null while it is
+ * still pending. Only calendars in OTS_UPGRADE_CALENDARS are ever asked.
+ */
+export async function fetchUpgrade(
+  calendar: string,
+  commitment: Uint8Array,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Uint8Array | null> {
+  if (!isUpgradeCalendar(calendar)) throw new Error('unknown calendar');
+  if (commitment.length === 0 || commitment.length > 64) throw new Error('bad commitment');
+  const hexCommitment = Array.from(commitment, (b) => b.toString(16).padStart(2, '0')).join('');
+  const res = await fetchImpl(`${calendar}/timestamp/${hexCommitment}`, {
+    headers: { Accept: 'application/vnd.opentimestamps.v1' },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`calendar answered ${res.status}`);
+  const body = new Uint8Array(await res.arrayBuffer());
+  if (body.length === 0 || body.length > 64 * 1024) throw new Error('unexpected calendar answer');
+  return body;
+}

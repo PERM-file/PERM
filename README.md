@@ -97,6 +97,34 @@ Twelve people stand up, one for each twelfth of the file, with the bytes done, t
 </picture>
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+**View anything stored on chain**<br>
+Paste any inscription or Arweave id. The browser reads it from the chain, checks it against the transaction id, and shows it without running it: pictures and pages wait for a click, programs are never opened.
+
+</td>
+<td valign="top">
+
+**Verify a file and its proof**<br>
+Drop a file and its `.ots` proof. The proof is checked against the Bitcoin block itself, completed if it was still pending, and Arweave is searched for copies stored with the same fingerprint.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/view-night.png">
+  <img src="docs/screenshots/view-day.png" alt="The viewer showing the genesis inscription: Litecoin block 3,234,414, its fingerprint, a check that the bytes hash to the transaction id, and the ASCII art it contains">
+</picture>
+</td>
+<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/verify-night.png">
+  <img src="docs/screenshots/verify-day.png" alt="Verifying hello-world.txt with its proof: it existed by May 28, 2015, sealed in Bitcoin block 358,391, and no Arweave copy was found">
+</picture>
+</td>
+</tr>
 </table>
 
 Also: free [OpenTimestamps](https://opentimestamps.org) proofs anchored to Bitcoin, read-back verification of every stored file, day and night themes, and progress that works with screen readers and reduced motion.
@@ -180,10 +208,11 @@ Dockerfile      Production image: one bundled server file plus the static site
 | --- | --- |
 | [Arweave storage](docs/arweave.md) | ANS-104 items signed in the browser, the Turbo free tier, x402 payments in USDC on Base |
 | [Bitcoin and Litecoin inscriptions](docs/inscriptions.md) | Commit/reveal built in the browser, wallet-agnostic payment, recovery and refunds |
+| [Viewer and verify](docs/viewer.md) | Reading inscriptions and Arweave items from the chain, showing them safely, and checking proofs |
 | [Safety check](docs/safety-check.md) | What is refused, what is flagged, and how metadata is removed |
 | [Free proofs](docs/proofs.md) | OpenTimestamps proofs and how to verify one without PERM |
 | [Pricing](docs/pricing.md) | Where every number comes from, and which estimates still need checking |
-| [API](docs/api.md) | The four endpoints the studio uses |
+| [API](docs/api.md) | The endpoints the studio uses |
 | [Security model](docs/security-model.md) | Keys, wallets, rate limits and the Content Security Policy |
 | [Self-hosting](docs/self-hosting.md) | Docker, Railway, and every environment variable |
 
@@ -199,9 +228,9 @@ Dockerfile      Production image: one bundled server file plus the static site
 
 - [x] Free proofs, live quotes for 7 routes, Arweave storage, Bitcoin and Litecoin inscriptions
 - [x] Safety check and visible progress for large files
+- [x] A viewer at `perm.cx/i/<id>` and a verify tool, reading straight from the chain
 - [ ] Optional encryption in the browser before storing
 - [ ] Dogecoin, BSV and Ethereum routes, from quotes to working uploads
-- [ ] A viewer for stored files at `perm.cx/i/<id>`, reading straight from the chain
 
 ## Contributing
 

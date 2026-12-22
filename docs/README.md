@@ -8,6 +8,10 @@ How each part of PERM works, in enough detail to review it, run it or build on i
 - [Bitcoin and Litecoin inscriptions](inscriptions.md): the ordinals commit/reveal pattern built in the browser, payment from any wallet, and how an unfinished inscription is recovered or refunded.
 - [Free proofs](proofs.md): OpenTimestamps proofs anchored to Bitcoin, and how to verify one without PERM.
 
+## Tools
+
+- [Viewer and verify](viewer.md): reading any inscription or Arweave item from the chain and checking it, showing it without running it, and checking a file against its proof.
+
 ## Around every route
 
 - [Safety check](safety-check.md): what the browser refuses to store, what it flags, and how photo metadata is removed.

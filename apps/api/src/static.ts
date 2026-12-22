@@ -72,6 +72,8 @@ export function staticSite(dir: string, opts: { publicUrl?: string; trustedProxi
     return c.body(html, 200, {
       'Content-Type': TYPES['.html']!,
       'Cache-Control': 'no-cache',
+      // Viewer pages show whatever is on chain: keep them out of search results.
+      ...(urlPath.startsWith('/i/') ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
     });
   };
 }

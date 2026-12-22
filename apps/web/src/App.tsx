@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { anchorFingerprint, getConfig, getQuotes, type AppConfig, type QuoteResponse, type Tier } from './api';
 import { Rule, Spinner, gradeMeter } from './ascii';
 import { BRAND, LOGO, REPO_URL, TAGLINE, X_URL } from './brand';
@@ -13,9 +13,39 @@ import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, ty
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
 import { useTheme } from './theme';
 import { Progress } from './progress-view';
-import { InscribedDone, InscribeFlow, ResumeJob, type Inscribed } from './inscribe';
+import type { Inscribed } from './inscribe';
 import { loadJobs, parseBackup, saveJob, type Job } from './jobs';
 import { hold, type Finding } from './findings';
+
+// Inscriptions load once someone chooses one: the wallet and transaction code is large.
+const InscribeFlow = lazy(() => import('./inscribe').then((m) => ({ default: m.InscribeFlow })));
+const ResumeJob = lazy(() => import('./inscribe').then((m) => ({ default: m.ResumeJob })));
+const InscribedDone = lazy(() => import('./inscribe').then((m) => ({ default: m.InscribedDone })));
+const View = lazy(() => import('./view').then((m) => ({ default: m.View })));
+const Verify = lazy(() => import('./verify').then((m) => ({ default: m.Verify })));
+
+type Tool = 'upload' | 'view' | 'verify';
+type Route = { tool: Tool; id: string | null };
+
+/** The page's address as a tool: / uploads, /view and /i/<id> view, /verify checks a file. */
+function routeOf(path: string): Route {
+  if (path === '/view' || path === '/view/') return { tool: 'view', id: null };
+  if (path.startsWith('/i/')) return { tool: 'view', id: decodeURIComponent(path.slice(3)) || null };
+  if (path === '/verify' || path === '/verify/') return { tool: 'verify', id: null };
+  return { tool: 'upload', id: null };
+}
+
+const TOOLS: { tool: Tool; path: string; label: string }[] = [
+  { tool: 'upload', path: '/', label: 'upload' },
+  { tool: 'view', path: '/view', label: 'view' },
+  { tool: 'verify', path: '/verify', label: 'verify' },
+];
+
+const Loading = () => (
+  <p className="status">
+    <Spinner /> loading
+  </p>
+);
 
 type Step = 'upload' | 'choose' | 'done';
 type Proof = { bytes: Uint8Array; filename: string };
@@ -26,6 +56,7 @@ type Result =
 
 export function App() {
   const { theme, toggle } = useTheme();
+  const [route, setRoute] = useState<Route>(() => routeOf(location.pathname));
   const [file, setFile] = useState<File | null>(null);
   const [facts, setFacts] = useState<FileFacts | null>(null);
   const [reading, setReading] = useState<number | null>(null);
@@ -47,6 +78,18 @@ export function App() {
 
   useEffect(() => {
     getConfig().then(setConfig);
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => setRoute(routeOf(location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const go = useCallback((path: string) => {
+    if (path !== location.pathname) history.pushState(null, '', path);
+    setRoute(routeOf(path));
+    window.scrollTo({ top: 0 });
   }, []);
 
   const reset = () => {
@@ -151,7 +194,14 @@ export function App() {
   return (
     <div className="page">
       <header className="top">
-        <button className="logo" onClick={reset} aria-label={`${BRAND}, start over`}>
+        <button
+          className="logo"
+          onClick={() => {
+            reset();
+            go('/');
+          }}
+          aria-label={`${BRAND}, start over`}
+        >
           <img className="logo-mark ink" src="/mark.png" alt="" width={14} height={24} />
           <span>
             {BRAND}
@@ -161,7 +211,7 @@ export function App() {
           </span>
         </button>
         <nav className="nav">
-          {step === 'upload' && <a href="#how">how it works</a>}
+          {route.tool === 'upload' && step === 'upload' && <a href="#how">how it works</a>}
           <a href="#faq">faq</a>
           <button className="btn" onClick={toggle} aria-label={`switch to ${theme === 'day' ? 'night' : 'day'} mode`}>
             {theme === 'day' ? 'night' : 'day'}
@@ -169,7 +219,7 @@ export function App() {
         </nav>
       </header>
 
-      {step === 'upload' && (
+      {route.tool === 'upload' && step === 'upload' && (
         <section className="hero">
           <img
             className="hero-logo ink"
@@ -192,117 +242,150 @@ export function App() {
         </section>
       )}
 
-      <Steps step={step} />
-
-      {step === 'upload' &&
-        pending.map((job) => (
-          <p key={job.address} className="notice">
-            ! you have an unfinished {job.chain} inscription for <strong>{job.name}</strong>.{' '}
-            <button className="btn btn--inline" onClick={() => setResume(job)}>
-              finish it
-            </button>
-          </p>
+      <nav className="tools" aria-label="tools">
+        {TOOLS.map((t) => (
+          <a
+            key={t.tool}
+            href={t.path}
+            className={t.tool === route.tool ? 'tools-item tools-item--on' : 'tools-item'}
+            aria-current={t.tool === route.tool ? 'page' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              go(t.path);
+            }}
+          >
+            {t.label}
+          </a>
         ))}
+      </nav>
 
-      {step === 'upload' && <DropZone onFile={onFile} />}
-
-      {resume && !result && (
-        <>
-          <ResumeJob job={resume} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
-          {error && <p className="status status--err">! {error}</p>}
-        </>
+      {route.tool !== 'upload' && (
+        <Suspense fallback={<Loading />}>
+          {route.tool === 'view' ? <View id={route.id} go={go} /> : <Verify go={go} />}
+        </Suspense>
       )}
 
-      {step === 'choose' && file && !resume && (
-        <>
-          <FileCard file={file} facts={facts} reading={reading} onReplace={onFile} />
-          {facts && (
-            <Safety
-              findings={findings}
-              confirmed={safetyOk}
-              onConfirm={setSafetyOk}
-              cleaned={cleaned}
-              onClean={removeHiddenData}
-              working={working}
-            />
-          )}
+      {route.tool === 'upload' && <Steps step={step} />}
 
-          {facts && (
-            <section aria-labelledby="choose-title">
-              <h2 id="choose-title" className="h2">
-                how do you want to keep it?
-              </h2>
-              {!quotes && !error && (
-                <p className="status">
-                  <Spinner /> checking today's prices
-                </p>
-              )}
-              {quotes && (
-                <>
-                  <div className="options">
-                    {keepOptions(quotes.quotes, config, facts.sizeBytes).map((o) => (
-                      <OptionCard
-                        key={o.key}
-                        o={o}
-                        file={file}
-                        facts={facts}
-                        onProof={getProof}
-                        onBusy={onBusy}
-                        onStored={onStored}
-                        onInscribed={onInscribed}
-                        onError={setError}
-                        working={working}
-                        storing={storing}
-                        held={hold(findings, safetyOk)}
-                      />
-                    ))}
-                  </div>
-                  <p className="note">
-                    prices are held until{' '}
-                    {new Date(quotes.lockedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. you
-                    pay once, no subscription.
+      {route.tool === 'upload' && (
+        <>
+        {step === 'upload' &&
+          pending.map((job) => (
+            <p key={job.address} className="notice">
+              ! you have an unfinished {job.chain} inscription for <strong>{job.name}</strong>.{' '}
+              <button className="btn btn--inline" onClick={() => setResume(job)}>
+                finish it
+              </button>
+            </p>
+          ))}
+
+        {step === 'upload' && <DropZone onFile={onFile} />}
+
+        {resume && !result && (
+          <>
+            <Suspense fallback={<Loading />}>
+              <ResumeJob job={resume} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
+            </Suspense>
+            {error && <p className="status status--err">! {error}</p>}
+          </>
+        )}
+
+        {step === 'choose' && file && !resume && (
+          <>
+            <FileCard file={file} facts={facts} reading={reading} onReplace={onFile} />
+            {facts && (
+              <Safety
+                findings={findings}
+                confirmed={safetyOk}
+                onConfirm={setSafetyOk}
+                cleaned={cleaned}
+                onClean={removeHiddenData}
+                working={working}
+              />
+            )}
+
+            {facts && (
+              <section aria-labelledby="choose-title">
+                <h2 id="choose-title" className="h2">
+                  how do you want to keep it?
+                </h2>
+                {!quotes && !error && (
+                  <p className="status">
+                    <Spinner /> checking today's prices
                   </p>
-                  <button className="link" onClick={() => setShowAll((s) => !s)} aria-expanded={showAll}>
-                    {showAll ? '- hide' : '+ compare'} all {quotes.quotes.length} networks (advanced)
-                  </button>
-                  {showAll && <AllNetworks quotes={quotes} tier={tier} onTier={setTier} />}
-                </>
-              )}
-            </section>
-          )}
-          {error && <p className="status status--err">! {error}</p>}
-        </>
-      )}
+                )}
+                {quotes && (
+                  <>
+                    <div className="options">
+                      {keepOptions(quotes.quotes, config, facts.sizeBytes).map((o) => (
+                        <OptionCard
+                          key={o.key}
+                          o={o}
+                          file={file}
+                          facts={facts}
+                          onProof={getProof}
+                          onBusy={onBusy}
+                          onStored={onStored}
+                          onInscribed={onInscribed}
+                          onError={setError}
+                          working={working}
+                          storing={storing}
+                          held={hold(findings, safetyOk)}
+                        />
+                      ))}
+                    </div>
+                    <p className="note">
+                      prices are held until{' '}
+                      {new Date(quotes.lockedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. you
+                      pay once, no subscription.
+                    </p>
+                    <button className="link" onClick={() => setShowAll((s) => !s)} aria-expanded={showAll}>
+                      {showAll ? '- hide' : '+ compare'} all {quotes.quotes.length} networks (advanced)
+                    </button>
+                    {showAll && <AllNetworks quotes={quotes} tier={tier} onTier={setTier} />}
+                  </>
+                )}
+              </section>
+            )}
+            {error && <p className="status status--err">! {error}</p>}
+          </>
+        )}
 
-      {result?.kind === 'proof' && facts && <Done proof={result.proof} facts={facts} onAgain={reset} />}
-      {result?.kind === 'stored' && <Stored stored={result.stored} onAgain={reset} />}
-      {result?.kind === 'inscribed' && <InscribedDone r={result.inscribed} onAgain={reset} />}
+        {result?.kind === 'proof' && facts && <Done proof={result.proof} facts={facts} onAgain={reset} />}
+        {result?.kind === 'stored' && <Stored stored={result.stored} onAgain={reset} />}
+        {result?.kind === 'inscribed' && (
+          <Suspense fallback={<Loading />}>
+            <InscribedDone r={result.inscribed} onAgain={reset} />
+          </Suspense>
+        )}
 
-      {step === 'upload' && (
-        <>
-          <Rule index="?" label="how it works" />
-          <ol className="how" id="how">
-            <li>
-              <span className="how-n">01</span>
-              <span>
-                <strong>drop a file.</strong> <span className="dim">any type, any size. your browser reads it right here.</span>
-              </span>
-            </li>
-            <li>
-              <span className="how-n">02</span>
-              <span>
-                <strong>choose how to keep it.</strong>{' '}
-                <span className="dim">a free proof, or permanent storage with the price shown up front.</span>
-              </span>
-            </li>
-            <li>
-              <span className="how-n">03</span>
-              <span>
-                <strong>done, forever.</strong>{' '}
-                <span className="dim">keep your proof file, or share your permanent link.</span>
-              </span>
-            </li>
-          </ol>
+        {step === 'upload' && (
+          <>
+            <Rule index="?" label="how it works" />
+            <ol className="how" id="how">
+              <li>
+                <span className="how-n">01</span>
+                <span>
+                  <strong>drop a file.</strong> <span className="dim">any type, any size. your browser reads it right here.</span>
+                </span>
+              </li>
+              <li>
+                <span className="how-n">02</span>
+                <span>
+                  <strong>choose how to keep it.</strong>{' '}
+                  <span className="dim">a free proof, or permanent storage with the price shown up front.</span>
+                </span>
+              </li>
+              <li>
+                <span className="how-n">03</span>
+                <span>
+                  <strong>done, forever.</strong>{' '}
+                  <span className="dim">keep your proof file, or share your permanent link.</span>
+                </span>
+              </li>
+            </ol>
+          </>
+        )}
         </>
       )}
 
@@ -630,16 +713,18 @@ function OptionCard({
           {working && !storing ? 'sealing your proof…' : 'get free proof'}
         </button>
       ) : o.key === 'bitcoin' || o.key === 'litecoin' ? (
-        <InscribeFlow
-          chain={o.key}
-          file={file}
-          facts={facts}
-          quote={o.quote}
-          working={working}
-          onBusy={onBusy}
-          onDone={onInscribed}
-          onError={onError}
-        />
+        <Suspense fallback={<Loading />}>
+          <InscribeFlow
+            chain={o.key}
+            file={file}
+            facts={facts}
+            quote={o.quote}
+            working={working}
+            onBusy={onBusy}
+            onDone={onInscribed}
+            onError={onError}
+          />
+        </Suspense>
       ) : (
         <StoreFlow file={file} facts={facts} working={working} onBusy={onBusy} onStored={onStored} onError={onError} />
       )}
@@ -937,6 +1022,9 @@ function Stored({ stored, onAgain }: { stored: StoredFile; onAgain: () => void }
         </button>
         <a className="btn" href={link} target="_blank" rel="noreferrer">
           open
+        </a>
+        <a className="btn" href={`/i/${stored.id}`}>
+          view on {BRAND}
         </a>
         <button className="btn" onClick={receipt}>
           save receipt

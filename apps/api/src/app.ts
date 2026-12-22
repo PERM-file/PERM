@@ -3,6 +3,8 @@ import {
   QUOTE_LOCK_MS,
   ROUTES,
   buildOtsFile,
+  fetchUpgrade,
+  isUpgradeCalendar,
   fromHex,
   prepareOtsSubmission,
   quoteAll,
@@ -20,6 +22,8 @@ import { staticSite } from './static.js';
 type Deps = {
   conditions: () => Promise<ConditionsSnapshot>;
   submit: typeof submitToCalendar;
+  /** Defaults to asking the calendar; tests pass a stand-in. */
+  upgrade?: typeof fetchUpgrade;
 };
 
 const TIERS: Tier[] = ['economy', 'normal', 'fast'];
@@ -31,7 +35,7 @@ function toBase64(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('base64');
 }
 
-const defaultDeps: Deps = { conditions: getConditions, submit: submitToCalendar };
+const defaultDeps: Deps = { conditions: getConditions, submit: submitToCalendar, upgrade: fetchUpgrade };
 
 export interface AppOptions {
   /** Folder of the built web app; when set, it is served on every non-API path. */
@@ -77,6 +81,8 @@ const CSP = {
     'https://mempool.space',
     'https://litecoinspace.org',
   ],
+  // The viewer plays audio and video it has read and checked, from blob: URLs.
+  mediaSrc: ["'self'", 'blob:'],
   fontSrc: ["'self'"],
   objectSrc: ["'none'"],
   baseUri: ["'none'"],
@@ -109,6 +115,8 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
       proxies,
     ),
   );
+
+  app.use('/upgrade', rateLimit([{ limiter: new RateLimiter(limits.upgradePerIpMinute), scope: 'ip' }], proxies));
 
   app.get('/health', (c) => c.json({ ok: true }));
 
@@ -178,6 +186,27 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
         ots: toBase64(buildOtsFile(submission, timestamp)),
         submittedAt: new Date().toISOString(),
       });
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 502);
+    }
+  });
+
+  /**
+   * POST /api/upgrade
+   * Body: { calendar, commitment: <hex> }
+   * Asks a known OpenTimestamps calendar whether a pending proof has reached
+   * Bitcoin. The calendars send no CORS headers, so the browser cannot ask them
+   * itself. Only calendars on the allowlist are contacted.
+   */
+  app.post('/upgrade', async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const calendar = typeof body?.calendar === 'string' ? body.calendar : '';
+    const commitment = typeof body?.commitment === 'string' ? body.commitment : '';
+    if (!isUpgradeCalendar(calendar)) return c.json({ error: 'unknown calendar' }, 400);
+    if (!/^(?:[0-9a-fA-F]{2}){1,64}$/.test(commitment)) return c.json({ error: 'commitment must be hex' }, 400);
+    try {
+      const timestamp = await (deps.upgrade ?? fetchUpgrade)(calendar, fromHex(commitment));
+      return c.json(timestamp ? { status: 'complete', timestamp: toBase64(timestamp) } : { status: 'pending' });
     } catch (err) {
       return c.json({ error: (err as Error).message }, 502);
     }

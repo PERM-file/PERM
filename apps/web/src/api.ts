@@ -72,3 +72,14 @@ export async function getConfig(): Promise<AppConfig> {
 export const anchorFingerprint = (sha256: string) => post<AnchorResponse>('/api/anchor', { sha256 });
 
 export type { PermanenceGrade, Tier };
+
+/**
+ * Has a pending proof reached Bitcoin? PERM's server asks the calendar, which
+ * the browser cannot reach itself. Null while it is still pending.
+ */
+export async function upgradeTimestamp(calendar: string, commitment: string): Promise<Uint8Array | null> {
+  const r = await post<{ status: 'complete'; timestamp: string } | { status: 'pending' }>('/api/upgrade', { calendar, commitment });
+  if (r.status !== 'complete') return null;
+  const bin = atob(r.timestamp);
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
