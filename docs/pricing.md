@@ -11,11 +11,7 @@ If a live source is unreachable, the API uses a fallback value and the studio wa
 
 ## Before launch: estimates to verify
 
-The roadmap's first gate is that quotes land within 5% of actual fees on testnet. These constants are marked `ASSUMPTION` in [`packages/core/src/routes/estimators.ts`](../packages/core/src/routes/estimators.ts) and need checking against real transactions:
+The roadmap's first gate is that quotes land within 5% of actual fees on testnet. These constants are marked `ASSUMPTION` in [`packages/core/src/routes/estimators.ts`](https://github.com/PERM-file/PERM/blob/main/packages/core/src/routes/estimators.ts) and need checking against real transactions:
 
 - Doginals bytes per chained transaction and per-transaction overhead
 - BSV transaction overhead and the default fee rate
-
----
-
-[← docs](README.md) · [PERM](../README.md)

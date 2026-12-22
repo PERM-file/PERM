@@ -8,7 +8,7 @@ PERM runs as one process: a Hono server that answers `/api/*` and serves the bui
 pnpm install && pnpm build && pnpm start
 ```
 
-The studio and API are then on http://localhost:8787. Copy [`apps/api/.env.example`](../apps/api/.env.example) to `apps/api/.env` to change ports or fee settings.
+The studio and API are then on http://localhost:8787. Copy [`apps/api/.env.example`](https://github.com/PERM-file/PERM/blob/main/apps/api/.env.example) to `apps/api/.env` to change ports or fee settings.
 
 ## Docker
 
@@ -44,7 +44,3 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 There is no `railway.json`: Railway has deprecated config-as-code files, so these settings live in the dashboard.
 
 If a merge to `main` never goes live and GitHub shows *"No deployment needed - watched paths not modified"* on the commit, the service has **Watch Paths** set. Clear them in **Settings → Build**: the one image holds both the web app and the API, so every change needs a deploy.
-
----
-
-[← docs](README.md) · [PERM](../README.md)

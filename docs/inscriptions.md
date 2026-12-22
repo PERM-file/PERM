@@ -1,6 +1,6 @@
 # Bitcoin and Litecoin inscriptions
 
-Files are inscribed with the standard [ordinals](https://docs.ordinals.com/inscriptions.html) commit/reveal pattern, built and signed in the browser ([`apps/web/src/ordinals.ts`](../apps/web/src/ordinals.ts), on `@scure/btc-signer`):
+Files are inscribed with the standard [ordinals](https://docs.ordinals.com/inscriptions.html) commit/reveal pattern, built and signed in the browser ([`apps/web/src/ordinals.ts`](https://github.com/PERM-file/PERM/blob/main/apps/web/src/ordinals.ts), on `@scure/btc-signer`):
 
 1. The page makes a one-time key and a taproot address whose script holds the file in an `ord` envelope. The key is also the taproot internal key, so whatever is sent there can always be sent back.
 2. The visitor enters the address that should hold the inscription, or fills it from their wallet. The page shows the exact amount: the reveal fee at the current mempool rate, plus postage that travels with the inscription and stays theirs (546 sats on Bitcoin, 10,000 litoshis on Litecoin). Their wallet adds its own sending fee.
@@ -9,10 +9,6 @@ Files are inscribed with the standard [ordinals](https://docs.ordinals.com/inscr
 
 Partial payments are summed and the page asks for the rest; anything above the price comes back as change. Until the reveal goes out, the job is saved in the browser and can be saved as a backup file. Either one finishes the inscription later, on any device, or sends the payment back instead. The backup holds the one-time key: it can spend only what was sent to that one address.
 
-Reveal sizes are exact: tests freeze the sizes Bitcoin Core 32.1 and Litecoin Core 0.21.5.8 measured on regtest, from an empty file to 390,000 bytes, and `ord` 0.29 read every test inscription back byte for byte. The quotes in [`packages/core`](../packages/core) use the same sizes.
+Reveal sizes are exact: tests freeze the sizes Bitcoin Core 32.1 and Litecoin Core 0.21.5.8 measured on regtest, from an empty file to 390,000 bytes, and `ord` 0.29 read every test inscription back byte for byte. The quotes in [`packages/core`](https://github.com/PERM-file/PERM/tree/main/packages/core) use the same sizes.
 
 **Off by default.** Inscriptions can never be removed. Turn `INSCRIPTIONS` on once you accept that the [safety check](safety-check.md) guards against mistakes, not against someone determined to publish something.
-
----
-
-[← docs](README.md) · [PERM](../README.md)

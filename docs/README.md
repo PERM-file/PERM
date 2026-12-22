@@ -1,28 +1,40 @@
-# PERM documentation
+# Welcome to PERM
 
-How each part of PERM works, in enough detail to review it, run it or build on it. For an overview, start with the [main README](../README.md).
+![The PERM studio: drop a file, choose how to keep it, done forever](screenshots/hero-day.png)
 
-## Routes
+**PERM makes any file permanent on public blockchains, where nobody can delete it.**
 
-- [Arweave storage](arweave.md): ANS-104 data items signed in the browser with a one-time key, Turbo's free tier, and x402 payments in USDC on Base.
-- [Bitcoin and Litecoin inscriptions](inscriptions.md): the ordinals commit/reveal pattern built in the browser, payment from any wallet, and how an unfinished inscription is recovered or refunded.
-- [Free proofs](proofs.md): OpenTimestamps proofs anchored to Bitcoin, and how to verify one without PERM.
+Drop a file at [perm.cx](https://perm.cx) and PERM shows every way to keep it, priced side by side. Get a free proof that the file existed today, or store the file itself on Arweave, Bitcoin or Litecoin. You pay each network directly, from your own wallet. PERM routes the job and adds no fee.
 
-## Tools
+Everything that matters happens in your browser: the file is read, checked and signed there. It never passes through PERM's server.
 
-- [Viewer and verify](viewer.md): reading any inscription or Arweave item from the chain and checking it, showing it without running it, and checking a file against its proof.
+## Three tools
 
-## Around every route
+| Tool | What it does | Start here |
+| --- | --- | --- |
+| **Upload** | A free proof, or permanent storage on Arweave, Bitcoin or Litecoin | [Quick start](guides/quick-start.md) |
+| **View** | Open any inscription or Arweave file by its id, read straight from the chain | [View anything on chain](guides/view.md) |
+| **Verify** | Check a file against its proof or its permanent copy | [Verify a file](guides/verify.md) |
 
-- [Safety check](safety-check.md): what the browser refuses to store, what it flags, and how photo metadata is removed.
-- [Pricing](pricing.md): where every number in a quote comes from, and which estimates still need checking against real transactions.
-- [Security model](security-model.md): keys, wallets, rate limits and the Content Security Policy.
+## Find your way
 
-## Running PERM
+* **New to PERM?** Start with the [quick start](guides/quick-start.md), then [choosing a route](guides/choosing-a-route.md).
+* **Want to know how it works?** The *How it works* pages explain each route in enough detail to review it: [Arweave storage](arweave.md), [inscriptions](inscriptions.md), [free proofs](proofs.md), the [viewer](viewer.md), the [safety check](safety-check.md), [pricing](pricing.md) and the [security model](security-model.md).
+* **Building on PERM or running your own?** See the [API](api.md), [self-hosting](self-hosting.md) and [contributing](project/contributing.md).
+* **Have a question?** Try the [FAQ](guides/faq.md) and the [glossary](guides/glossary.md).
 
-- [API](api.md): the endpoints the studio uses.
-- [Self-hosting](self-hosting.md): Docker, Railway and every environment variable.
+## Principles
 
----
+<!-- generated:principles -->
+- **Open.** MIT-licensed, built in public, and runnable by anyone with one Docker image and no database.
+- **Non-custodial.** Keys are made in the browser for one job each and never sent anywhere. Wallets are asked for an address and one payment, nothing more.
+- **No middleman fee.** You pay each network directly. PERM routes the job and adds nothing on top.
+- **Verified, not assumed.** Stored files are read back and hashed. Transaction sizes are frozen from Bitcoin Core and Litecoin Core on regtest, ANS-104 items are checked against the reference implementation, and payment hashes against the USDC contract's on-chain constants.
+- **Plain language.** Built for people who have never used a wallet, without hiding anything from those who have.
+<!-- /generated:principles -->
 
-[← PERM](../README.md)
+## Links
+
+* Studio: [perm.cx](https://perm.cx)
+* Source code: [github.com/PERM-file/PERM](https://github.com/PERM-file/PERM) (MIT)
+* Updates: [@perm\_file on X](https://x.com/perm_file)

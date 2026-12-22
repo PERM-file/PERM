@@ -1,6 +1,6 @@
 # Safety check
 
-Before any way to store a file is offered, the browser checks it ([`apps/web/src/preflight.ts`](../apps/web/src/preflight.ts), tests in [`apps/web/test/preflight.test.ts`](../apps/web/test/preflight.test.ts)). Nothing about the file is sent anywhere for this. Files up to 16 MiB are read in full; for larger ones, the first and last 8 MiB.
+Before any way to store a file is offered, the browser checks it ([`apps/web/src/preflight.ts`](https://github.com/PERM-file/PERM/blob/main/apps/web/src/preflight.ts), tests in [`apps/web/test/preflight.test.ts`](https://github.com/PERM-file/PERM/blob/main/apps/web/test/preflight.test.ts)). Nothing about the file is sent anywhere for this. Files up to 16 MiB are read in full; for larger ones, the first and last 8 MiB.
 
 | Finding | Result |
 | --- | --- |
@@ -17,7 +17,3 @@ Before any way to store a file is offered, the browser checks it ([`apps/web/src
 Warnings need one confirmation. The free proof is always offered: it publishes only the fingerprint. "Remove hidden data" makes a copy without the metadata segments and stores that instead; the picture data is copied unchanged and colour profiles stay.
 
 The check runs in the visitor's browser, and the code is open: it prevents mistakes, it cannot stop anyone who builds their own client.
-
----
-
-[← docs](README.md) · [PERM](../README.md)

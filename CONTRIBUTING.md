@@ -24,6 +24,14 @@ Run the same checks as CI:
 pnpm typecheck && pnpm test && pnpm build
 ```
 
+If your change affects what visitors see or what the API does, update its guide in `docs/`, add a line to `docs/project/changelog.md`, and refresh the generated sections:
+
+```bash
+pnpm docs:update
+```
+
+`docs/` is published as PERM's GitBook. See [maintaining the docs](docs/project/docs.md).
+
 The `check` and `docker` jobs must pass before anything can merge into `main`, and every review thread must be resolved.
 
 ## Guidelines
@@ -35,6 +43,10 @@ The `check` and `docker` jobs must pass before anything can merge into `main`, a
 - **Write for people who have never used a wallet.** Interface text is short, plain and lowercase, like the rest of the studio. Explain consequences, not jargon.
 - **Keep the dependency list short.** Prefer the audited `@noble` and `@scure` libraries for cryptography, and explain any new dependency in the pull request.
 - **One change per pull request**, with a description of what changed, why, and how it was tested.
+
+## Code of conduct
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Reporting security issues
 

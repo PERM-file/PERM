@@ -1,4 +1,4 @@
-const QUESTIONS: { q: string; a: string }[] = [
+export const QUESTIONS: { q: string; a: string }[] = [
   {
     q: 'what does permanent mean?',
     a: 'stored files are written to public blockchains, which thousands of independent computers keep copies of. no company, including perm, can delete or change them.',
