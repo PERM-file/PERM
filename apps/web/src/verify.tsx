@@ -195,10 +195,7 @@ export function Verify({ go }: { go: (path: string) => void }) {
       <h2 id="verify-title" className="h2">
         check a file
       </h2>
-      <p className="dim">
-        find out whether a file was proven or stored, and when. drop the file, and its .ots proof if you have one. the file is
-        read on your device and never uploaded.
-      </p>
+      <p className="dim">drop a file, and its .ots proof if you have one, to see whether and when it was proven or stored.</p>
       <section
         className={`drop drop--small${over ? ' drop--on' : ''}`}
         role="button"
