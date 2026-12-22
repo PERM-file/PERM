@@ -67,16 +67,18 @@ export async function uploadItem(
   item: DataItem,
   facts: FileFacts,
   payment?: { header: string; amount: string },
+  onProgress?: (sent: number, total: number) => void,
 ): Promise<StoredFile> {
   const headers: Record<string, string> = { 'Content-Type': 'application/octet-stream' };
   if (payment) headers['X-PAYMENT'] = payment.header;
-  const res = await fetch(payment ? X402_UPLOAD_URL : FREE_UPLOAD_URL, {
-    method: 'POST',
-    headers,
-    body: item.bytes as BodyInit,
-  });
-  const receipt = (await res.json().catch(() => null)) as TurboReceipt | null;
-  if (!res.ok) throw new Error(`the storage network answered ${res.status}`);
+  const res = await post(payment ? X402_UPLOAD_URL : FREE_UPLOAD_URL, headers, item.bytes, onProgress);
+  let receipt: TurboReceipt | null = null;
+  try {
+    receipt = JSON.parse(res.body) as TurboReceipt;
+  } catch {
+    // Not JSON: handled below.
+  }
+  if (res.status < 200 || res.status >= 300) throw new Error(`the storage network answered ${res.status}`);
   if (receipt?.id !== item.id) throw new Error('the storage network returned an unexpected receipt');
 
   return {
@@ -92,6 +94,34 @@ export async function uploadItem(
       : undefined,
     receipt,
   };
+}
+
+/**
+ * A POST that reports how much of the body has gone out. fetch() cannot report
+ * upload progress, so this uses XMLHttpRequest.
+ */
+function post(
+  url: string,
+  headers: Record<string, string>,
+  body: Uint8Array,
+  onProgress?: (sent: number, total: number) => void,
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => onProgress?.(e.loaded, e.lengthComputable ? e.total : body.length);
+    xhr.upload.onload = () => onProgress?.(body.length, body.length);
+    xhr.onload = () => {
+      // Some browsers send no progress events at all; the answer means every byte arrived.
+      onProgress?.(body.length, body.length);
+      resolve({ status: xhr.status, body: xhr.responseText });
+    };
+    xhr.onerror = () => reject(new Error('network error: failed to fetch'));
+    xhr.onabort = () => reject(new Error('network error: the upload was interrupted'));
+    onProgress?.(0, body.length);
+    xhr.send(body as unknown as XMLHttpRequestBodyInit);
+  });
 }
 
 /**

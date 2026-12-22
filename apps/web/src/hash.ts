@@ -30,6 +30,9 @@ export async function hashFile(file: File, onProgress: (share: number) => void):
     if (now - lastReport > 80) {
       onProgress(file.size ? read / file.size : 1);
       lastReport = now;
+      // Give the page a moment to draw the progress and stay responsive:
+      // chunks can arrive faster than the browser ever gets to paint.
+      await new Promise((resolve) => setTimeout(resolve, 0));
     }
   }
   onProgress(1);
