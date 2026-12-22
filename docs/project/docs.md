@@ -2,6 +2,8 @@
 
 These docs live in [`docs/`](https://github.com/PERM-file/PERM/tree/main/docs) in the repository, and are published to GitBook by Git Sync. The repository is the only source: change the docs through pull requests, never in the GitBook editor.
 
+[`gitbook-docs.yaml`](https://github.com/PERM-file/PERM/blob/main/gitbook-docs.yaml) at the repository root maps the GitBook site to `docs/`, and `docs/.gitbook.yaml` names its README and SUMMARY.
+
 GitBook syncs with the `gitbook` branch, because `main` is protected and GitBook cannot push to it. A workflow ([`gitbook-branch.yml`](https://github.com/PERM-file/PERM/blob/main/.github/workflows/gitbook-branch.yml)) sets `gitbook` to `main` after every merge, so the published docs follow `main` within a minute or two. Anything committed to `gitbook` directly is overwritten on the next merge.
 
 ## How they stay up to date

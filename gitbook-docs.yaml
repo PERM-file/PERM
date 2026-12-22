@@ -1,0 +1,13 @@
+# GitBook site-wide Git Sync: maps the docs site to the docs/ folder.
+# GitBook syncs with the gitbook branch, which a workflow keeps equal to main.
+# See docs/project/docs.md.
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  structure:
+    - type: space
+      key: docs
+      title: PERM Docs
+      path: docs
+      default: true
+      content:
+        directory: ./docs
