@@ -115,7 +115,9 @@ button:disabled { cursor: default; color: var(--dim); }
 .drop--on { border-style: solid; }
 .drop:focus-visible { outline-offset: 4px; }
 .drop-main { font-weight: 700; font-size: 18px; }
-.drop-art { margin: 0; font: 700 14px/1.1 var(--mono); }
+.drop-mark { display: block; width: 28px; height: 48px; margin-bottom: 4px; transition: transform 0.2s ease; }
+.drop:hover .drop-mark, .drop--on .drop-mark { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .drop-mark { transition: none; } }
 .drop .btn { padding: 8px 14px; margin: 4px 0; }
 
 /* ---- the chosen file ---- */

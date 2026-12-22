@@ -492,9 +492,7 @@ function DropZone({ onFile }: { onFile: (f: File) => void }) {
           e.target.value = '';
         }}
       />
-      <pre className="drop-art" aria-hidden>
-        {'   ^\n  /|\\\n   |'}
-      </pre>
+      <img className="drop-mark ink" src="/mark.png" alt="" width={28} height={48} />
       <span className="drop-main">drop your file here</span>
       <span className="btn btn--solid">choose a file</span>
       <span className="dim small">photos, videos, documents, music: anything works</span>
