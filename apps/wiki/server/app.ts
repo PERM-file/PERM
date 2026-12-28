@@ -2,10 +2,9 @@ import { timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { compress } from 'hono/compress';
-import { RateLimiter, rateLimit, type Limit } from '../../api/src/limits';
+import { clientIp, RateLimiter, rateLimit, type Limit } from '../../api/src/limits';
 import { staticSite } from '../../api/src/static';
 import { MAX_ARTICLES, MAX_PIECES } from '../shared/pages';
-import { sha256 } from './article';
 import { ClaimError, type Ledger } from './ledger';
 import { ADDRESS, NetworkError, TXID, type Litecoin } from './litecoin';
 import type { Wiki } from './wiki';
@@ -75,7 +74,7 @@ export function createApp(opts: Options): Hono {
     for (const [name, value] of Object.entries(SECURITY)) if (!c.res.headers.has(name)) c.header(name, value);
     if (!opts.access.open) c.header('X-Robots-Tag', 'noindex, nofollow');
   });
-  app.use('*', gate(opts.access));
+  app.use('*', gate(opts.access, trusted));
   app.get('/robots.txt', (c) => c.text(`User-agent: *\n${opts.access.open ? 'Disallow: /api/' : 'Disallow: /'}\n`));
   app.use('*', async (c, next) => (c.req.path.startsWith('/image/') ? next() : compress()(c, next)));
 
@@ -242,15 +241,28 @@ async function order(c: Context): Promise<{ pages: string[]; token?: string }> {
   return { pages: [...new Set(pages)], token: typeof body?.token === 'string' ? body.token : undefined };
 }
 
+/** Compares two texts in a time that says nothing about where they differ. */
+function same(a: string, b: string): boolean {
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
 /** Closed until the operator opens the site or sets a password. */
-function gate({ open, password }: Options['access']) {
+function gate({ open, password }: Options['access'], trusted: number) {
+  const wrong = new RateLimiter({ max: 20, windowMs: 10 * MINUTE });
   return async (c: Context, next: () => Promise<void>) => {
     if (open) return next();
     if (!password) return c.text('not open yet', 503);
     const [kind, value] = (c.req.header('authorization') ?? '').split(' ');
     const given = kind === 'Basic' && value ? Buffer.from(value, 'base64').toString('utf8').split(':').slice(1).join(':') : '';
-    // Compare fingerprints, so the time taken says nothing about the password.
-    if (timingSafeEqual(Buffer.from(sha256(Buffer.from(given))), Buffer.from(sha256(Buffer.from(password))))) return next();
+    if (same(given, password)) return next();
+    if (given) {
+      const verdict = wrong.take(clientIp(c, trusted));
+      if (!verdict.ok) {
+        c.header('Retry-After', String(verdict.retryAfterSeconds));
+        return c.text('too many attempts. please try again later', 429);
+      }
+    }
     c.header('WWW-Authenticate', 'Basic realm="private", charset="UTF-8"');
     return c.text('password needed', 401);
   };

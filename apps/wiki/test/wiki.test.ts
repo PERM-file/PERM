@@ -289,6 +289,9 @@ describe('the server', () => {
     const allowed = await locked.request('/api/state', basic('fox:1'));
     expect(allowed.status).toBe(200);
     expect(allowed.headers.get('x-robots-tag')).toContain('noindex');
+    for (let i = 0; i < 19; i++) await locked.request('/api/state', basic(`guess${i}`));
+    expect((await locked.request('/api/state', basic('one more'))).status).toBe(429);
+    expect((await locked.request('/api/state', basic('fox:1'))).status).toBe(200);
   });
 
   it('serves articles, images and results', async () => {
