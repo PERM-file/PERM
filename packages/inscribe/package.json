@@ -19,7 +19,7 @@
     "@scure/btc-signer": "2.5.0"
   },
   "devDependencies": {
-    "typescript": "^5.7.0",
+    "typescript": "^7.1.2",
     "vitest": "^4.1.12"
   }
 }
