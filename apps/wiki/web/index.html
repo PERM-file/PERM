@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>permWIKI: human knowledge, kept forever</title>
+    <meta name="description" content="The English Wikipedia with its images, made permanent on public blockchains by everyone who helps." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <a class="logo" href="/"><img class="logo-mark ink" src="/mark.png" alt="" width="14" height="24" /><span>permWIKI<span class="cursor" aria-hidden="true">_</span></span></a>
+        <form class="top-search find" role="search"><input type="search" autocomplete="off" placeholder="search all articles" aria-label="search all articles" /></form>
+        <nav class="nav" aria-label="pages">
+          <a href="/browse">browse</a>
+          <a href="/map">map</a>
+          <a href="/community">community</a>
+          <button class="wide" data-random>random article</button>
+          <a class="btn btn--solid perm-it" href="/perm"><i class="star" aria-hidden="true"></i>PERM an article</a>
+          <button class="btn" id="night">dark mode</button>
+        </nav>
+      </header>
+      <nav class="subnav" aria-label="pages"><a href="/">home</a><a href="/browse">browse</a><a href="/map">map</a><a href="/community">community</a><a class="subnav-perm" href="/perm"><i class="star" aria-hidden="true"></i>PERM</a></nav>
+      <p class="resume-bar" id="resume" hidden></p>
+      <main id="main"><p class="status">loading</p></main>
+      <footer class="foot">
+        <p>permanent articles are public and can never be deleted. not by you, not by us.</p>
+        <p class="dim">article text and images come from wikipedia and its contributors. permWIKI is independent and not affiliated with or endorsed by the wikimedia foundation.</p>
+      </footer>
+    </div>
+    <div class="card" id="card" hidden></div>
+    <dialog class="box" id="box" aria-label="image"></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

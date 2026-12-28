@@ -5,7 +5,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import type { JsonQuote } from './api';
 import { Spinner } from './ascii';
 import { BRAND } from './brand';
-import { findCoinWallets, declinedInWallet, type CoinWallet } from './coinwallet';
+import { findCoinWallets, declinedInWallet, type CoinWallet } from '@perm/inscribe';
 import { downloadBytes, formatUsd } from './format';
 import type { FileFacts } from './hash';
 import { backupFilename, backupJson, jobFromPlan, planFromJob, removeJob, saveJob, type Job } from './jobs';
@@ -27,7 +27,7 @@ import {
   type Chain,
   type Plan,
   type Utxo,
-} from './ordinals';
+} from '@perm/inscribe';
 
 export interface Inscribed {
   chain: Chain;

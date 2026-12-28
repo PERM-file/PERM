@@ -1,7 +1,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { hex } from '@scure/base';
 import { RawTx } from '@scure/btc-signer';
-import { CHAINS, type Chain } from './ordinals';
+import { CHAINS, type Chain } from '@perm/inscribe';
 
 /**
  * The reader behind the viewer: what an id points to, and the exact bytes the

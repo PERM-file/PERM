@@ -1,6 +1,6 @@
 # Bitcoin and Litecoin inscriptions
 
-Files are inscribed with the standard [ordinals](https://docs.ordinals.com/inscriptions.html) commit/reveal pattern, built and signed in the browser ([`apps/web/src/ordinals.ts`](https://github.com/PERM-file/PERM/blob/main/apps/web/src/ordinals.ts), on `@scure/btc-signer`):
+Files are inscribed with the standard [ordinals](https://docs.ordinals.com/inscriptions.html) commit/reveal pattern, built and signed in the browser ([`packages/inscribe/src/ordinals.ts`](https://github.com/PERM-file/PERM/blob/main/packages/inscribe/src/ordinals.ts), on `@scure/btc-signer`):
 
 1. The page makes a one-time key and a taproot address whose script holds the file in an `ord` envelope. The key is also the taproot internal key, so whatever is sent there can always be sent back.
 2. The visitor enters the address that should hold the inscription, or fills it from their wallet. The page shows the exact amount: the reveal fee at the current mempool rate, plus postage that travels with the inscription and stays theirs (546 sats on Bitcoin, 10,000 litoshis on Litecoin). Their wallet adds its own sending fee.

@@ -47,3 +47,5 @@ jobs:
           curl -fs localhost:8080/api/health
           curl -fs localhost:8080/ | grep -q '<div id="root">'
           docker rm -f app
+      - name: Build the wiki's image
+        run: docker build -t perm-wiki -f apps/wiki/Dockerfile .
