@@ -278,3 +278,15 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 .wiki .infobox td,.wiki .infobox th{overflow-wrap:anywhere}
 @media(max-width:720px){.wiki .infobox .nowrap{white-space:normal}}
 @media(max-width:520px){.pay-fields{flex:none}}
+/* cards to share */
+.share{max-width:820px;margin:32px 0;display:grid;gap:14px}
+.share:empty{display:none}
+.share-title{font-size:20px;margin:0}
+.share-card{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.share-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.share-picks button{display:grid;gap:4px;text-align:left;color:var(--dim)}
+.share-picks canvas{display:block;width:100%;height:auto;border:1px solid var(--dim)}
+.share-picks [aria-pressed=true]{color:var(--fg);font-weight:700}
+.share-picks [aria-pressed=true] canvas{outline:2px solid var(--fg);outline-offset:2px}
+.share-acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:520px){.share-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}

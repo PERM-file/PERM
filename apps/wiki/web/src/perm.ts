@@ -374,7 +374,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
         trouble = '';
         if (done) {
           await refresh().catch(() => {});
-          if (here()) showDone(job);
+          if (here()) showDone(job, batch.plans.reduce((n, p) => n + p.body.length, 0));
           return;
         }
       } catch (err) {
@@ -394,20 +394,17 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
 
 // --- 4: done -----------------------------------------------------------------------------------------
 
-function showDone(job: Job) {
+function showDone(job: Job, bytes: number) {
+  const here = stillHere();
   const one = job.articles.length === 1;
   const first = job.articles[0]!;
   const name = job.by || ANONYMOUS;
   chosen.clear();
-  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p>${circle()}<div class="bar-row"><a class="btn btn--solid go" href="${esc(wikiPath(first.page))}">open the article</a><button class="btn go" id="share-text">copy a message to share</button><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div>`;
-  const text = `i made ${one ? `"${first.title}"` : plural(job.articles.length, 'wikipedia article')} permanent on permWIKI. now nobody can delete ${one ? 'it' : 'them'}. who is next?`;
-  $('#share-text').onclick = async (e) => {
-    const b = e.target as HTMLElement;
-    await navigator.clipboard.writeText(text).then(
-      () => (b.textContent = 'copied'),
-      () => (b.textContent = text),
-    );
-  };
+  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
+  // Loaded only now: most visitors never need the typeface and the drawing.
+  void import('./share')
+    .then(({ shareCards }) => (here() ? shareCards($('#share-cards'), { by: job.by, articles: job.articles, bytes, txid: job.sent[0]! }) : undefined))
+    .catch(() => {});
 }
 
 /** A line on every page while a payment is not finished. */
