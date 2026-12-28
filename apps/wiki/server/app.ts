@@ -1,8 +1,7 @@
-import { timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { compress } from 'hono/compress';
-import { clientIp, RateLimiter, rateLimit, type Limit } from '../../api/src/limits';
+import { RateLimiter, rateLimit, type Limit } from '../../api/src/limits';
 import { staticSite } from '../../api/src/static';
 import { MAX_ARTICLES, MAX_PIECES } from '../shared/pages';
 import { ClaimError, type Ledger } from './ledger';
@@ -18,8 +17,8 @@ export interface Options {
   trustedProxies?: number;
   /** Off: everything can be read and chosen, nothing can be paid. */
   payments?: boolean;
-  /** `open` for everyone, or a password that visitors are asked for. Neither: the site stays closed. */
-  access: { open: boolean; password?: string };
+  /** Whether search engines may list the site. */
+  indexed?: boolean;
 }
 
 const MINUTE = 60_000;
@@ -72,10 +71,9 @@ export function createApp(opts: Options): Hono {
   app.use('*', async (c, next) => {
     await next();
     for (const [name, value] of Object.entries(SECURITY)) if (!c.res.headers.has(name)) c.header(name, value);
-    if (!opts.access.open) c.header('X-Robots-Tag', 'noindex, nofollow');
+    if (!opts.indexed) c.header('X-Robots-Tag', 'noindex, nofollow');
   });
-  app.use('*', gate(opts.access, trusted));
-  app.get('/robots.txt', (c) => c.text(`User-agent: *\n${opts.access.open ? 'Disallow: /api/' : 'Disallow: /'}\n`));
+  app.get('/robots.txt', (c) => c.text(`User-agent: *\n${opts.indexed ? 'Disallow: /api/' : 'Disallow: /'}\n`));
   app.use('*', async (c, next) => (c.req.path.startsWith('/image/') ? next() : compress()(c, next)));
 
   // --- Reading --------------------------------------------------------------------
@@ -239,31 +237,4 @@ async function order(c: Context): Promise<{ pages: string[]; token?: string }> {
   }
   if (pages.length > MAX_ARTICLES) throw new BadRequest(`at most ${MAX_ARTICLES} articles at once`);
   return { pages: [...new Set(pages)], token: typeof body?.token === 'string' ? body.token : undefined };
-}
-
-/** Compares two texts in a time that says nothing about where they differ. */
-function same(a: string, b: string): boolean {
-  const [x, y] = [Buffer.from(a), Buffer.from(b)];
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
-/** Closed until the operator opens the site or sets a password. */
-function gate({ open, password }: Options['access'], trusted: number) {
-  const wrong = new RateLimiter({ max: 20, windowMs: 10 * MINUTE });
-  return async (c: Context, next: () => Promise<void>) => {
-    if (open) return next();
-    if (!password) return c.text('not open yet', 503);
-    const [kind, value] = (c.req.header('authorization') ?? '').split(' ');
-    const given = kind === 'Basic' && value ? Buffer.from(value, 'base64').toString('utf8').split(':').slice(1).join(':') : '';
-    if (same(given, password)) return next();
-    if (given) {
-      const verdict = wrong.take(clientIp(c, trusted));
-      if (!verdict.ok) {
-        c.header('Retry-After', String(verdict.retryAfterSeconds));
-        return c.text('too many attempts. please try again later', 429);
-      }
-    }
-    c.header('WWW-Authenticate', 'Basic realm="private", charset="UTF-8"');
-    return c.text('password needed', 401);
-  };
 }

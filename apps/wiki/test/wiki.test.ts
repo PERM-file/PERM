@@ -265,7 +265,6 @@ describe('the server', () => {
       ledger,
       network: chain.net,
       edition: { edition: '2026-12', articles: 4, bytes: 1 },
-      access: { open: true },
       ...more,
     });
   const post = (body: unknown) => ({
@@ -273,25 +272,14 @@ describe('the server', () => {
     body: JSON.stringify(body),
     headers: { 'Content-Type': 'application/json' },
   });
-  const basic = (password: string) => ({
-    headers: { Authorization: `Basic ${Buffer.from(`any:${password}`).toString('base64')}` },
-  });
 
-  it('stays closed until it is opened or has a password', async () => {
-    const closed = app({ access: { open: false } });
-    expect((await closed.request('/api/state')).status).toBe(503);
-    expect((await closed.request('/api/health')).status).toBe(200);
-    const locked = app({ access: { open: false, password: 'fox:1' } });
-    const asked = await locked.request('/api/state');
-    expect(asked.status).toBe(401);
-    expect(`${asked.headers.get('www-authenticate')}${await asked.text()}`).not.toMatch(/perm|wiki/i);
-    expect((await locked.request('/api/state', basic('fox'))).status).toBe(401);
-    const allowed = await locked.request('/api/state', basic('fox:1'));
-    expect(allowed.status).toBe(200);
-    expect(allowed.headers.get('x-robots-tag')).toContain('noindex');
-    for (let i = 0; i < 19; i++) await locked.request('/api/state', basic(`guess${i}`));
-    expect((await locked.request('/api/state', basic('one more'))).status).toBe(429);
-    expect((await locked.request('/api/state', basic('fox:1'))).status).toBe(200);
+  it('stays out of search engines until that is switched on', async () => {
+    const quiet = await app().request('/robots.txt');
+    expect(await quiet.text()).toMatch(/Disallow: \/\n/);
+    expect(quiet.headers.get('x-robots-tag')).toContain('noindex');
+    const listed = await app({ indexed: true }).request('/robots.txt');
+    expect(await listed.text()).not.toMatch(/Disallow: \/\n/);
+    expect(listed.headers.get('x-robots-tag')).toBeNull();
   });
 
   it('serves articles, images and results', async () => {
