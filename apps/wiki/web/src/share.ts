@@ -9,6 +9,8 @@ import { knownArticle, people, state } from './state';
 export interface Shared {
   /** Name under the articles; empty for anonymous. */
   by: string;
+  /** Address the inscriptions went to. */
+  address: string;
   articles: { page: string; title: string }[];
   bytes: number;
   txid: string;
@@ -16,6 +18,9 @@ export interface Shared {
   at?: string;
   wallet: CardFacts['wallet'];
 }
+
+/** Someone who stayed anonymous should know this before posting. */
+export const NO_NAME = 'you gave no name, so your star comes from your address. whoever compares the two can tell which wallet is yours.';
 
 export interface Look {
   title: string;
@@ -57,6 +62,7 @@ async function gather(s: Shared): Promise<CardFacts> {
   ]);
   return {
     name,
+    address: s.address,
     titles,
     pictures: pictures.filter((p) => p !== null).slice(0, 4),
     people: people().length,
@@ -91,7 +97,7 @@ export async function shareCards(el: HTMLElement, s: Shared, look: Look) {
   <canvas class="share-card" id="share-card" role="img"></canvas>
   <div class="share-picks" role="group" aria-label="card styles">${cards.map((c) => `<button data-card="${c.id}"><canvas aria-hidden="true"></canvas><span class="small">${c.label}</span></button>`).join('')}</div>
   <div class="share-acts">${sheet ? '<button class="btn btn--solid go" id="share">share</button>' : '<button class="btn btn--solid go" id="post">post on X</button>'}<button class="btn go" id="save-card">save picture</button>${canCopy && !sheet ? '<button class="btn go" id="copy-card">copy picture</button>' : ''}<button class="btn go" id="copy-text">copy text</button><button class="btn go" id="flip"></button></div>
-  <p class="small dim" id="share-note" role="status">${sheet ? '' : 'X opens with the text. your picture is copied, so you only have to paste it.'}</p>`;
+  ${s.by ? '' : `<p class="small">${NO_NAME}</p>`}<p class="small dim" id="share-note" role="status">${sheet ? '' : 'X opens with the text. your picture is copied, so you only have to paste it.'}</p>`;
 
   const canvas = $<HTMLCanvasElement>('#share-card', el);
   const note = $('#share-note', el);

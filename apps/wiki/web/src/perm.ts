@@ -401,10 +401,10 @@ function showDone(job: Job, bytes: number) {
       here()
         ? shareCards(
             $('#share-cards'),
-            { by: job.by, articles: job.articles, bytes, txid: job.sent[0]!, wallet: wallet && summary(wallet) },
+            { by: job.by, address: job.destination, articles: job.articles, bytes, txid: job.sent[0]!, wallet: wallet && summary(wallet) },
             {
               title: 'show that you are part of it',
-              about: `choose a card and post it.${job.by ? ' every name has its own star, this one is yours.' : ''} you find your cards again in <a href="/wallet">my wallet</a>.`,
+              about: `choose a card and post it. the star on it is yours. you find your cards again in <a href="/wallet">my wallet</a>.`,
               justNow: true,
             },
           )

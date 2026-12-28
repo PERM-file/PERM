@@ -103,7 +103,7 @@ async function showDashboard(address: string) {
 
   const by = nameOf(w);
   const name = by || ANONYMOUS;
-  main.innerHTML = `<section class="me"><canvas class="me-picture" role="img" aria-label="the star of ${esc(name)}"></canvas><div class="me-about"><h1 class="title title--name">${esc(name)}</h1><p class="dim small">${esc(short(address))} <button class="link" id="leave">disconnect</button></p></div><div class="me-more"><p>${by ? 'your star is made from your name. use it as your profile picture anywhere.' : 'this is the star everyone without a name shares. add a name to your next article to get your own.'}</p>
+  main.innerHTML = `<section class="me"><canvas class="me-picture" role="img" aria-label="the star of ${esc(name)}"></canvas><div class="me-about"><h1 class="title title--name">${esc(name)}</h1><p class="dim small">${esc(short(address))} <button class="link" id="leave">disconnect</button></p></div><div class="me-more"><p>${by ? 'your star is made from your name, the pattern around it from your wallet. use it as your profile picture anywhere.' : 'your star is made from your address, because you gave no name. whoever compares the two can tell that this wallet is yours.'}</p>
   <div class="acts2"><button class="btn btn--solid go" id="picture-black">save profile picture</button><button class="btn go" id="picture-white">save it in white</button></div></div></section>
   <div class="stats"><div><b>${num(stats.articles)}</b><span class="dim">${stats.articles === 1 ? 'article' : 'articles'} PERM'd</span></div><div><b>${size(stats.bytes)}</b><span class="dim">of knowledge kept forever</span></div><div><b>${num(stats.pieces)}</b><span class="dim">${stats.pieces === 1 ? 'inscription' : 'inscriptions'} on litecoin</span></div><div><b>#${num(stats.place)}</b><span class="dim">of ${plural(stats.wallets, 'wallet')}</span></div></div>
   ${rule('your articles', '*')}<p class="dim">click an article to read it, or make a card of your favorite.</p><div class="cards cards--after mine"></div>${w.articles.length > SHOWN ? '<button class="btn go" id="more">show all</button>' : ''}
@@ -158,6 +158,7 @@ async function showDashboard(address: string) {
       fresh,
       {
         by,
+        address,
         articles: articles.map((a) => ({ page: a.page, title: titleOf(a.page) })),
         bytes: articles.reduce((n, a) => n + a.bytes, 0),
         txid: articles[0]!.txid,
@@ -181,7 +182,7 @@ async function showDashboard(address: string) {
   if (!here()) return;
   const picture = (black: boolean, side: number, canvas = document.createElement('canvas')) => {
     canvas.width = canvas.height = side;
-    drawPicture(canvas.getContext('2d')!, name, 0, 0, side, black);
+    drawPicture(canvas.getContext('2d')!, name, address, 0, 0, side, black);
     return canvas;
   };
   picture(true, 500, $<HTMLCanvasElement>('.me-picture'));
