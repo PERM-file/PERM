@@ -13,6 +13,9 @@ h1,h2,h3{text-wrap:balance}
 .page{max-width:1240px}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px dashed var(--line)}
 .page{padding-top:8px}
+/* The header stays in view, so the button does too. It sits beside the page, or in a gap where the page is as wide as the window. */
+.daynight{position:fixed;top:12px;right:5px}
+@media(min-width:721px) and (max-width:1279px){.top{padding-right:26px}}
 .top-search{flex:1;max-width:460px}
 .top-search input,.find input,.name-in{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:9px 12px;border-radius:0;-webkit-appearance:none;appearance:none}
 .top-search input{padding:5px 10px;font-size:14px}

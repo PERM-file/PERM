@@ -2,6 +2,7 @@ import '@fontsource-variable/source-serif-4/opsz.css';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import '../../../web/src/styles.css';
 import './wiki.css';
+import { MOON, SUN } from '../../../web/src/daynight';
 import { api } from './api';
 import { bindArticle, closeBox, leaveArticle, showArticle } from './article';
 import { showBrowse } from './browse';
@@ -53,7 +54,10 @@ function show(pathname: string) {
 
 function theme(night: boolean) {
   document.documentElement.dataset.theme = night ? 'night' : 'day';
-  $('#night').textContent = night ? 'light mode' : 'dark mode';
+  const other = night ? 'day mode' : 'night mode';
+  $('#night').innerHTML = `<svg viewBox="0 0 11 11" aria-hidden="true"><path d="${night ? SUN : MOON}"/></svg>`;
+  $('#night').title = other;
+  $('#night').ariaLabel = other;
   $<HTMLMetaElement>('meta[name=theme-color]').content = night ? '#0b0b0b' : '#ffffff';
 }
 const isNight = () => document.documentElement.dataset.theme === 'night';
