@@ -72,7 +72,7 @@ const app = createApp({
   staticDir: existsSync(staticDir) ? staticDir : undefined,
   trustedProxies: Number(env.TRUSTED_PROXIES ?? (env.RAILWAY_ENVIRONMENT ? 1 : 0)),
   payments: env.PAYMENTS === 'on',
-  access: { open: env.SITE_OPEN === 'on', password: env.SITE_PASSWORD || undefined },
+  indexed: env.SEARCH_ENGINES === 'on',
 });
 
 setInterval(() => {

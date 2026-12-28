@@ -32,15 +32,14 @@ The inscription's metadata (tag 5, CBOR) says what it is: `app` (`permwiki`), `e
 ```bash
 pnpm install
 pnpm --filter @perm/wiki build
-SITE_OPEN=on node apps/wiki/dist/server.js   # http://localhost:8788
+node apps/wiki/dist/server.js   # http://localhost:8788
 ```
 
 For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the running server.
 
 | Variable | Meaning |
 |---|---|
-| `SITE_PASSWORD` | Visitors need this password (any user name). |
-| `SITE_OPEN` | `on` opens the site to everyone, search engines included. Without this and without a password, the site answers "not open yet". |
+| `SEARCH_ENGINES` | `on` lets search engines list the site. Off by default. |
 | `PAYMENTS` | `on` lets visitors pay. Off by default: everything can be read and chosen, nothing can be paid. |
 | `PACKAGE` | Address or path of the package, if not Wikimedia's server. It must be the same file as in `edition/edition.json`. |
 | `DATA_DIR` | Folder for the ledger and the stored articles. On Railway this is the attached volume, wherever it is mounted. Back it up. |
@@ -53,7 +52,7 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 
 1. New service from this repository. Set `RAILWAY_DOCKERFILE_PATH` to `apps/wiki/Dockerfile`.
 2. Attach a volume mounted at `/data`. 1 GB is plenty to start.
-3. Set `SITE_PASSWORD`, and `/api/health` as the healthcheck path.
+3. Set `/api/health` as the healthcheck path.
 4. Run a single replica: the ledger is one file.
 
 Wikimedia removes old packages after some months, so copy the package to a bucket that answers range requests before the launch, and point `PACKAGE` to it.
