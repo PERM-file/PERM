@@ -1,12 +1,12 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { compress } from 'hono/compress';
-import { RateLimiter, rateLimit, type Limit } from '../../api/src/limits';
+import { clientIp, RateLimiter, rateLimit, tooMany, type Limit } from '../../api/src/limits';
 import { staticSite } from '../../api/src/static';
 import { MAX_ARTICLES, MAX_PIECES } from '../shared/pages';
-import { ClaimError, type Ledger } from './ledger';
+import { ClaimError, NoRoom, type Ledger } from './ledger';
 import { ADDRESS, NetworkError, TXID, type Litecoin } from './litecoin';
-import type { Wiki } from './wiki';
+import { Busy, type Wiki } from './wiki';
 
 export interface Options {
   wiki: Wiki;
@@ -58,7 +58,21 @@ export function createApp(opts: Options): Hono {
       trusted,
     );
 
+  // One request can name many articles, so these count articles, not requests.
+  const measured = new RateLimiter({ max: 600, windowMs: 10 * MINUTE });
+  const reserved = new RateLimiter({ max: 150, windowMs: HOUR });
+  const spend = (c: Context, limiter: RateLimiter, articles: number) => {
+    if (!articles) return;
+    const verdict = limiter.take(clientIp(c, trusted), articles);
+    if (!verdict.ok) throw new TooMany(verdict.retryAfterSeconds);
+  };
+
   app.onError((err, c) => {
+    if (err instanceof TooMany) {
+      c.header('Retry-After', String(err.seconds));
+      return c.json({ error: err.message }, 429);
+    }
+    if (err instanceof Busy || err instanceof NoRoom) return c.json({ error: err.message }, 503);
     if (err instanceof ClaimError) return c.json({ error: err.message }, 422);
     if (err instanceof NetworkError) return c.json({ error: err.message }, err.status === 404 ? 404 : err.status === 400 ? 400 : 502);
     if (err instanceof BadRequest) return c.json({ error: err.message }, 400);
@@ -78,7 +92,7 @@ export function createApp(opts: Options): Hono {
 
   // --- Reading --------------------------------------------------------------------
 
-  app.get('/api/state', async (c) => {
+  app.get('/api/state', limit({ max: 120, windowMs: MINUTE }), async (c) => {
     const conditions = await network.conditions().catch(() => null);
     return c.json({
       ...opts.edition,
@@ -116,6 +130,7 @@ export function createApp(opts: Options): Hono {
   });
 
   app.get('/api/file/*', reading, async (c) => {
+    spend(c, measured, 1);
     const file = await wiki.file(rest(c, '/api/file/'));
     if (!file) return c.json({ error: 'there is no article with this name.' }, 404);
     return c.body(new Uint8Array(file), 200, { 'Content-Type': 'application/octet-stream' });
@@ -132,8 +147,9 @@ export function createApp(opts: Options): Hono {
     });
   });
 
-  app.get('/api/map', (c) => c.json(wiki.map()));
-  app.get('/api/map/:square{\\d{1,4}}', (c) => {
+  const mapping = limit({ max: 120, windowMs: MINUTE });
+  app.get('/api/map', mapping, (c) => c.json(wiki.map()));
+  app.get('/api/map/:square{\\d{1,4}}', mapping, (c) => {
     const area = wiki.mapArea(Number(c.req.param('square')));
     return area ? c.json(area) : c.json({ error: 'not found' }, 404);
   });
@@ -147,6 +163,7 @@ export function createApp(opts: Options): Hono {
   /** Size and state of articles somebody chose. */
   app.post('/api/quote', limit({ max: 60, windowMs: MINUTE }), small, async (c) => {
     const { pages, token } = await order(c);
+    spend(c, measured, pages.length);
     return c.json(
       await Promise.all(
         pages.map(async (page) => {
@@ -163,16 +180,20 @@ export function createApp(opts: Options): Hono {
 
   app.post('/api/hold', paying, limit({ max: 40, windowMs: HOUR }, { max: 2_000, windowMs: HOUR }), small, async (c) => {
     const { pages, token } = await order(c);
+    spend(c, reserved, pages.filter((page) => !ledger.holdsAlready(page, token)).length);
     const files = await Promise.all(pages.map((page) => wiki.file(page)));
     if (files.some((f) => !f)) throw new BadRequest('one of these articles does not exist');
     const all = await Promise.all(pages.map((page) => wiki.manifest(page)));
     if (all.reduce((n, m) => n + m!.pieces.length, 0) > MAX_PIECES) throw new BadRequest(`at most ${MAX_PIECES} pieces at once`);
     const hold = ledger.hold(pages, token);
     if (!hold) return c.json({ error: 'somebody else is making one of these articles permanent right now.' }, 409);
-    const articles = pages.map((page, i) => {
-      ledger.freeze(page, files[i]!);
-      return { page, ...ledger.manifest(page)! };
-    });
+    try {
+      ledger.freezeAll(pages.map((page, i) => ({ page, file: files[i]! })));
+    } catch (err) {
+      ledger.release(hold.token);
+      throw err;
+    }
+    const articles = pages.map((page) => ({ page, ...ledger.manifest(page)! }));
     return c.json({ ...hold, articles });
   });
 
@@ -185,7 +206,7 @@ export function createApp(opts: Options): Hono {
   app.post('/api/claims', paying, limit({ max: 120, windowMs: MINUTE }), small, async (c) => {
     const { txid } = (await c.req.json().catch(() => ({}))) as { txid?: unknown };
     if (typeof txid !== 'string' || !TXID.test(txid)) throw new BadRequest('this is not a transaction id');
-    return c.json(await ledger.claim(txid));
+    return c.json(await ledger.claim(txid, (page) => wiki.file(page)));
   });
 
   // --- The Litecoin network ------------------------------------------------------------
@@ -218,6 +239,15 @@ export function createApp(opts: Options): Hono {
 
 class BadRequest extends Error {}
 
+class TooMany extends Error {
+  constructor(readonly seconds: number) {
+    super(tooMany(seconds));
+  }
+}
+
+/** As the server made it. Anything else is no hold. */
+const HOLD_TOKEN = /^[0-9a-f]{32}$/;
+
 const small = bodyLimit({ maxSize: 64_000 });
 
 /** The part of the path after a prefix, as a page name. */
@@ -236,5 +266,5 @@ async function order(c: Context): Promise<{ pages: string[]; token?: string }> {
     throw new BadRequest('choose at least one article');
   }
   if (pages.length > MAX_ARTICLES) throw new BadRequest(`at most ${MAX_ARTICLES} articles at once`);
-  return { pages: [...new Set(pages)], token: typeof body?.token === 'string' ? body.token : undefined };
+  return { pages: [...new Set(pages)], token: typeof body?.token === 'string' && HOLD_TOKEN.test(body.token) ? body.token : undefined };
 }

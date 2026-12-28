@@ -220,7 +220,7 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
     secureHeaders({
       contentSecurityPolicy: CSP,
       xFrameOptions: 'DENY',
-      referrerPolicy: 'strict-origin-when-cross-origin',
+      referrerPolicy: 'no-referrer',
       permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
     }),
   );
