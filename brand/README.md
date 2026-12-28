@@ -11,6 +11,8 @@ The official PERM logo is a circle of people holding hands beneath a pixel star,
 | `x/` | X (Twitter): profile pictures (400 px, plus 1000 px for high-resolution screens), the 1500 × 500 header, and a 1600 × 900 post image. Each comes in a day and a dark version. |
 | `source/` | The original artwork as supplied. |
 
+How PERM videos and posts look, move, sound and read is in [identity.md](identity.md).
+
 ## Rules
 - One colour only: `#000000` or `#0a0a0a` on light backgrounds, `#ffffff` or `#ededed` on dark ones. No gradients, outlines or shadows.
 - Don't stretch, rotate, recolour or crop the figures. Scale it evenly.
