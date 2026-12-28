@@ -97,6 +97,7 @@ export function createApp(opts: Options): Hono {
     return c.json({
       ...opts.edition,
       payments: opts.payments === true,
+      listed: opts.indexed === true,
       feeRate: conditions?.feeRate ?? 1,
       usd: conditions?.usd ?? null,
       permanent: ledger.permanent(),

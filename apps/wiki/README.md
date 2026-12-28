@@ -39,7 +39,7 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 
 | Variable | Meaning |
 |---|---|
-| `SEARCH_ENGINES` | `on` lets search engines list the site. Off by default. |
+| `SEARCH_ENGINES` | `on` lets search engines list the site and puts its address on the cards people can share. Off by default. |
 | `PAYMENTS` | `on` lets visitors pay. Off by default: everything can be read and chosen, nothing can be paid. |
 | `PACKAGE` | Address or path of the package, if not Wikimedia's server. It must be the same file as in `edition/edition.json`. |
 | `DATA_DIR` | Folder for the ledger and the stored articles. On Railway this is the attached volume, wherever it is mounted. Back it up. |

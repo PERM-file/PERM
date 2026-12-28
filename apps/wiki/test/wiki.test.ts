@@ -312,6 +312,8 @@ describe('the server', () => {
     const listed = await app({ indexed: true }).request('/robots.txt');
     expect(await listed.text()).not.toMatch(/Disallow: \/\n/);
     expect(listed.headers.get('x-robots-tag')).toBeNull();
+    expect(await (await app().request('/api/state')).json()).toMatchObject({ listed: false });
+    expect(await (await app({ indexed: true }).request('/api/state')).json()).toMatchObject({ listed: true });
   });
 
   it('serves articles, images and results', async () => {

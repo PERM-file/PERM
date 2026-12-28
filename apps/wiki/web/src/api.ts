@@ -12,6 +12,8 @@ export interface State {
   articles: number;
   bytes: number;
   payments: boolean;
+  /** Whether the site is meant to be found, so that its address may be shown on cards. */
+  listed: boolean;
   feeRate: number;
   usd: number | null;
   permanent: Kept[];
