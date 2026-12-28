@@ -5,6 +5,7 @@ import { decodeMetadata, landingAddress, landsAt, readInscription } from '@perm/
 import { PIECE_BYTES, PIECE_TYPE } from '../shared/format';
 import { ANONYMOUS, PROJECT, shownName } from '../shared/names';
 import { pieces, sha256 } from './article';
+import type { Done } from './latest';
 import type { Litecoin } from './litecoin';
 
 /**
@@ -223,6 +224,18 @@ export class Ledger {
         return { page, by: [...new Set(all.map((c) => c.by))], pieces: all.length, at };
       })
       .sort((a, b) => (a.at < b.at ? 1 : -1));
+  }
+
+  /** Articles whose every piece is in a block, for announcements. */
+  settled(): Done[] {
+    return [...this.claims.keys()]
+      .filter((page) => this.isPermanent(page) && this.claimsOf(page).every((c) => c.confirmed))
+      .map((page) => {
+        const all = this.claimsOf(page);
+        const last = all.reduce((a, b) => (b.at > a.at ? b : a));
+        const to = this.claims.get(page)!.get(last.piece)!.to;
+        return { page, by: last.by, to, pieces: all.length, bytes: this.manifest(page)!.size, at: last.at, txid: all[0]!.txid };
+      });
   }
 
   /** What one wallet made permanent, newest first, and its place among all wallets. */

@@ -33,6 +33,10 @@ export interface Job {
   sent: (string | null)[];
   /** How many of them the site has recorded, by position. */
   recorded: boolean[];
+  /** Everything is written; kept until every piece is in a block. */
+  done?: boolean;
+  /** How many inscriptions are known to be in a block, counted from the first. */
+  confirmed?: number;
 }
 
 const saved = store<Job[]>('permwiki.jobs.v1', []);
@@ -41,6 +45,34 @@ export const loadJobs = () => saved.get().filter(isJob);
 /** False when the browser would not keep it. */
 export const saveJob = (job: Job) => saved.set([...loadJobs().filter((j) => j.address !== job.address), job]);
 export const removeJob = (address: string) => saved.set(loadJobs().filter((j) => j.address !== address));
+
+/** The payment that still needs its owner. */
+export const openJob = () => loadJobs().find((j) => !j.done);
+
+/**
+ * A transaction can still be lost before it is in a block. So a written job is
+ * looked after until then, and opened again if the network forgot a piece.
+ * Returns true once the job needs nothing more.
+ */
+export async function settle(job: Job): Promise<boolean> {
+  for (let i = job.confirmed ?? 0; i < job.sent.length; i++) {
+    const confirmed = await api.confirmed(job.sent[i]!);
+    if (confirmed === null) {
+      job.done = false;
+      job.sent[i] = null;
+      job.recorded[i] = false;
+    }
+    if (confirmed) job.confirmed = i + 1;
+    saveJob(job);
+    if (!confirmed) return false;
+  }
+  removeJob(job.address);
+  return true;
+}
+
+export async function settleAll() {
+  for (const job of loadJobs()) if (job.done) await settle(job);
+}
 
 /** Fetch the articles and work out every transaction. Refuses anything that does not match. */
 export async function batchOf(

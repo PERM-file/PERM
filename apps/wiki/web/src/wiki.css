@@ -303,3 +303,14 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 .mine>div>a:hover strong{text-decoration:underline}
 .mine>div>button{padding:8px 12px 12px}
 @media(max-width:520px){.me{grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}.me-picture{width:96px;height:96px;grid-row:1}.me-more{grid-column:1/3}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* latest activity */
+.ticker{display:block;overflow:hidden;white-space:nowrap;text-decoration:none;border-bottom:1px dashed var(--line);padding:8px 0;margin:-8px 0 20px}
+.ticker-run{display:inline-flex;animation:ticker var(--time,60s) linear infinite}
+.ticker-run>span>span{padding-right:5ch}
+.ticker:hover .ticker-run,.ticker:focus-visible .ticker-run{animation-play-state:paused}
+@keyframes ticker{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-run{animation:none}}
+.news{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
+.news li{display:grid;grid-template-columns:22ch minmax(0,1fr) auto;gap:4px 2ch;padding:12px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.news li>button{align-self:start;max-width:40ch}
+@media(max-width:720px){.news li{grid-template-columns:minmax(0,1fr) auto}.news li>div{grid-column:1/3;grid-row:2}}

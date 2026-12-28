@@ -40,6 +40,11 @@ export interface WalletFacts {
   wallets: number;
 }
 
+export type News =
+  | { kind: 'articles'; at: string; by: string; pages: string[]; pieces: number; bytes: number; txid: string; total: number; person?: number }
+  | { kind: 'milestone'; at: string; by: string; page: string; txid: string; total: number }
+  | { kind: 'topic'; at: string; by: string; page: string; txid: string; topic: string; articles: number };
+
 export interface Hit {
   page: string;
   title: string;
@@ -134,6 +139,7 @@ export const api = {
   file: async (page: string) => new Uint8Array(await (await ask(`/api/file/${encodePage(page)}`)).arrayBuffer()),
   // Not in the address line, where servers on the way could log it.
   wallet: (address: string) => post<WalletFacts>('/api/wallet', { address }),
+  latest: () => json<News[]>('/api/latest'),
   map: () => json<{ from: string; permanent: number }[]>('/api/map'),
   mapArea: (square: number) => json<{ from: string; permanent: number }[]>(`/api/map/${square}`),
   mapArticles: (square: number, part: number) =>

@@ -17,7 +17,7 @@ import { api, ApiError } from './api';
 import { gallery } from './browse';
 import { circle } from './community';
 import { $, $$, download, esc, heading, main, plural, STAR, stillHere, store } from './dom';
-import { backupName, backupText, batchOf, loadJobs, parseBackup, removeJob, saveJob, type Job } from './jobs';
+import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, saveJob, settle, type Job } from './jobs';
 import { startPayment } from './payment';
 import { go } from './router';
 import { myWallet, summary } from './wallet';
@@ -134,7 +134,7 @@ export function showName() {
 // --- 3: pay -------------------------------------------------------------------------------------
 
 export function showPay() {
-  const job = loadJobs()[0];
+  const job = openJob();
   if (job) return void showPayment(job);
   if (!chosen.size) return go('/perm', true);
   void showOrder();
@@ -271,9 +271,9 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   if (ready?.wallet) wallets.sort((a) => (a.id === ready.wallet!.id ? -1 : 1));
   const count = batch.plans.length;
   const titles = job.articles.map((a) => a.title).join(', ');
-  const amount = formatCoins(batch.amount);
   let trouble = '';
   let drawn = '';
+  let asked = 0n;
 
   const draw = () => {
     const view = progress.stage === 'waiting' ? 'waiting' : 'writing';
@@ -288,6 +288,11 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
       $('#state').textContent = part
         ? `${formatCoins(progress.received)} LTC arrived, ${formatCoins(progress.missing)} LTC are still missing.`
         : 'waiting for your payment. this page notices it by itself.';
+      if (progress.missing > 0n && asked !== progress.missing) {
+        asked = progress.missing;
+        drawBox(asked);
+      }
+      $('#send').textContent = part ? 'send the rest' : 'send exactly this amount';
       $('#refund').hidden = progress.received === 0n;
       $('#cancel').hidden = progress.received > 0n;
     } else {
@@ -300,9 +305,34 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
     }
   };
 
+  /** What to send now: everything at first, the rest after a part has arrived. */
+  function drawBox(amount: bigint) {
+    const text = formatCoins(amount);
+    $('#pay-box').innerHTML = `${qr(`litecoin:${job.address}?amount=${text}`)}<div class="pay-fields"><p><span class="dim small">amount</span><br><strong>${text} LTC</strong> <span class="dim">(${esc(money(amount))})</span> <button class="link small" data-copy="${text}">copy</button></p><p><span class="dim small">to this one-time address</span><br><span class="addr">${esc(job.address)}</span> <button class="link small" data-copy="${esc(job.address)}">copy</button></p>${wallets.length ? `<p>${wallets.map((w, i) => `<button class="btn btn--solid go" data-w="${i}">pay with ${esc(w.name)}</button>`).join(' ')}</p>` : ''}</div>`;
+    for (const b of $$('[data-copy]')) {
+      b.onclick = async () => {
+        await navigator.clipboard.writeText(b.dataset.copy!).then(
+          () => (b.textContent = 'copied'),
+          () => (b.textContent = 'please select and copy it'),
+        );
+      };
+    }
+    for (const b of $$('[data-w]')) {
+      b.onclick = async () => {
+        try {
+          await wallets[Number(b.dataset.w)]!.send(job.address, progress.missing);
+          trouble = '';
+        } catch (err) {
+          trouble = declinedInWallet(err) ? 'you declined in your wallet. nothing was paid.' : (err as Error).message;
+        }
+        if (here()) draw();
+      };
+    }
+  }
+
   function drawWaiting() {
-    main.innerHTML = `${head(3)}<div class="pane"><p><strong>send exactly this amount</strong> to make ${esc(titles)} permanent, from any litecoin wallet or exchange.</p>
-    <div class="pay-box">${qr(`litecoin:${job.address}?amount=${amount}`)}<div class="pay-fields"><p><span class="dim small">amount</span><br><strong>${amount} LTC</strong> <span class="dim">(${esc(money(batch.amount))})</span> <button class="link small" data-copy="${amount}">copy</button></p><p><span class="dim small">to this one-time address</span><br><span class="addr">${esc(job.address)}</span> <button class="link small" data-copy="${esc(job.address)}">copy</button></p>${wallets.length ? `<p>${wallets.map((w, i) => `<button class="btn btn--solid go" data-w="${i}">pay with ${esc(w.name)}</button>`).join(' ')}</p>` : ''}</div></div>
+    main.innerHTML = `${head(3)}<div class="pane"><p><strong id="send"></strong> to make ${esc(titles)} permanent, from any litecoin wallet or exchange.</p>
+    <div class="pay-box" id="pay-box"></div>
     <p id="state" role="status"></p><p class="err small" id="trouble" role="alert"></p>
     <p class="small">${ready && !ready.safe ? '<strong>your browser does not keep this payment. save the backup file before you pay.</strong>' : 'to be safe, save the backup file before you pay. with it you can finish on any device, or get your money back.'}</p>
     <div class="bar-row"><button class="btn" id="save">save the backup file</button><button class="btn" id="cancel">cancel</button><button class="btn" id="refund" hidden>send my money back</button></div></div>`;
@@ -332,25 +362,6 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
         void loop();
       }
     };
-    for (const b of $$('[data-copy]')) {
-      b.onclick = async () => {
-        await navigator.clipboard.writeText(b.dataset.copy!).then(
-          () => (b.textContent = 'copied'),
-          () => (b.textContent = 'please select and copy it'),
-        );
-      };
-    }
-    for (const b of $$('[data-w]')) {
-      b.onclick = async () => {
-        try {
-          await wallets[Number(b.dataset.w)]!.send(job.address, progress.missing);
-          trouble = '';
-        } catch (err) {
-          trouble = declinedInWallet(err) ? 'you declined in your wallet. nothing was paid.' : (err as Error).message;
-        }
-        if (here()) draw();
-      };
-    }
   }
 
   function drawWriting() {
@@ -393,8 +404,9 @@ function showDone(job: Job, bytes: number) {
   const first = job.articles[0]!;
   const name = job.by || ANONYMOUS;
   chosen.clear();
-  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
+  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p><p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
   myWallet.set(job.destination);
+  void watchBlock(job, here);
   // Loaded only now: most visitors never need the typeface and the drawing.
   void Promise.all([import('./share'), api.wallet(job.destination).catch(() => null)])
     .then(([{ shareCards }, wallet]) =>
@@ -413,10 +425,21 @@ function showDone(job: Job, bytes: number) {
     .catch(() => {});
 }
 
+async function watchBlock(job: Job, here: () => boolean) {
+  while (here()) {
+    const settled = await settle(job).catch(() => false);
+    if (!here()) return;
+    if (settled) $('#settled').textContent = '[x] in the blockchain, confirmed by the network.';
+    else if (!job.done) $('#settled').innerHTML = 'the network lost a piece. <a href="/perm/pay">write it again</a>, it costs nothing.';
+    if (settled || !job.done) return;
+    await new Promise((r) => setTimeout(r, POLL_MS));
+  }
+}
+
 /** A line on every page while a payment is not finished. */
 export function resumeLine(path: string) {
   const line = $('#resume');
-  const job = loadJobs()[0];
+  const job = openJob();
   line.hidden = !job || path === '/perm/pay';
   if (job) line.innerHTML = `your payment for ${esc(job.articles.map((a) => a.title).join(', '))} is not finished. <a href="/perm/pay">continue</a>`;
 }

@@ -39,6 +39,10 @@ async function send(txHex: string) {
 const paymentsTo = async (address: string): Promise<Utxo[]> =>
   (await api.payments(address)).map((u) => ({ ...u, value: BigInt(u.value) }));
 
+/** Wallets refuse to send tiny amounts, so a small remainder is rounded up to one they accept. */
+export const sendable = (missing: bigint, received: bigint) =>
+  received > 0n && missing > 0n && missing < CHAINS.litecoin.dust ? CHAINS.litecoin.dust : missing;
+
 const HOLD_EVERY_MS = 5 * 60_000;
 
 export function startPayment(job: Job, batch: Batch) {
@@ -52,7 +56,7 @@ export function startPayment(job: Job, batch: Batch) {
     if (!job.split) {
       utxos = await paymentsTo(job.address);
       progress.received = utxos.reduce((n, u) => n + u.value, 0n);
-      progress.missing = missingAmount(batch, utxos);
+      progress.missing = sendable(missingAmount(batch, utxos), progress.received);
       if (Date.now() - heldAt > HOLD_EVERY_MS) {
         const hold = await api.hold(job.articles.map((a) => a.page), job.hold);
         job.hold = hold.token;
@@ -101,7 +105,8 @@ export function startPayment(job: Job, batch: Batch) {
     }
     if (progress.written < count || !job.recorded.every(Boolean)) return false;
     await returnExtra();
-    removeJob(job.address);
+    job.done = true;
+    saveJob(job);
     progress.stage = 'done';
     return true;
   }
