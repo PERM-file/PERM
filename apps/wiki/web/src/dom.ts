@@ -28,6 +28,14 @@ export function bar(n: number, all: number, width = 20) {
 
 export const heading = (text: string, about: string) => `<h1 class="title">${text}</h1><p class="dim">${about}</p>`;
 
+export function download(name: string, file: Blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+}
+
 export const main = $('#main');
 
 /** Goes up with every page change, so late answers for an old page are dropped. */

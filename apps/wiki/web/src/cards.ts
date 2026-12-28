@@ -9,6 +9,8 @@ import { ANONYMOUS } from '../../shared/names';
 export interface CardFacts {
   /** Name under the articles, as it is on chain. */
   name: string;
+  /** Where the articles went. Gives a star to people without a name, and a pattern to every wallet. */
+  address: string;
   titles: string[];
   /** Pictures from the articles, already loaded. */
   pictures: HTMLImageElement[];
@@ -19,6 +21,8 @@ export interface CardFacts {
   day: string;
   /** First inscription, to look it up on the chain. */
   txid: string;
+  /** Everything the wallet made permanent so far. */
+  wallet: { articles: number; bytes: number; pieces: number; place: number; wallets: number; since: string } | null;
   /** Address of the site, once it may be shown. */
   site: string;
   mark: HTMLImageElement;
@@ -86,6 +90,7 @@ function block(p: Pen, text: string, width: number, lines: number, most: number,
   return { size, rows: rows.map((r) => clip(p, r, size, width)) };
 }
 
+const weight = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
 const things = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 
 /** Solid ink with the small holes of the PERM mark. */
@@ -125,8 +130,7 @@ const hash = (a: number, b = 0, c = 0) => {
 };
 
 export function starOf(name: string): boolean[][] {
-  let h = 7;
-  for (const c of name.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const h = numberOf(name);
   const n = 9;
   const wide = 0.62 + hash(h, 1) * 0.38;
   const rays = 0.3 + hash(h, 2) * 0.45;
@@ -150,6 +154,54 @@ function star(p: Pen, name: string, cx: number, cy: number, cell: number, color 
       if (on) p.x.fillRect(Math.round(cx + (c - 9.5) * cell), Math.round(cy + (r - 9.5) * cell), cell, cell);
     }),
   );
+}
+
+/** The star belongs to the name. Without a name it comes from the wallet. */
+export const starSeed = (name: string, address: string) => (name && name !== ANONYMOUS ? name : address);
+
+const numberOf = (text: string) => {
+  let h = 7;
+  for (const c of text.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+};
+
+/**
+ * The star as a profile picture: square, with letters around it. Their
+ * pattern comes from the address, so two wallets with the same name have the
+ * same star, but not the same picture.
+ */
+export function drawPicture(x: CanvasRenderingContext2D, name: string, address: string, left: number, top: number, size: number, black: boolean) {
+  const n = 23;
+  const cell = size / n;
+  const grid = starOf(starSeed(name, address));
+  const on = (r: number, c: number) => grid[r - 2]?.[c - 2] === true;
+  const near = (r: number, c: number) => [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => on(r + a, c + b)));
+  const h = numberOf(address);
+  const texture = 'PERM';
+  const wave = 3 + Math.floor(hash(h, 6) * 4);
+  const shape = Math.floor(hash(h, 7) * 4);
+  x.fillStyle = black ? BLACK : WHITE;
+  x.fillRect(left, top, size, size);
+  x.fillStyle = black ? WHITE : BLACK;
+  x.textAlign = 'center';
+  x.font = font(cell * 0.95, 700);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (on(r, c)) {
+        // Whole pixels, so that no hairlines show between the squares.
+        const [l, t] = [Math.round(c * cell), Math.round(r * cell)];
+        x.fillRect(left + l, top + t, Math.round((c + 1) * cell) - l, Math.round((r + 1) * cell) - t);
+        continue;
+      }
+      const u = Math.abs(c - 11);
+      const v = Math.abs(r - 11);
+      const d = Math.floor([Math.hypot(u, v), u + v, Math.max(u, v), Math.abs(u - v)][shape]!);
+      if (near(r, c) || d % wave > 1 || hash(h, u, v) < 0.3) continue;
+      x.globalAlpha = 0.6;
+      x.fillText(texture[(r + c) % texture.length]!, left + (c + 0.5) * cell, top + (r + 0.8) * cell);
+      x.globalAlpha = 1;
+    }
+  }
 }
 
 // --- The cards -----------------------------------------------------------------------------
@@ -224,12 +276,12 @@ function pictureCard(p: Pen, f: CardFacts) {
   say(p, "PERM'd by", EDGE, top + 66, 40, { color: p.paper });
   say(p, f.name, EDGE, top + 162, fit(p, f.name, 1110, 104), { color: p.paper });
   say(p, `${f.titles.length === 1 ? 'article' : 'articles'} and ${shown.length === 1 ? 'picture' : 'pictures'} from wikipedia`, EDGE, HEIGHT - 28, 26, { weight: 500, color: p.paper });
-  star(p, f.name, 1410, top + (HEIGHT - top) / 2, 11, p.paper);
+  star(p, starSeed(f.name, f.address), 1410, top + (HEIGHT - top) / 2, 11, p.paper);
 }
 
 function starCard(p: Pen, f: CardFacts) {
   brand(p, WIDTH - EDGE, 60);
-  star(p, f.name, 1215, 510, 34);
+  star(p, starSeed(f.name, f.address), 1215, 510, 34);
   const name = block(p, f.name, 760, 3, 132, 60);
   const lines = block(p, `made ${what(f)} permanent`, 760, 4, 60, 44);
   const tall = name.rows.length * name.size * 1.08 + 30 + lines.rows.length * lines.size * 1.3;
@@ -261,7 +313,7 @@ function wordsCard(p: Pen, f: CardFacts) {
   say(p, 'deleted again.', EDGE, y + 246, 116);
   const by = `PERM'd by ${f.name}`;
   say(p, by, EDGE, HEIGHT - EDGE + 8, fit(p, by, 1180, 44), { weight: 500 });
-  star(p, f.name, 1430, 735, 9);
+  star(p, starSeed(f.name, f.address), 1430, 735, 9);
 }
 
 function recordCard(p: Pen, f: CardFacts) {
@@ -274,7 +326,7 @@ function recordCard(p: Pen, f: CardFacts) {
     ...(many ? [['', `and ${f.titles.length - 3} more`] as [string, string]] : []),
     ['kept by', f.name],
     ['date', f.day],
-    ['size', `${f.bytes < 1e6 ? `${Math.max(1, Math.round(f.bytes / 1000))} KB` : `${(f.bytes / 1e6).toFixed(1)} MB`} on litecoin`],
+    ['size', `${weight(f.bytes)} on litecoin`],
     // An inscription leads to a wallet: not for people who gave no name.
     ...(f.name === ANONYMOUS ? [] : [['proof', `${f.txid.slice(0, 10)}…${f.txid.slice(-10)}`] as [string, string]]),
     ['expires', 'never'],
@@ -302,7 +354,7 @@ function recordCard(p: Pen, f: CardFacts) {
     } else say(p, clip(p, value, size, WIDTH - EDGE - 440), 440, base, size);
   });
   footer(p, f);
-  star(p, f.name, WIDTH - EDGE - 60, 806, 6);
+  star(p, starSeed(f.name, f.address), WIDTH - EDGE - 60, 806, 6);
 }
 
 /** One of the people of the circle, a head and lines like on the site. */
@@ -346,12 +398,49 @@ function circleCard(p: Pen, f: CardFacts) {
   say(p, `${things(f.articles, 'article')} so far`, WIDTH - EDGE, HEIGHT - EDGE + 8, 40, { weight: 500, align: 'right' });
 }
 
+/** Everything somebody did so far. */
+function profileCard(p: Pen, f: CardFacts) {
+  const w = f.wallet!;
+  drawPicture(p.x, f.name, f.address, 0, 0, HEIGHT, p.ink === BLACK);
+  const left = HEIGHT + 64;
+  const room = WIDTH - 64 - left;
+  brand(p, WIDTH - 64, 60);
+  const name = block(p, f.name, room, 2, 92, 48);
+  let y = 300 - (name.rows.length - 1) * 40;
+  for (const row of name.rows) {
+    say(p, row, left, y, name.size);
+    y += name.size * 1.1;
+  }
+  const rows: [string, string][] = [
+    [w.articles.toLocaleString('en-US'), `${w.articles === 1 ? 'article' : 'articles'} PERM'd`],
+    [weight(w.bytes), 'kept forever'],
+    // A place only says something once there are a few others.
+    w.wallets > 9 ? [`#${w.place.toLocaleString('en-US')}`, `of ${w.wallets.toLocaleString('en-US')} wallets`] : [w.pieces.toLocaleString('en-US'), w.pieces === 1 ? 'inscription' : 'inscriptions'],
+  ];
+  y = 420;
+  p.x.strokeStyle = p.ink;
+  p.x.lineWidth = 3;
+  for (const [value, label] of rows) {
+    p.x.setLineDash([10, 10]);
+    p.x.beginPath();
+    p.x.moveTo(left, y);
+    p.x.lineTo(WIDTH - 64, y);
+    p.x.stroke();
+    p.x.setLineDash([]);
+    say(p, value, left, y + 82, 68);
+    say(p, label, WIDTH - 64, y + 78, 36, { weight: 500, align: 'right' });
+    y += 118;
+  }
+  say(p, clip(p, f.site || `since ${w.since}`, 36, room, 500), left, HEIGHT - 60, 36, { weight: 500 });
+}
+
 export const CARDS = [
-  { id: 'picture', label: 'picture', draw: pictureCard, needsPicture: true, black: false },
-  { id: 'star', label: 'your star', draw: starCard, needsPicture: false, black: true },
-  { id: 'words', label: 'big words', draw: wordsCard, needsPicture: false, black: false },
-  { id: 'record', label: 'record', draw: recordCard, needsPicture: false, black: false },
-  { id: 'circle', label: 'together', draw: circleCard, needsPicture: false, black: true },
+  { id: 'picture', label: 'picture', draw: pictureCard, black: false },
+  { id: 'star', label: 'your star', draw: starCard, black: true },
+  { id: 'words', label: 'big words', draw: wordsCard, black: false },
+  { id: 'record', label: 'record', draw: recordCard, black: false },
+  { id: 'circle', label: 'together', draw: circleCard, black: true },
+  { id: 'profile', label: 'profile', draw: profileCard, black: false },
 ] as const;
 export type Card = (typeof CARDS)[number];
 

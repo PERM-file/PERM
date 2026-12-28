@@ -11,6 +11,7 @@ import { isFree, permalink, prepareItem, receiptJson, uploadItem, verifyStored, 
 import type { DataItem } from './ans104';
 import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
+import { MOON, SUN } from './daynight';
 import { useTheme } from './theme';
 import { Progress } from './progress-view';
 import type { Inscribed } from './inscribe';
@@ -64,6 +65,7 @@ type Result =
 
 export function App() {
   const { theme, toggle } = useTheme();
+  const other = theme === 'day' ? 'night mode' : 'day mode';
   const [route, setRoute] = useState<Route>(() => routeOf(location.pathname));
   const [file, setFile] = useState<File | null>(null);
   const [facts, setFacts] = useState<FileFacts | null>(null);
@@ -228,11 +230,13 @@ export function App() {
           <a href={DOCS_URL} target="_blank" rel="noreferrer">
             docs
           </a>
-          <button className="btn" onClick={toggle} aria-label={`switch to ${theme === 'day' ? 'night' : 'day'} mode`}>
-            {theme === 'day' ? 'night' : 'day'}
-          </button>
         </nav>
       </header>
+      <button className="daynight" onClick={toggle} aria-label={other} title={other}>
+        <svg viewBox="0 0 11 11" aria-hidden>
+          <path d={theme === 'day' ? MOON : SUN} />
+        </svg>
+      </button>
 
       {showHero && (
         <section className="hero">

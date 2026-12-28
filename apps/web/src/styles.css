@@ -61,6 +61,11 @@ p { margin: 0; }
 .link { text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { background: var(--faint); }
 
+/* Day and night: one small pixel drawing in the top right corner of the window. */
+.daynight { position: absolute; z-index: 6; top: 8px; right: 8px; width: 34px; height: 34px; display: grid; place-items: center; }
+.daynight svg { display: block; width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
+.daynight:hover, .daynight:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+
 /* ---- hero ---- */
 .hero { margin: 48px 0 8px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; align-items: center; }
 .hero-logo { display: block; width: 200px; height: auto; }

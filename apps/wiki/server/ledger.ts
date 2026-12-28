@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decodeMetadata, landsAt, readInscription } from '@perm/inscribe';
-import { PIECE_TYPE } from '../shared/format';
+import { decodeMetadata, landingAddress, landsAt, readInscription } from '@perm/inscribe';
+import { PIECE_BYTES, PIECE_TYPE } from '../shared/format';
 import { ANONYMOUS, PROJECT, shownName } from '../shared/names';
 import { pieces, sha256 } from './article';
+import type { Done } from './latest';
 import type { Litecoin } from './litecoin';
 
 /**
@@ -24,6 +25,20 @@ export interface Claim {
   by: string;
   at: string;
   confirmed: boolean;
+  /** Address the inscription was sent to. Kept for the dashboard, not handed out with articles. */
+  to?: string;
+}
+
+/** An article a wallet helped to make permanent. */
+export interface Kept {
+  page: string;
+  /** Names it was done under. */
+  by: string[];
+  pieces: number;
+  bytes: number;
+  at: string;
+  /** The wallet's first inscription of it. */
+  txid: string;
 }
 
 export interface Manifest {
@@ -192,7 +207,7 @@ export class Ledger {
   claimsOf = (page: string): Claim[] =>
     [...(this.claims.get(page)?.values() ?? [])]
       .sort((a, b) => a.piece - b.piece)
-      .map((c) => (this.hiddenNames.includes(c.by) ? { ...c, by: ANONYMOUS } : c));
+      .map(({ to: _, ...c }) => (this.hiddenNames.includes(c.by) ? { ...c, by: ANONYMOUS } : c));
 
   isPermanent(page: string): boolean {
     const have = this.claims.get(page)?.size ?? 0;
@@ -209,6 +224,47 @@ export class Ledger {
         return { page, by: [...new Set(all.map((c) => c.by))], pieces: all.length, at };
       })
       .sort((a, b) => (a.at < b.at ? 1 : -1));
+  }
+
+  /** Articles whose every piece is in a block, for announcements. */
+  settled(): Done[] {
+    return [...this.claims.keys()]
+      .filter((page) => this.isPermanent(page) && this.claimsOf(page).every((c) => c.confirmed))
+      .map((page) => {
+        const all = this.claimsOf(page);
+        const last = all.reduce((a, b) => (b.at > a.at ? b : a));
+        const to = this.claims.get(page)!.get(last.piece)!.to;
+        return { page, by: last.by, to, pieces: all.length, bytes: this.manifest(page)!.size, at: last.at, txid: all[0]!.txid };
+      });
+  }
+
+  /** What one wallet made permanent, newest first, and its place among all wallets. */
+  wallet(address: string): { articles: Kept[]; place: number; wallets: number } {
+    const counts = new Map<string, number>();
+    const articles: Kept[] = [];
+    for (const [page, claims] of this.claims) {
+      if (!this.isPermanent(page)) continue;
+      const all = [...claims.values()];
+      for (const to of new Set(all.map((c) => c.to))) if (to) counts.set(to, (counts.get(to) ?? 0) + 1);
+      const own = new Set(all.filter((c) => c.to === address).map((c) => c.piece));
+      if (!own.size) continue;
+      const mine = this.claimsOf(page).filter((c) => own.has(c.piece));
+      const { size } = this.manifest(page)!;
+      articles.push({
+        page,
+        by: [...new Set(mine.map((c) => c.by))],
+        pieces: mine.length,
+        bytes: mine.reduce((n, c) => n + Math.min(PIECE_BYTES, size - (c.piece - 1) * PIECE_BYTES), 0),
+        at: mine.reduce((latest, c) => (c.at > latest ? c.at : latest), ''),
+        txid: mine[0]!.txid,
+      });
+    }
+    const count = articles.length;
+    return {
+      articles: articles.sort((a, b) => (a.at < b.at ? 1 : -1)),
+      place: count ? 1 + [...counts.values()].filter((n) => n > count).length : 0,
+      wallets: counts.size,
+    };
   }
 
   // --- Holds: nobody should pay for a piece someone else is paying for ------------
@@ -272,6 +328,7 @@ export class Ledger {
       by: project ? PROJECT : shownName(meta.by),
       at: new Date().toISOString(),
       confirmed: false,
+      to: landingAddress('litecoin', txHex) ?? undefined,
     };
     this.record({ type: 'claim', ...claim });
     return claim;

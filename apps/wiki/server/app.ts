@@ -2,9 +2,11 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { compress } from 'hono/compress';
 import { clientIp, RateLimiter, rateLimit, tooMany, type Limit } from '../../api/src/limits';
+import topicsFile from '../edition/topics.json';
 import { staticSite } from '../../api/src/static';
 import { MAX_ARTICLES, MAX_PIECES } from '../shared/pages';
 import { ClaimError, NoRoom, type Ledger } from './ledger';
+import { latest } from './latest';
 import { ADDRESS, NetworkError, TXID, type Litecoin } from './litecoin';
 import { Busy, type Wiki } from './wiki';
 
@@ -23,6 +25,8 @@ export interface Options {
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+
+const topics = topicsFile.map((t) => ({ name: t.name, pages: t.articles.map((a) => a.page) }));
 
 const SECURITY = {
   'Content-Security-Policy': [
@@ -146,6 +150,15 @@ export function createApp(opts: Options): Hono {
       // Vector images can hold scripts: never run them.
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     });
+  });
+
+  app.get('/api/latest', limit({ max: 60, windowMs: MINUTE }), (c) => c.json(latest(ledger.settled(), topics)));
+
+  /** Everything one wallet made permanent. The chain shows the same to anyone who knows the address. */
+  app.post('/api/wallet', limit({ max: 60, windowMs: MINUTE }), small, async (c) => {
+    const { address } = (await c.req.json().catch(() => ({}))) as { address?: unknown };
+    if (typeof address !== 'string' || !ADDRESS.test(address)) throw new BadRequest('this is not an address');
+    return c.json(ledger.wallet(/^ltc1/i.test(address) ? address.toLowerCase() : address));
   });
 
   const mapping = limit({ max: 120, windowMs: MINUTE });

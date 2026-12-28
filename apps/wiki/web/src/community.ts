@@ -38,7 +38,7 @@ export function showCommunity() {
   <div class="stats"><div><b>${num(all.length)}</b><span class="dim">${all.length === 1 ? 'person' : 'people'} in the circle</span></div><div><b>${num(kept)}</b><span class="dim">articles made permanent together</span></div><div><b>${num(state.articles - kept)}</b><span class="dim">pages still waiting for someone</span></div></div>
   <a class="btn btn--solid go" href="/perm">${STAR}join the circle</a>
   ${rule('what we finish next', '>')}<p class="dim goals-about">every topic is a goal we reach together.</p><div class="goals">${goals.join('')}</div>
-  ${kept ? `${rule('just made permanent', '*')}<ul class="plain names">${state.permanent.slice(0, 12).map((k) => `<li><a href="${esc(wikiPath(k.page))}">${esc(titleOf(k.page))}</a><span class="dim">by ${k.by.map(esc).join(', ')}</span></li>`).join('')}</ul>` : ''}`;
+  ${kept ? `${rule('just made permanent', '*')}<ul class="plain names">${state.permanent.slice(0, 12).map((k) => `<li><a href="${esc(wikiPath(k.page))}">${esc(titleOf(k.page))}</a><span class="dim">by ${k.by.map(esc).join(', ')}</span></li>`).join('')}</ul><p><a href="/latest">see everything that happened lately</a></p>` : ''}`;
   for (const b of $$('[data-goal]')) {
     b.onclick = () => {
       chosen.clear();

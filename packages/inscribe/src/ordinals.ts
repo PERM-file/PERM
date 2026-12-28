@@ -415,6 +415,16 @@ export function landsAt(chain: Chain, txHex: string, address: string): boolean {
   return !!script && hex.encode(script) === hex.encode(outputScript(chain, address));
 }
 
+/** The address a transaction's first output pays, or null for a script without one. */
+export function landingAddress(chain: Chain, txHex: string): string | null {
+  const script = RawTx.decode(hex.decode(txHex)).outputs[0]?.script;
+  try {
+    return script ? Address(CHAINS[chain].network).encode(OutScript.decode(script)) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The reveal transaction as the network holds it. */
 export const fetchTxHex = (chain: Chain, txid: string) => apiText(chain, `/tx/${txid}/hex`);
 

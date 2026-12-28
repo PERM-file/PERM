@@ -2,20 +2,24 @@ import '@fontsource-variable/source-serif-4/opsz.css';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import '../../../web/src/styles.css';
 import './wiki.css';
+import { MOON, SUN } from '../../../web/src/daynight';
 import { api } from './api';
 import { bindArticle, closeBox, leaveArticle, showArticle } from './article';
 import { showBrowse } from './browse';
 import { showCommunity, showPerson } from './community';
 import { $, $$, esc, main, newVisit } from './dom';
 import { showHome } from './home';
+import { showLatest } from './latest';
 import { showMap } from './map';
+import { settleAll } from './jobs';
 import { resumeLine, showChoose, showName, showPay } from './perm';
 import { go, startRouter } from './router';
 import { bindSearch } from './search';
 import { refresh } from './state';
+import { showWallet } from './wallet';
 import { wikiPath } from '../../shared/format';
 
-const TITLES: Record<string, string> = { browse: 'browse', map: 'map', community: 'community', perm: 'PERM an article' };
+const TITLES: Record<string, string> = { browse: 'browse', map: 'map', community: 'community', wallet: 'my wallet', latest: 'latest', perm: 'PERM an article' };
 let last = '';
 
 function show(pathname: string) {
@@ -41,6 +45,8 @@ function show(pathname: string) {
   if (first === 'browse') return showBrowse(second);
   if (first === 'map') return void showMap(n(second), n(third));
   if (first === 'community') return showCommunity();
+  if (first === 'latest') return void showLatest();
+  if (first === 'wallet') return showWallet();
   if (first === 'by' && second) return showPerson(path.slice('/by/'.length));
   if (first === 'perm') return second === 'name' ? showName() : second === 'pay' ? showPay() : showChoose(second);
   showHome();
@@ -48,7 +54,10 @@ function show(pathname: string) {
 
 function theme(night: boolean) {
   document.documentElement.dataset.theme = night ? 'night' : 'day';
-  $('#night').textContent = night ? 'light mode' : 'dark mode';
+  const other = night ? 'day mode' : 'night mode';
+  $('#night').innerHTML = `<svg viewBox="0 0 11 11" aria-hidden="true"><path d="${night ? SUN : MOON}"/></svg>`;
+  $('#night').title = other;
+  $('#night').ariaLabel = other;
   $<HTMLMetaElement>('meta[name=theme-color]').content = night ? '#0b0b0b' : '#ffffff';
 }
 const isNight = () => document.documentElement.dataset.theme === 'night';
@@ -72,7 +81,12 @@ document.addEventListener('click', async (e) => {
 bindArticle();
 
 refresh()
-  .then(() => startRouter(show))
+  .then(() => {
+    startRouter(show);
+    settleAll().catch(() => {
+      // Looked at again on the next visit.
+    });
+  })
   .catch((err: Error) => {
     main.innerHTML = `<p class="err">! ${esc(err.message)}</p>`;
   });

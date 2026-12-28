@@ -210,6 +210,17 @@ describe('the ledger', () => {
     expect((await own.claim(tx!)).by).toBe('PERM');
   });
 
+  it('knows what each wallet made permanent, and keeps addresses out of articles', async () => {
+    ledger.freeze('Dog', (await wiki.file('Dog'))!);
+    const dog = await inscribe('Dog', 'ada');
+    for (const tx of dog) await ledger.claim(tx);
+    const mine = ledger.wallet(DESTINATION);
+    expect(mine).toMatchObject({ place: 1, wallets: 1, articles: [{ page: 'Dog', by: ['ada'], pieces: dog.length, txid: dog[0] }] });
+    expect(mine.articles[0]!.bytes).toBe(ledger.manifest('Dog')!.size);
+    expect(ledger.wallet('ltc1qnobody')).toEqual({ articles: [], place: 0, wallets: 1 });
+    expect(JSON.stringify(ledger.claimsOf('Dog'))).not.toContain(DESTINATION);
+  });
+
   it('can hide a name', async () => {
     ledger.freeze('Dog', (await wiki.file('Dog'))!);
     const [tx] = await inscribe('Dog', 'rude');
