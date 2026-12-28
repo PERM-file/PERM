@@ -42,10 +42,13 @@ const HOLD_MS = 30 * 60_000;
 const FORGET_MS = 48 * 3_600_000;
 
 const UNPAID_MS = 30 * 86_400_000;
+/** Most disk space for articles nobody has paid for yet. */
+const UNPAID_BYTES = 400_000_000;
 
 export const METADATA_APP = 'permwiki';
 
 export class ClaimError extends Error {}
+export class NoRoom extends Error {}
 
 export class Ledger {
   private readonly claims = new Map<string, Map<number, Claim>>();
@@ -61,6 +64,7 @@ export class Ledger {
     private readonly projectAddresses: string[] = [],
     /** Names the operator does not show. What is on chain stays as it is. */
     private readonly hiddenNames: string[] = [],
+    private readonly unpaidBytes = UNPAID_BYTES,
   ) {
     this.file = join(folder, 'ledger.jsonl');
     this.articles = join(folder, 'articles');
@@ -128,15 +132,59 @@ export class Ledger {
     return m;
   }
 
+  /** Frozen articles without a single claim, oldest first. */
+  private unpaid() {
+    const paid = new Set([...this.claims.keys()].map(this.path));
+    return readdirSync(this.articles)
+      .map((name) => join(this.articles, name))
+      .filter((path) => !paid.has(path))
+      .map((path) => {
+        const { size, mtimeMs } = statSync(path);
+        return { path, bytes: size, since: mtimeMs };
+      })
+      .sort((a, b) => a.since - b.since);
+  }
+
+  private heldPaths() {
+    return new Set([...this.holds.keys()].filter((page) => this.heldBy(page) !== null).map(this.path));
+  }
+
+  private remove(path: string) {
+    rmSync(path);
+    for (const page of this.manifests.keys()) if (this.path(page) === path) this.manifests.delete(page);
+  }
+
   /** Remove articles that were frozen for a payment that never came. */
   purge() {
-    const keep = new Set([...this.claims.keys(), ...this.holds.keys()].map(this.path));
-    for (const name of readdirSync(this.articles)) {
-      const path = join(this.articles, name);
-      if (keep.has(path) || Date.now() - statSync(path).mtimeMs < UNPAID_MS) continue;
-      rmSync(path);
-      this.manifests.clear();
+    const held = this.heldPaths();
+    for (const { path, since } of this.unpaid()) {
+      if (!held.has(path) && Date.now() - since >= UNPAID_MS) this.remove(path);
     }
+  }
+
+  /**
+   * Freeze articles that are about to be paid for. When unpaid ones fill their
+   * share of the disk, the oldest that nobody holds make room, so the ledger
+   * itself can always be written.
+   */
+  freezeAll(articles: { page: string; file: Buffer }[]) {
+    const fresh = articles.filter(({ page }) => !existsSync(this.path(page)));
+    if (!fresh.length) return;
+    const unpaid = this.unpaid();
+    let used = fresh.reduce((n, a) => n + a.file.length, 0) + unpaid.reduce((n, u) => n + u.bytes, 0);
+    if (used > this.unpaidBytes) {
+      const held = this.heldPaths();
+      const free = unpaid.filter((u) => !held.has(u.path));
+      if (used - free.reduce((n, u) => n + u.bytes, 0) > this.unpaidBytes) {
+        throw new NoRoom('many people are paying right now. please try again in half an hour. nothing was paid.');
+      }
+      for (const u of free) {
+        if (used <= this.unpaidBytes) break;
+        this.remove(u.path);
+        used -= u.bytes;
+      }
+    }
+    for (const { page, file } of fresh) this.freeze(page, file);
   }
 
   // --- Who made what ------------------------------------------------------------
@@ -178,6 +226,8 @@ export class Ledger {
     return by !== null && by !== token;
   };
 
+  holdsAlready = (page: string, token?: string) => token !== undefined && this.heldBy(page) === token;
+
   /** Hold articles while they are paid for, or renew a hold. Null when one is taken. */
   hold(pages: string[], token = randomBytes(16).toString('hex')): { token: string; until: number } | null {
     if (pages.some((p) => this.isHeld(p, token) || this.isPermanent(p))) return null;
@@ -192,8 +242,11 @@ export class Ledger {
 
   // --- From the chain -------------------------------------------------------------
 
-  /** Check an inscription on the network and record it. Only the exact bytes count. */
-  async claim(txid: string): Promise<Claim> {
+  /**
+   * Check an inscription on the network and record it. Only the exact bytes
+   * count. `rebuild` gives an article that is not frozen any more.
+   */
+  async claim(txid: string, rebuild?: (page: string) => Promise<Buffer | null>): Promise<Claim> {
     const txHex = await this.network.txHex(txid);
     const found = readInscription(txHex);
     const meta = found?.metadata && decodeMetadata(found.metadata);
@@ -202,13 +255,15 @@ export class Ledger {
     }
     const { page, piece } = meta;
     if (typeof page !== 'string' || typeof piece !== 'number') throw new ClaimError('the inscription does not say which piece it is');
-    const want = this.manifest(page)?.pieces[piece - 1];
+    const file = this.frozen(page) ?? (await rebuild?.(page)) ?? null;
+    const want = (this.manifest(page)?.pieces ?? (file ? pieces(file).map(sha256) : []))[piece - 1];
     if (!want || want !== sha256(found.body)) throw new ClaimError('the inscription does not match the article');
     const before = this.claims.get(page)?.get(piece);
     if (before) {
       if (before.txid === txid) return before;
       throw new ClaimError('this piece is permanent already');
     }
+    this.freeze(page, file!);
     const project = this.projectAddresses.some((a) => landsAt('litecoin', txHex, a));
     const claim: Claim = {
       page,

@@ -55,6 +55,8 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 3. Set `/api/health` as the healthcheck path.
 4. Run a single replica: the ledger is one file.
 
+Requests are limited per visitor, and articles reserved but not yet paid for use at most 400 MB of the volume.
+
 Wikimedia removes old packages after some months, so copy the package to a bucket that answers range requests before the launch, and point `PACKAGE` to it.
 
 ## A new edition

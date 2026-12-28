@@ -20,19 +20,19 @@ export class RateLimiter {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Counts one request; returns how long to wait when the key is over its limit. */
-  take(key: string): { ok: true } | { ok: false; retryAfterSeconds: number } {
+  /** Counts one request, or a larger one as `cost`; returns how long to wait when the key is over its limit. */
+  take(key: string, cost = 1): { ok: true } | { ok: false; retryAfterSeconds: number } {
     const t = this.now();
     this.prune(t);
     const entry = this.hits.get(key);
     if (!entry || entry.resetAt <= t) {
-      this.hits.set(key, { count: 1, resetAt: t + this.limit.windowMs });
+      this.hits.set(key, { count: cost, resetAt: t + this.limit.windowMs });
       return { ok: true };
     }
-    if (entry.count >= this.limit.max) {
+    if (entry.count + cost > this.limit.max) {
       return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - t) / 1000)) };
     }
-    entry.count += 1;
+    entry.count += cost;
     return { ok: true };
   }
 
@@ -65,6 +65,11 @@ export function clientIp(c: Context, trustedProxies: number): string {
   }
 }
 
+export function tooMany(waitSeconds: number): string {
+  const when = waitSeconds < 90 ? `${waitSeconds} seconds` : `${Math.ceil(waitSeconds / 60)} minutes`;
+  return `too many requests. please try again in ${when}.`;
+}
+
 type Rule = { limiter: RateLimiter; scope: 'ip' | 'global' };
 
 /** Rejects with 429 and Retry-After once any rule is over its limit. */
@@ -76,8 +81,7 @@ export function rateLimit(rules: Rule[], trustedProxies: number): MiddlewareHand
       if (!verdict.ok) {
         c.header('Retry-After', String(verdict.retryAfterSeconds));
         const wait = verdict.retryAfterSeconds;
-        const when = wait < 90 ? `${wait} seconds` : `${Math.ceil(wait / 60)} minutes`;
-        return c.json({ error: `too many requests. please try again in ${when}.` }, 429);
+        return c.json({ error: tooMany(wait) }, 429);
       }
     }
     await next();

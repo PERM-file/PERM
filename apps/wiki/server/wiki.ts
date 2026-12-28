@@ -23,9 +23,17 @@ export interface Facts {
 
 const SQUARES = 600;
 
+/** Measuring an article loads all of its images: only a few at a time, and no endless queue. */
+const BUILDS = 4;
+const MAX_WAITING = 200;
+
+export class Busy extends Error {}
+
 export class Wiki {
   private readonly reading = new Lru<Page | null>(96 << 20, (p) => (p?.text.html.length ?? 0) * 2 + 1_000);
   private readonly files = new Lru<Buffer>(128 << 20, (f) => f.length);
+  private building = 0;
+  private readonly waiting: (() => void)[] = [];
   /** Steps of the guide that hold articles. */
   private readonly steps: number[];
 
@@ -76,7 +84,21 @@ export class Wiki {
     if (frozen) return frozen;
     const entry = await this.locate(page);
     if (!entry || entry.path !== page) return null;
-    return this.files.get(page, async () => storedFile(this.zim, await this.build(entry, true)));
+    return this.files.get(page, () => this.inTurn(async () => storedFile(this.zim, await this.build(entry, true))));
+  }
+
+  private async inTurn<T>(work: () => Promise<T>): Promise<T> {
+    if (this.building >= BUILDS) {
+      if (this.waiting.length >= MAX_WAITING) throw new Busy('many people are choosing articles right now. please try again in a minute.');
+      await new Promise<void>((go) => this.waiting.push(go));
+    } else this.building++;
+    try {
+      return await work();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.building--;
+    }
   }
 
   async manifest(page: string): Promise<Manifest | null> {

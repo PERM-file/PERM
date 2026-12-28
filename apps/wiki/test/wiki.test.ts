@@ -6,10 +6,10 @@ import { buildReveal, buildSplit, encodeMetadata, planBatch, splitOutput } from 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp, type Options } from '../server/app';
 import { pieces, readText, sha256 } from '../server/article';
-import { Ledger } from '../server/ledger';
+import { Ledger, NoRoom } from '../server/ledger';
 import { NetworkError, type Litecoin } from '../server/litecoin';
 import { localFiles } from '../server/local-files';
-import { Wiki } from '../server/wiki';
+import { Busy, Wiki } from '../server/wiki';
 import { GUIDE_STEP, openZim } from '../server/zim';
 import { PIECE_BYTES, PIECE_TYPE, splitFile, wikiPath } from '../shared/format';
 import { nameProblem, shownName } from '../shared/names';
@@ -247,6 +247,38 @@ describe('the ledger', () => {
   });
 });
 
+describe('protection against misuse', () => {
+  it('makes room for new payments, never at the cost of paid or held articles', () => {
+    const small = new Ledger(folder, chain.net, [], [], 1_000);
+    const file = Buffer.alloc(400);
+    small.freezeAll([{ page: 'A', file }, { page: 'B', file }]);
+    small.hold(['B']);
+    small.freezeAll([{ page: 'C', file }]);
+    expect(small.frozen('A')).toBeNull();
+    expect(small.manifest('A')).toBeNull();
+    expect(small.frozen('B')).not.toBeNull();
+    small.hold(['C']);
+    expect(() => small.freezeAll([{ page: 'D', file }])).toThrow(NoRoom);
+    expect(small.frozen('D')).toBeNull();
+  });
+
+  it('still records a payment whose article had to make room', async () => {
+    const [tx] = await inscribe('Dog', 'ada');
+    await expect(ledger.claim(tx!)).rejects.toThrow('does not match');
+    expect((await ledger.claim(tx!, (page) => wiki.file(page))).by).toBe('ada');
+    expect(ledger.isPermanent('Dog')).toBe(true);
+  });
+
+  it('refuses to queue without end', async () => {
+    const all = await Promise.allSettled(Array.from({ length: 300 }, (_, i) => wiki.file(`Number_${String(i).padStart(4, '0')}`)));
+    const busy = all.filter((r) => r.status === 'rejected');
+    expect(busy.length).toBe(96);
+    expect(busy.every((r) => r.reason instanceof Busy)).toBe(true);
+    // Afterwards everything works again.
+    expect(await wiki.file('Number_0299')).not.toBeNull();
+  });
+});
+
 describe('names', () => {
   it('reserves PERM and refuses links', () => {
     const bad = ['PERM', 'perm', 'PERM team', 'РЕRМ', 'permWIKI', 'perm-wiki', 'x.com', 'https://a', 'a'.repeat(29)];
@@ -301,6 +333,24 @@ describe('the server', () => {
     expect((await a.request('/api/claims', post({ txid: '00'.repeat(32) }))).status).toBe(403);
     expect((await a.request('/api/ltc/tx', { method: 'POST', body: '00' })).status).toBe(403);
     expect((await a.request('/api/quote', post({ pages: ['Dog'] }))).status).toBe(200);
+  });
+
+  it('limits how many articles one visitor can reserve, but not renewing', async () => {
+    const a = app({ payments: true });
+    const pages = (from: number) => Array.from({ length: 25 }, (_, i) => `Number_${String(from + i).padStart(4, '0')}`);
+    const first = await a.request('/api/hold', post({ pages: pages(0) }));
+    const { token } = (await first.json()) as { token: string };
+    for (let i = 1; i < 6; i++) expect((await a.request('/api/hold', post({ pages: pages(i * 25) }))).status).toBe(200);
+    const over = await a.request('/api/hold', post({ pages: ['Dog'] }));
+    expect(over.status).toBe(429);
+    expect(Number(over.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect((await a.request('/api/hold', post({ pages: pages(0), token }))).status).toBe(200);
+  });
+
+  it('accepts only its own kind of reservation token', async () => {
+    const a = app({ payments: true });
+    const res = await a.request('/api/hold', post({ pages: ['Dog'], token: 'x'.repeat(5_000) }));
+    expect(((await res.json()) as { token: string }).token).toMatch(/^[0-9a-f]{32}$/);
   });
 
   it('goes from hold to permanent', async () => {
