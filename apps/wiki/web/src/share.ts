@@ -1,7 +1,7 @@
 import { ANONYMOUS } from '../../shared/names';
 import { api, imageUrl } from './api';
 import { CARDS, drawCard, HEIGHT, loadImage, loadType, WIDTH, type Card, type CardFacts } from './cards';
-import { $, $$, stillHere } from './dom';
+import { $, $$, download, stillHere } from './dom';
 import { knownArticle, people, state } from './state';
 
 /** Offers pictures to post, right after somebody made articles permanent. */
@@ -12,14 +12,29 @@ export interface Shared {
   articles: { page: string; title: string }[];
   bytes: number;
   txid: string;
+  /** Day it was done; today without it. */
+  at?: string;
+  wallet: CardFacts['wallet'];
 }
+
+export interface Look {
+  title: string;
+  about: string;
+  /** Card to start with. */
+  first?: Card['id'];
+  /** Right after paying, or later from the dashboard. */
+  justNow: boolean;
+}
+
+export const day = (at?: string) =>
+  (at ? new Date(at) : new Date()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** The address goes on the cards once the site is meant to be found. */
 const site = () => (state.listed ? location.host : '');
 
-const message = (s: Shared) => {
+const message = (s: Shared, justNow: boolean) => {
   const one = s.articles.length === 1;
-  return `i just PERM'd ${one ? `"${s.articles[0]!.title}"` : `${s.articles.length} wikipedia articles`} on permWIKI. nobody can ever delete ${one ? 'it' : 'them'}. who is next?${state.listed ? ` ${location.origin}` : ''}`;
+  return `i ${justNow ? 'just ' : ''}PERM'd ${one ? `"${s.articles[0]!.title}"` : `${s.articles.length} wikipedia articles`} on permWIKI. nobody can ever delete ${one ? 'it' : 'them'}. who is next?${state.listed ? ` ${location.origin}` : ''}`;
 };
 
 async function pictureOf(page: string): Promise<HTMLImageElement | null> {
@@ -47,14 +62,15 @@ async function gather(s: Shared): Promise<CardFacts> {
     people: people().length,
     articles: state.permanent.length,
     bytes: s.bytes,
-    day: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    day: day(s.at),
     txid: s.txid,
+    wallet: s.wallet,
     site: site(),
     mark,
   };
 }
 
-export async function shareCards(el: HTMLElement, s: Shared) {
+export async function shareCards(el: HTMLElement, s: Shared, look: Look) {
   const here = stillHere();
   el.innerHTML = '<p class="status" role="status">drawing your cards</p>';
   let facts: CardFacts;
@@ -66,22 +82,22 @@ export async function shareCards(el: HTMLElement, s: Shared) {
   }
   if (!here()) return;
 
-  const cards = CARDS.filter((c) => !c.needsPicture || facts.pictures.length);
+  const cards = CARDS.filter((c) => (c.id === 'picture' ? facts.pictures.length > 0 : c.id !== 'profile' || facts.wallet !== null));
   // Phones hand the picture to the app directly; computers go through the clipboard.
   const probe = new File([''], 'card.png', { type: 'image/png' });
   const sheet = matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({ files: [probe] });
   const canCopy = !!navigator.clipboard?.write && 'ClipboardItem' in window;
-  el.innerHTML = `<h2 class="share-title">show that you are part of it</h2><p class="dim">choose a card and post it.${s.by ? ' every name has its own star, this one is yours.' : ''}</p>
-  <canvas class="share-card" id="card" role="img"></canvas>
+  el.innerHTML = `<h2 class="share-title">${look.title}</h2><p class="dim">${look.about}</p>
+  <canvas class="share-card" id="share-card" role="img"></canvas>
   <div class="share-picks" role="group" aria-label="card styles">${cards.map((c) => `<button data-card="${c.id}"><canvas aria-hidden="true"></canvas><span class="small">${c.label}</span></button>`).join('')}</div>
   <div class="share-acts">${sheet ? '<button class="btn btn--solid go" id="share">share</button>' : '<button class="btn btn--solid go" id="post">post on X</button>'}<button class="btn go" id="save-card">save picture</button>${canCopy && !sheet ? '<button class="btn go" id="copy-card">copy picture</button>' : ''}<button class="btn go" id="copy-text">copy text</button><button class="btn go" id="flip"></button></div>
   <p class="small dim" id="share-note" role="status">${sheet ? '' : 'X opens with the text. your picture is copied, so you only have to paste it.'}</p>`;
 
-  const canvas = $<HTMLCanvasElement>('#card', el);
+  const canvas = $<HTMLCanvasElement>('#share-card', el);
   const note = $('#share-note', el);
-  const text = message(s);
+  const text = message(s, look.justNow);
   const black = new Map<Card, boolean>(cards.map((c) => [c, c.black]));
-  let card = cards[0]!;
+  let card = cards.find((c) => c.id === look.first) ?? cards[0]!;
   let picture: Promise<Blob>;
 
   const thumb = (c: Card) => {
@@ -102,13 +118,7 @@ export async function shareCards(el: HTMLElement, s: Shared) {
     for (const b of $$('[data-card]', el)) b.setAttribute('aria-pressed', String(b.dataset.card === card.id));
     $('#flip', el).textContent = black.get(card) ? 'make it white' : 'make it black';
   };
-  const save = async () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(await picture);
-    a.download = `permwiki-${card.id}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-  };
+  const save = async () => download(`permwiki-${card.id}.png`, await picture);
   const copy = () => navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]);
   const on = (id: string, act: () => unknown) => {
     const b = el.querySelector<HTMLElement>(id);

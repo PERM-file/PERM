@@ -16,10 +16,11 @@ import { MAX_ARTICLES, MAX_PIECES } from '../../shared/pages';
 import { api, ApiError } from './api';
 import { gallery } from './browse';
 import { circle } from './community';
-import { $, $$, esc, heading, main, plural, STAR, stillHere, store } from './dom';
+import { $, $$, download, esc, heading, main, plural, STAR, stillHere, store } from './dom';
 import { backupName, backupText, batchOf, loadJobs, parseBackup, removeJob, saveJob, type Job } from './jobs';
 import { startPayment } from './payment';
 import { go } from './router';
+import { myWallet, summary } from './wallet';
 import { about, choiceBar, choose, chosen, chosenPrice, dropPermanent, feeOf, isPermanent, ltc, measure, money, personPath, postageOf, refresh, state, topics } from './state';
 
 /** Choose articles, name, payment, done. */
@@ -247,14 +248,6 @@ function qr(text: string) {
   return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="qr code of the payment address"><rect class="qr-bg" width="${size}" height="${size}"/><path class="qr-fg" d="${path}"/></svg>`;
 }
 
-function download(name: string, text: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-}
-
 const POLL_MS = 8_000;
 
 async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet | null; safe: boolean }) {
@@ -266,7 +259,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   } catch (err) {
     if (!here()) return;
     main.innerHTML = `${head(3)}<div class="pane"><p class="err">! ${esc((err as Error).message)}</p><p class="dim small">your payment is safe: the key is in this browser and in your backup file.</p><div class="bar-row"><button class="btn" id="save">save the backup file</button><button class="btn btn--solid go" id="again">try again</button></div></div>`;
-    $('#save').onclick = () => download(backupName(job), backupText(job));
+    $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
     $('#again').onclick = () => go('/perm/pay', true);
     return;
   }
@@ -313,7 +306,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
     <p id="state" role="status"></p><p class="err small" id="trouble" role="alert"></p>
     <p class="small">${ready && !ready.safe ? '<strong>your browser does not keep this payment. save the backup file before you pay.</strong>' : 'to be safe, save the backup file before you pay. with it you can finish on any device, or get your money back.'}</p>
     <div class="bar-row"><button class="btn" id="save">save the backup file</button><button class="btn" id="cancel">cancel</button><button class="btn" id="refund" hidden>send my money back</button></div></div>`;
-    $('#save').onclick = () => download(backupName(job), backupText(job));
+    $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
     $('#cancel').onclick = async () => {
       // Look once more, so a payment that just arrived is not forgotten.
       const paid = await api.payments(job.address).catch(() => null);
@@ -363,7 +356,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   function drawWriting() {
     const people = Array.from({ length: 12 }, () => '<pre class="person"> o \n/|\\\n/ \\</pre>').join('');
     main.innerHTML = `${head(3)}<div class="pane"><div class="progress"><p class="progress-label">pieces written <strong id="share"></strong></p><div class="progress-people" aria-hidden="true">${people}</div></div><p id="state" role="status"></p><p class="err small" id="trouble" role="alert"></p><p class="dim small">please keep this page open. if you close it, come back later and it goes on where it stopped.</p><div class="bar-row"><button class="btn" id="save">save the backup file</button></div></div>`;
-    $('#save').onclick = () => download(backupName(job), backupText(job));
+    $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
   }
 
   let stopped = false;
@@ -401,9 +394,22 @@ function showDone(job: Job, bytes: number) {
   const name = job.by || ANONYMOUS;
   chosen.clear();
   main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
+  myWallet.set(job.destination);
   // Loaded only now: most visitors never need the typeface and the drawing.
-  void import('./share')
-    .then(({ shareCards }) => (here() ? shareCards($('#share-cards'), { by: job.by, articles: job.articles, bytes, txid: job.sent[0]! }) : undefined))
+  void Promise.all([import('./share'), api.wallet(job.destination).catch(() => null)])
+    .then(([{ shareCards }, wallet]) =>
+      here()
+        ? shareCards(
+            $('#share-cards'),
+            { by: job.by, articles: job.articles, bytes, txid: job.sent[0]!, wallet: wallet && summary(wallet) },
+            {
+              title: 'show that you are part of it',
+              about: `choose a card and post it.${job.by ? ' every name has its own star, this one is yours.' : ''} you find your cards again in <a href="/wallet">my wallet</a>.`,
+              justNow: true,
+            },
+          )
+        : undefined,
+    )
     .catch(() => {});
 }
 

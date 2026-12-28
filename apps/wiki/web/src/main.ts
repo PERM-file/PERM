@@ -13,9 +13,10 @@ import { resumeLine, showChoose, showName, showPay } from './perm';
 import { go, startRouter } from './router';
 import { bindSearch } from './search';
 import { refresh } from './state';
+import { showWallet } from './wallet';
 import { wikiPath } from '../../shared/format';
 
-const TITLES: Record<string, string> = { browse: 'browse', map: 'map', community: 'community', perm: 'PERM an article' };
+const TITLES: Record<string, string> = { browse: 'browse', map: 'map', community: 'community', wallet: 'my wallet', perm: 'PERM an article' };
 let last = '';
 
 function show(pathname: string) {
@@ -41,6 +42,7 @@ function show(pathname: string) {
   if (first === 'browse') return showBrowse(second);
   if (first === 'map') return void showMap(n(second), n(third));
   if (first === 'community') return showCommunity();
+  if (first === 'wallet') return showWallet();
   if (first === 'by' && second) return showPerson(path.slice('/by/'.length));
   if (first === 'perm') return second === 'name' ? showName() : second === 'pay' ? showPay() : showChoose(second);
   showHome();

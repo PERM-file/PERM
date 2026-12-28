@@ -148,6 +148,13 @@ export function createApp(opts: Options): Hono {
     });
   });
 
+  /** Everything one wallet made permanent. The chain shows the same to anyone who knows the address. */
+  app.post('/api/wallet', limit({ max: 60, windowMs: MINUTE }), small, async (c) => {
+    const { address } = (await c.req.json().catch(() => ({}))) as { address?: unknown };
+    if (typeof address !== 'string' || !ADDRESS.test(address)) throw new BadRequest('this is not an address');
+    return c.json(ledger.wallet(/^ltc1/i.test(address) ? address.toLowerCase() : address));
+  });
+
   const mapping = limit({ max: 120, windowMs: MINUTE });
   app.get('/api/map', mapping, (c) => c.json(wiki.map()));
   app.get('/api/map/:square{\\d{1,4}}', mapping, (c) => {

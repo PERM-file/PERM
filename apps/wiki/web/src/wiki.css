@@ -290,3 +290,16 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 .share-picks [aria-pressed=true] canvas{outline:2px solid var(--fg);outline-offset:2px}
 .share-acts{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:520px){.share-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.share-in{display:grid;gap:14px}
+.share-picks{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:520px){.share-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* the dashboard of a wallet */
+.wallet-form{display:grid;gap:14px;justify-items:start}.wallet-form .field{width:100%}
+.me{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px 28px;align-items:center;margin-top:8px}
+.me-picture{width:200px;height:200px;border:1px solid var(--line);display:block}
+.me-picture{grid-row:1/3}.me-about,.me-more{display:grid;gap:10px}.me-about{align-self:end}.me-more{align-self:start}
+.mine>div{display:grid;grid-template-rows:1fr auto;border:1px solid var(--line)}
+.mine>div>a{display:grid;grid-template-rows:130px auto 1fr;gap:6px;align-content:start;text-decoration:none;padding:0 12px 8px;overflow-wrap:anywhere}
+.mine>div>a:hover strong{text-decoration:underline}
+.mine>div>button{padding:8px 12px 12px}
+@media(max-width:520px){.me{grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}.me-picture{width:96px;height:96px;grid-row:1}.me-more{grid-column:1/3}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
