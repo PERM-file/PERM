@@ -1,5 +1,5 @@
 import { base64 } from '@scure/base';
-import { CHAINS, planInscription, secretFromHex, secretHex, type Chain, type Plan } from './ordinals';
+import { CHAINS, planInscription, secretFromHex, secretHex, type Chain, type Plan } from '@perm/inscribe';
 
 /**
  * An inscription in progress. Between paying and the reveal, the one-time key

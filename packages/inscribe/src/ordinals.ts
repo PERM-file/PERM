@@ -90,6 +90,8 @@ const OP_IF = 0x63;
 const OP_ENDIF = 0x68;
 const OP_CHECKSIG = 0xac;
 const LEAF_VERSION = 0xc0;
+/** ord's tag for CBOR metadata. One push here, so at most 520 bytes. */
+const TAG_METADATA = 5;
 
 const utf8 = new TextEncoder();
 
@@ -116,10 +118,16 @@ function concat(parts: (Uint8Array | number[])[]): Uint8Array {
 
 /**
  * The tapscript leaf: `<key> OP_CHECKSIG OP_FALSE OP_IF "ord" 1 <content type>
- * 0 <body…> OP_ENDIF`, exactly the envelope `ord` writes and reads. The tag
+ * 0 <body…> OP_ENDIF`, exactly the envelope `ord` writes and reads, with CBOR
+ * metadata under tag 5 when there is any. The tag
  * pushes sit in a branch that never runs, so they need not be minimal.
  */
-export function inscriptionScript(xOnlyPubkey: Uint8Array, contentType: string, body: Uint8Array): Uint8Array {
+export function inscriptionScript(
+  xOnlyPubkey: Uint8Array,
+  contentType: string,
+  body: Uint8Array,
+  metadata?: Uint8Array,
+): Uint8Array {
   if (xOnlyPubkey.length !== 32) throw new Error('expected a 32-byte x-only key');
   const chunks: Uint8Array[] = [];
   for (let i = 0; i < body.length; i += CHUNK) chunks.push(push(body.subarray(i, i + CHUNK)));
@@ -129,6 +137,7 @@ export function inscriptionScript(xOnlyPubkey: Uint8Array, contentType: string, 
     push(utf8.encode('ord')),
     push(Uint8Array.of(1)),
     push(utf8.encode(contentType)),
+    ...(metadata ? [push(Uint8Array.of(TAG_METADATA)), push(metadata)] : []),
     [OP_0],
     ...chunks,
     [OP_ENDIF],
@@ -141,6 +150,8 @@ export interface Plan {
   secret: Uint8Array;
   contentType: string;
   body: Uint8Array;
+  /** CBOR shown next to the inscription, such as who made it. */
+  metadata?: Uint8Array;
   /** Where the inscription goes: the visitor's own address. */
   destination: string;
   /** Fee rate for the reveal, in sats (or litoshis) per vbyte. */
@@ -177,9 +188,9 @@ export function checkAddress(chain: Chain, address: string): void {
 export const isTaproot = (chain: Chain, address: string) =>
   address.trim().toLowerCase().startsWith(`${CHAINS[chain].network.bech32}1p`);
 
-function commitment(chain: Chain, secret: Uint8Array, contentType: string, body: Uint8Array) {
+function commitment({ chain, secret, contentType, body, metadata }: Omit<RevealInput, 'destination' | 'feeRate'>) {
   const pubkey = schnorr.getPublicKey(secret);
-  const script = inscriptionScript(pubkey, contentType, body);
+  const script = inscriptionScript(pubkey, contentType, body, metadata);
   // The one-time key doubles as the internal key, so a key-path refund is always possible.
   const pay = p2tr(pubkey, { script, leafVersion: LEAF_VERSION }, CHAINS[chain].network, true);
   const leaf = pay.tapLeafScript?.[0];
@@ -190,7 +201,14 @@ function commitment(chain: Chain, secret: Uint8Array, contentType: string, body:
 
 export function planInscription(
   chain: Chain,
-  input: { contentType: string; body: Uint8Array; destination: string; feeRate: number; secret?: Uint8Array },
+  input: {
+    contentType: string;
+    body: Uint8Array;
+    destination: string;
+    feeRate: number;
+    secret?: Uint8Array;
+    metadata?: Uint8Array;
+  },
 ): Plan {
   const info = CHAINS[chain];
   if (input.body.length > MAX_INSCRIPTION_BYTES) {
@@ -200,10 +218,18 @@ export function planInscription(
   checkAddress(chain, destination);
   const feeRate = Math.max(info.minFeeRate, input.feeRate);
   const secret = input.secret ?? newSecret();
-  const { pay } = commitment(chain, secret, input.contentType, input.body);
   // Size the reveal for one payment and no change: an outpoint's length is fixed.
   const probe = [{ txid: '00'.repeat(32), vout: 0, value: 1n << 40n }];
-  const draft = { chain, secret, contentType: input.contentType, body: input.body, destination, feeRate };
+  const draft = {
+    chain,
+    secret,
+    contentType: input.contentType,
+    body: input.body,
+    metadata: input.metadata,
+    destination,
+    feeRate,
+  };
+  const { pay } = commitment(draft);
   const vsize = revealTx(draft, probe, null, false).vsize;
   const revealFee = feeFor(vsize, feeRate);
   return {
@@ -211,6 +237,7 @@ export function planInscription(
     secret,
     contentType: input.contentType,
     body: input.body,
+    metadata: input.metadata,
     destination,
     feeRate,
     address: pay.address!,
@@ -229,7 +256,7 @@ export interface SignedTx {
   fee: bigint;
 }
 
-type RevealInput = Pick<Plan, 'chain' | 'secret' | 'contentType' | 'body' | 'destination' | 'feeRate'>;
+type RevealInput = Pick<Plan, 'chain' | 'secret' | 'contentType' | 'body' | 'metadata' | 'destination' | 'feeRate'>;
 
 /**
  * Build and sign the reveal. The first input carries the inscription through
@@ -256,7 +283,7 @@ const byValue = (utxos: Utxo[]) => [...utxos].sort((a, b) => (b.value > a.value 
 
 function revealTx(plan: RevealInput, utxos: Utxo[], change: bigint | null, sign: boolean): SignedTx {
   const info = CHAINS[plan.chain];
-  const { pubkey, script, pay, controlBlock } = commitment(plan.chain, plan.secret, plan.contentType, plan.body);
+  const { pubkey, script, pay, controlBlock } = commitment(plan);
   const sorted = byValue(utxos);
   const tx = new Transaction({ allowUnknownOutputs: true, allowUnknownInputs: true, disableScriptCheck: true });
   for (const u of sorted) {
@@ -299,7 +326,7 @@ export function buildRefund(plan: RevealInput, utxos: Utxo[], to: string, feeRat
   const info = CHAINS[plan.chain];
   if (utxos.length === 0) throw new Error('there is nothing at the inscription address to send back');
   checkAddress(plan.chain, to);
-  const { pubkey, pay } = commitment(plan.chain, plan.secret, plan.contentType, plan.body);
+  const { pubkey, pay } = commitment(plan);
   const total = utxos.reduce((n, u) => n + u.value, 0n);
   const build = (amount: bigint, sign: boolean) => {
     const tx = new Transaction({ allowUnknownOutputs: true, allowUnknownInputs: true, disableScriptCheck: true });
@@ -336,7 +363,7 @@ export function buildRefund(plan: RevealInput, utxos: Utxo[], to: string, feeRat
  * and body of the envelope in the first input's tapscript. Null when the
  * transaction carries none. Used to check what the chain actually holds.
  */
-export function readInscription(txHex: string): { contentType: string; body: Uint8Array } | null {
+export function readInscription(txHex: string): { contentType: string; body: Uint8Array; metadata?: Uint8Array } | null {
   const witness = RawTx.decode(hex.decode(txHex)).witnesses?.[0];
   if (!witness || witness.length < 3) return null;
   const script = witness[witness.length - 2]!;
@@ -361,6 +388,7 @@ export function readInscription(txHex: string): { contentType: string; body: Uin
   const start = pushes.findIndex((x, i) => x === OP_0 && pushes[i + 1] === OP_IF && isBytes(pushes[i + 2], 'ord'));
   if (start < 0) return null;
   let contentType = '';
+  const metadata: Uint8Array[] = [];
   const chunks: Uint8Array[] = [];
   let i = start + 3;
   for (; i < pushes.length && pushes[i] !== OP_0; i += 2) {
@@ -369,13 +397,22 @@ export function readInscription(txHex: string): { contentType: string; body: Uin
     if (tag instanceof Uint8Array && tag.length === 1 && tag[0] === 1 && value instanceof Uint8Array) {
       contentType = new TextDecoder().decode(value);
     }
+    if (tag instanceof Uint8Array && tag.length === 1 && tag[0] === TAG_METADATA && value instanceof Uint8Array) {
+      metadata.push(value);
+    }
   }
   for (i += 1; i < pushes.length && pushes[i] !== OP_ENDIF; i++) {
     const c = pushes[i];
     if (!(c instanceof Uint8Array)) return null;
     chunks.push(c);
   }
-  return { contentType, body: concat(chunks) };
+  return { contentType, body: concat(chunks), ...(metadata.length ? { metadata: concat(metadata) } : {}) };
+}
+
+/** Whether a transaction's first output, where an inscription lands, pays this address. */
+export function landsAt(chain: Chain, txHex: string, address: string): boolean {
+  const script = RawTx.decode(hex.decode(txHex)).outputs[0]?.script;
+  return !!script && hex.encode(script) === hex.encode(outputScript(chain, address));
 }
 
 /** The reveal transaction as the network holds it. */

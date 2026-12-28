@@ -1,0 +1,110 @@
+import { hex } from '@scure/base';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { CHAINS, encodeMetadata, planBatch, secretFromHex, type Batch } from '@perm/inscribe';
+import { PIECE_BYTES, PIECE_TYPE } from '../../shared/format';
+import { api } from './api';
+import { store } from './dom';
+
+/**
+ * A payment in progress. The one-time key in it is the only way to finish or
+ * to get the money back, so it is kept in this browser and offered as a backup
+ * file. It never leaves the device. The articles themselves are fetched again
+ * when needed and checked against the fingerprints kept here.
+ */
+export interface Job {
+  v: 1;
+  app: 'permwiki';
+  edition: string;
+  articles: { page: string; title: string; pieces: string[] }[];
+  /** Name under the articles; empty for anonymous. */
+  by: string;
+  destination: string;
+  feeRate: number;
+  /** One-time key, hex. */
+  secret: string;
+  /** What the visitor pays, in litoshis, and where. */
+  address: string;
+  amount: string;
+  /** Reserves the articles while they are paid for. */
+  hold: string;
+  createdAt: string;
+  split?: { txid: string; hex: string };
+  /** Txid of each inscription once sent, in order. */
+  sent: (string | null)[];
+  /** How many of them the site has recorded, by position. */
+  recorded: boolean[];
+}
+
+const saved = store<Job[]>('permwiki.jobs.v1', []);
+
+export const loadJobs = () => saved.get().filter(isJob);
+/** False when the browser would not keep it. */
+export const saveJob = (job: Job) => saved.set([...loadJobs().filter((j) => j.address !== job.address), job]);
+export const removeJob = (address: string) => saved.set(loadJobs().filter((j) => j.address !== address));
+
+/** Fetch the articles and work out every transaction. Refuses anything that does not match. */
+export async function batchOf(
+  job: Pick<Job, 'edition' | 'articles' | 'by' | 'destination' | 'feeRate' | 'secret'> & { address?: string; amount?: string },
+): Promise<Batch> {
+  const files = await Promise.all(job.articles.map((a) => api.file(a.page)));
+  const items = job.articles.flatMap((a, n) =>
+    a.pieces.map((want, i) => {
+      const body = files[n]!.slice(i * PIECE_BYTES, (i + 1) * PIECE_BYTES);
+      if (hex.encode(sha256(body)) !== want) throw new Error(`"${a.title}" does not match its fingerprint. nothing was sent`);
+      const metadata = encodeMetadata({
+        app: 'permwiki',
+        edition: job.edition,
+        page: a.page,
+        piece: i + 1,
+        of: a.pieces.length,
+        ...(job.by ? { by: job.by } : {}),
+      });
+      return { contentType: PIECE_TYPE, body, metadata };
+    }),
+  );
+  const batch = planBatch('litecoin', { items, destination: job.destination, feeRate: job.feeRate, secret: secretFromHex(job.secret) });
+  if ((job.address && batch.address !== job.address) || (job.amount && batch.amount.toString() !== job.amount)) {
+    throw new Error('this backup is damaged: its key does not match its address');
+  }
+  return batch;
+}
+
+export const backupName = (job: Job) => `permwiki-${job.createdAt.slice(0, 10)}-${job.address.slice(-6)}-backup.json`;
+
+export const backupText = (job: Job) =>
+  JSON.stringify(
+    {
+      ...job,
+      note: `permWIKI payment backup. Open "PERM an article" on the site and choose "continue with a backup file" to finish or to get your ${CHAINS.litecoin.symbol} back. The key inside can spend what was sent to ${job.address}: keep this file private until everything is done.`,
+    },
+    null,
+    2,
+  );
+
+export function parseBackup(text: string): Job {
+  try {
+    const job: unknown = JSON.parse(text);
+    if (isJob(job)) return job;
+  } catch {
+    // Not JSON at all: same answer.
+  }
+  throw new Error('this is not a permWIKI backup file.');
+}
+
+function isJob(x: unknown): x is Job {
+  const j = x as Partial<Job> | null;
+  const texts = [j?.edition, j?.by, j?.destination, j?.address, j?.hold, j?.createdAt];
+  return (
+    !!j &&
+    j.v === 1 &&
+    j.app === 'permwiki' &&
+    texts.every((t) => typeof t === 'string') &&
+    typeof j.feeRate === 'number' &&
+    /^[0-9a-f]{64}$/.test(j.secret ?? '') &&
+    /^[0-9]+$/.test(j.amount ?? '') &&
+    Array.isArray(j.articles) &&
+    j.articles.every((a) => typeof a.page === 'string' && typeof a.title === 'string' && Array.isArray(a.pieces)) &&
+    Array.isArray(j.sent) &&
+    Array.isArray(j.recorded)
+  );
+}

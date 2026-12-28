@@ -1,0 +1,3112 @@
+[
+ {
+  "name": "animals",
+  "articles": [
+   {
+    "page": "Lion",
+    "title": "Lion",
+    "lead": "The lion (Panthera leo) is a large cat of the genus Panthera, currently ranging only in sub-Saharan Africa and India. It has a muscular, broad-chested body; a short, rounded head; round ears; and a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+    "size": 439391,
+    "pieces": 2
+   },
+   {
+    "page": "Tiger",
+    "title": "Tiger",
+    "lead": "The tiger (Panthera tigris) is a large cat and a member of the genus Panthera native to Asia. It has a powerful, muscular body with a large head and paws, a long tail and orange fur that fades to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bengal_tiger_(Panthera_tigris_tigris)_female_3_crop.jpg",
+    "size": 488411,
+    "pieces": 2
+   },
+   {
+    "page": "Red_fox",
+    "title": "Red fox",
+    "lead": "The red fox (Vulpes vulpes) is the largest of the true foxes, and the most widely distributed member of the order Carnivora. It is present across the entire Northern Hemisphere, including most of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Portrait_of_a_red_fox_in_Rautas_fjällurskog_(4×3).jpg",
+    "size": 757305,
+    "pieces": 2
+   },
+   {
+    "page": "Wolf",
+    "title": "Wolf",
+    "lead": "The wolf (Canis lupus; pl.: wolves), also known as the grey wolf or gray wolf, is a canine native to Eurasia and North America. More than thirty subspecies of Canis lupus have been recognized…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Eurasian_wolf_2.jpg",
+    "size": 294723,
+    "pieces": 1
+   },
+   {
+    "page": "Elephant",
+    "title": "Elephant",
+    "lead": "Elephants are the largest living land animals. Three living species are currently recognised: the African bush elephant (Loxodonta africana), the African forest elephant (L. cyclotis), and the Asian…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/African_Bush_Elephant.jpg",
+    "size": 572817,
+    "pieces": 2
+   },
+   {
+    "page": "Blue_whale",
+    "title": "Blue whale",
+    "lead": "The blue whale (Balaenoptera musculus) is a species of baleen whale and the largest marine mammal in the rorqual family Balaenopteridae. Reaching a maximum confirmed length of 29.9–30.5 m (98–100 ft)…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg",
+    "size": 145261,
+    "pieces": 1
+   },
+   {
+    "page": "Cat",
+    "title": "Cat",
+    "lead": "The cat (Felis catus), also called domestic cat and house cat, is a small domesticated carnivorous mammal. A member of the family Felidae, it is an obligate carnivore and adept at killing small prey…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Siam_lilacpoint.jpg",
+    "size": 381731,
+    "pieces": 1
+   },
+   {
+    "page": "Dog",
+    "title": "Dog",
+    "lead": "The dog (Canis familiaris or Canis lupus familiaris) is a domesticated descendant of wolves. Also called the domestic dog, it was selectively bred during the Late Pleistocene by hunter-gatherers.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Lengthy_body_Kanni.jpg",
+    "size": 322865,
+    "pieces": 1
+   },
+   {
+    "page": "Horse",
+    "title": "Horse",
+    "lead": "The horse (Equus ferus caballus) is a domesticated, one-toed, hoofed mammal. It belongs to the taxonomic family Equidae and is one of two extant subspecies of Equus ferus. The horse has evolved over…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Nokota_Horses_cropped.jpg",
+    "size": 602906,
+    "pieces": 2
+   },
+   {
+    "page": "Giant_panda",
+    "title": "Giant panda",
+    "lead": "The giant panda (Ailuropoda melanoleuca), also known as the panda bear or simply panda, is a bear species endemic to China. It is characterised by its white coat with black patches around the eyes…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Grosser_Panda.JPG",
+    "size": 151423,
+    "pieces": 1
+   },
+   {
+    "page": "Polar_bear",
+    "title": "Polar bear",
+    "lead": "The polar bear (Ursus maritimus) is a large bear native to the Arctic and nearby areas. It is closely related to the brown bear, and the two species can interbreed. The polar bear is the largest…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Polar_Bear_-_Alaska_(cropped).jpg",
+    "size": 214473,
+    "pieces": 1
+   },
+   {
+    "page": "Octopus",
+    "title": "Octopus",
+    "lead": "An octopus (pl.: octopuses or octopodes) is a soft-bodied, eight-limbed mollusc of the order Octopoda. The order consists of some 300 species and is grouped within the class Cephalopoda with squids…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Octopus2.jpg",
+    "size": 338815,
+    "pieces": 1
+   },
+   {
+    "page": "Honey_bee",
+    "title": "Honey bee",
+    "lead": "A honey bee (also spelled honeybee) is a eusocial flying insect from the genus Apis of the largest bee family, Apidae. Honey bees are known for their creation of perennial nests within cavities (i.e.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Lone_Pollinator.jpg",
+    "size": 325939,
+    "pieces": 1
+   },
+   {
+    "page": "Emperor_penguin",
+    "title": "Emperor penguin",
+    "lead": "The emperor penguin (Aptenodytes forsteri) is the tallest and heaviest of all living penguin species and is endemic to Antarctica. The male and female are similar in plumage and size, reaching 100 cm…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg",
+    "size": 128588,
+    "pieces": 1
+   },
+   {
+    "page": "Bottlenose_dolphin",
+    "title": "Bottlenose dolphin",
+    "lead": "The bottlenose dolphin is a toothed whale in the genus Tursiops. They are common, cosmopolitan members of the family Delphinidae, the family of oceanic dolphins. Molecular studies show the genus…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tursiops_truncatus_01.jpg",
+    "size": 192846,
+    "pieces": 1
+   },
+   {
+    "page": "Great_white_shark",
+    "title": "Great white shark",
+    "lead": "The great white shark (Carcharodon carcharias), also known as the white shark, white pointer, or great white, is a large shark. It is closely related to the mako sharks, the porbeagle, and the salmon…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/White_shark.jpg",
+    "size": 219266,
+    "pieces": 1
+   },
+   {
+    "page": "Bald_eagle",
+    "title": "Bald eagle",
+    "lead": "The bald eagle (Haliaeetus leucocephalus) is a bird of prey found in North America. A sea eagle, it has two known subspecies and forms a species pair with the white-tailed eagle (Haliaeetus…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bald_eagle_about_to_fly_in_Alaska_(2016).jpg",
+    "size": 296308,
+    "pieces": 1
+   },
+   {
+    "page": "Owl",
+    "title": "Owl",
+    "lead": "Owls are birds from the telluravian order Strigiformes, typified by an upright posture, a large, broad head on a hypermobile neck, binocular vision, binaural hearing, sharp talons, and flight…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bubo_bubo_sibiricus_-_01.JPG",
+    "size": 207367,
+    "pieces": 1
+   },
+   {
+    "page": "Gorilla",
+    "title": "Gorilla",
+    "lead": "Gorillas are large, primarily herbivorous, great apes that live in the tropical forests of equatorial Africa. The genus Gorilla is divided into two species: the eastern gorilla and the western…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Gorille_des_plaines_de_l'ouest_à_l'Espace_Zoologique.jpg",
+    "size": 301788,
+    "pieces": 1
+   },
+   {
+    "page": "Chimpanzee",
+    "title": "Chimpanzee",
+    "lead": "The chimpanzee, commonly abbreviated to chimp, is a medium-sized great ape species found in the forests and savannas of equatorial Africa. It has four confirmed subspecies and a fifth proposed one.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg",
+    "size": 361212,
+    "pieces": 1
+   },
+   {
+    "page": "Giraffe",
+    "title": "Giraffe",
+    "lead": "Giraffes (genus Giraffa) are large African hoofed mammals. They are the tallest living terrestrial animals and the largest ruminants on Earth. They are classified under the family Giraffidae, along…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Giraffe_Mikumi_National_Park.jpg",
+    "size": 426854,
+    "pieces": 2
+   },
+   {
+    "page": "Koala",
+    "title": "Koala",
+    "lead": "The koala (Phascolarctos cinereus), sometimes inaccurately called the koala bear, is an arboreal herbivorous marsupial native to Australia. It is the only extant representative of the family…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Koala_climbing_tree.jpg",
+    "size": 232803,
+    "pieces": 1
+   },
+   {
+    "page": "Cheetah",
+    "title": "Cheetah",
+    "lead": "The cheetah (Acinonyx jubatus) is a species of large feline and the only living member of the genus Acinonyx. The cheetah is a pursuit predator and the fastest land animal, capable of running at…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Male_cheetah_facing_left_in_South_Africa.jpg",
+    "size": 396062,
+    "pieces": 2
+   },
+   {
+    "page": "Crocodile",
+    "title": "Crocodile",
+    "lead": "A crocodile (family Crocodylidae) or true crocodile is a large, semiaquatic reptile that lives throughout the tropics in Africa, Asia, the Americas and Australia. The term \"crocodile\" is sometimes…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Nile_crocodile_head.jpg",
+    "size": 411309,
+    "pieces": 2
+   },
+   {
+    "page": "Butterfly",
+    "title": "Butterfly",
+    "lead": "Butterflies are winged insects from the lepidopteran superfamily Papilionoidea, characterised by large, often brightly coloured wings that often fold together when at rest, and a conspicuous…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Fesoj_-_Papilio_machaon_(by).jpg",
+    "size": 401893,
+    "pieces": 2
+   },
+   {
+    "page": "Sea_turtle",
+    "title": "Sea turtle",
+    "lead": "Sea turtles (superfamily Chelonioidea), sometimes called marine turtles, are reptiles of the order Testudines and of the suborder Cryptodira. The seven existing species of sea turtles are the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Chelonia_mydas_is_going_for_the_air_edit.jpg",
+    "size": 220943,
+    "pieces": 1
+   },
+   {
+    "page": "Hedgehog",
+    "title": "Hedgehog",
+    "lead": "A hedgehog is a spiny mammal of the subfamily Erinaceinae, in the eulipotyphlan family Erinaceidae. There are 17 species of hedgehog in five genera found throughout parts of Europe, Asia, and Africa…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Igel.JPG",
+    "size": 87775,
+    "pieces": 1
+   },
+   {
+    "page": "Platypus",
+    "title": "Platypus",
+    "lead": "The platypus (Ornithorhynchus anatinus), sometimes referred to as the duck-billed platypus, is a semiaquatic, egg-laying mammal endemic to eastern Australia, including Tasmania. The platypus is the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg",
+    "size": 148596,
+    "pieces": 1
+   },
+   {
+    "page": "Axolotl",
+    "title": "Axolotl",
+    "lead": "The axolotl is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Axolotl_ganz.jpg",
+    "size": 178894,
+    "pieces": 1
+   },
+   {
+    "page": "Capybara",
+    "title": "Capybara",
+    "lead": "The capybara or greater capybara (Hydrochoerus hydrochaeris) is the largest living rodent, native to all countries in South America except Chile. It is a semiaquatic herbivore that inhabits savannas…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Capybaracropped.jpg",
+    "size": 152680,
+    "pieces": 1
+   },
+   {
+    "page": "Snow_leopard",
+    "title": "Snow leopard",
+    "lead": "The snow leopard (Panthera uncia) is a felid species in the genus Panthera. It has a thick whitish to grey fur with black spots on the head and neck and larger rosettes on the back, flanks and bushy…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Irbis4.JPG",
+    "size": 190899,
+    "pieces": 1
+   },
+   {
+    "page": "Kangaroo",
+    "title": "Kangaroo",
+    "lead": "Kangaroos are marsupials from the subfamily Macropodinae (macropods, meaning \"large foot\"). In common use, the term is used to describe the largest species from this family, the red kangaroo, as well…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Forester_kangaroo_(Macropus_giganteus_tasmaniensis)_juvenile_hopping_Esk_Valley.jpg",
+    "size": 220460,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "dinosaurs and early life",
+  "articles": [
+   {
+    "page": "Dinosaur",
+    "title": "Dinosaur",
+    "lead": "Dinosaurs are a diverse group of warm-blooded reptiles of the clade Dinosauria. They existed through most of the Mesozoic era, first appearing early in the Triassic period. They became the dominant…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Brontosaurus_excelsus_remount_in_the_Peabody_Museum.jpg",
+    "size": 614568,
+    "pieces": 2
+   },
+   {
+    "page": "Tyrannosaurus",
+    "title": "Tyrannosaurus",
+    "lead": "Tyrannosaurus is a genus of large theropod dinosaur. The type species Tyrannosaurus rex (rex meaning 'king' in Latin), often shortened to T. rex or colloquially T-Rex, is one of the best represented…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tyrannosaurus_Rex_Holotype.jpg",
+    "size": 457023,
+    "pieces": 2
+   },
+   {
+    "page": "Triceratops",
+    "title": "Triceratops",
+    "lead": "Triceratops is a genus of chasmosaurine ceratopsian dinosaur that lived during the late Maastrichtian age of the Late Cretaceous period, about 69 to 66 million years ago on the island continent of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Triceratops_herd_AM.jpg",
+    "size": 277345,
+    "pieces": 1
+   },
+   {
+    "page": "Stegosaurus",
+    "title": "Stegosaurus",
+    "lead": "Stegosaurus is a genus of extinct herbivorous four-legged armored dinosaurs from the Late Jurassic, characterized by the distinctive kite-shaped upright plates along their backs and spikes on their…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Journal.pone.0138352.g001A.jpg",
+    "size": 360410,
+    "pieces": 1
+   },
+   {
+    "page": "Velociraptor",
+    "title": "Velociraptor",
+    "lead": "Velociraptor is a genus of small dromaeosaurid dinosaurs that lived in Asia during the Late Cretaceous epoch, about 75 million to 71 million years ago (Mya). Four species are currently recognized…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Velociraptor_skeleton_white_background.jpg",
+    "size": 191303,
+    "pieces": 1
+   },
+   {
+    "page": "Spinosaurus",
+    "title": "Spinosaurus",
+    "lead": "Spinosaurus is a genus of large spinosaurid theropod dinosaurs that lived in what is now North Africa during the Cenomanian age of the Late Cretaceous period, about 100 to 94 million years ago. The…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/FSAC-KK-11888.jpg",
+    "size": 295468,
+    "pieces": 1
+   },
+   {
+    "page": "Brachiosaurus",
+    "title": "Brachiosaurus",
+    "lead": "Brachiosaurus is a genus of sauropod dinosaur that lived in North America during the Late Jurassic, about 155.6 to 145.5 million years ago. It was first described by American paleontologist Elmer S.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Brachiosaurus_mount.jpg",
+    "size": 340187,
+    "pieces": 1
+   },
+   {
+    "page": "Archaeopteryx",
+    "title": "Archaeopteryx",
+    "lead": "Archaeopteryx, sometimes referred to by its German name, \"Urvogel \" (lit. 'Primeval Bird') is an extinct genus of bird-like dinosaurs. The genus name derives from the Ancient Greek ἀρχαῖος…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Archaeopteryx_lithographica_(Berlin_specimen).jpg",
+    "size": 363738,
+    "pieces": 1
+   },
+   {
+    "page": "Pterosaur",
+    "title": "Pterosaur",
+    "lead": "Pterosaurs are an extinct clade of warm-blooded flying reptiles in the order Pterosauria. They existed during most of the Mesozoic: from the Late Triassic to the end of the Cretaceous (228 million to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pteranodon_amnh_martyniuk.jpg",
+    "size": 386959,
+    "pieces": 1
+   },
+   {
+    "page": "Plesiosaur",
+    "title": "Plesiosaur",
+    "lead": "The Plesiosauria or plesiosaurs are an order or clade of extinct Mesozoic marine reptiles, belonging to the Sauropterygia. Plesiosaurs first appeared in the latest Triassic Period, possibly in the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Paleo_Hall_at_HMNS_plesiosaur.jpg",
+    "size": 233893,
+    "pieces": 1
+   },
+   {
+    "page": "Megalodon",
+    "title": "Megalodon",
+    "lead": "Otodus megalodon, commonly known as megalodon, is an extinct species of giant mackerel shark that lived approximately 23 to 3.58 million years ago (Mya), from the Early Miocene to the Early Pliocene…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Megalodon_jaw%2C_Tellus_Science_Museum.jpg",
+    "size": 428482,
+    "pieces": 2
+   },
+   {
+    "page": "Woolly_mammoth",
+    "title": "Woolly mammoth",
+    "lead": "The woolly mammoth (Mammuthus primigenius) is an extinct species of mammoth that lived from the Middle Pleistocene until its extinction in the Holocene epoch. It was one of the last in a line of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Siegsdorfer_Mammut.jpg",
+    "size": 549341,
+    "pieces": 2
+   },
+   {
+    "page": "Smilodon",
+    "title": "Smilodon",
+    "lead": "Smilodon is a genus of extinct felids. It is one of the best-known saber-toothed predators and prehistoric mammals. Although commonly known as the saber-toothed tiger, it was not closely related to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Smilodon_populator_fossil%2C_Tellus_Science_Museum_1.jpg",
+    "size": 390228,
+    "pieces": 2
+   },
+   {
+    "page": "Trilobite",
+    "title": "Trilobite",
+    "lead": "Trilobites are extinct marine arthropods that form the class Trilobita. One of the earliest groups of arthropods to appear in the fossil record, trilobites were among the most successful of all early…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Trilobita_Diversity.png",
+    "size": 720253,
+    "pieces": 2
+   },
+   {
+    "page": "Ammonoidea",
+    "title": "Ammonoidea",
+    "lead": "Ammonoids are extinct, typically coiled-shelled cephalopods composing the subclass Ammonoidea. They are more closely related to living octopuses, squid, and cuttlefish (which compose the clade…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pleuroceras_solare%2C_Little_Switzerland%2C_Bavaria%2C_Germany.jpg",
+    "size": 147621,
+    "pieces": 1
+   },
+   {
+    "page": "Cambrian_explosion",
+    "title": "Cambrian explosion",
+    "lead": "The Cambrian explosion (also known as the Cambrian radiation or Cambrian diversification) is a major evolutionary radiation event of the Earth's lifeforms beginning approximately 538.8 million years…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/20191108_Opabinia_regalis.png",
+    "size": 246279,
+    "pieces": 1
+   },
+   {
+    "page": "Cretaceous–Paleogene_extinction_event",
+    "title": "Cretaceous–Paleogene extinction event",
+    "lead": "The Cretaceous–Paleogene (K–Pg) extinction event, formerly known as the Cretaceous–Tertiary (K–T) extinction event, was a major mass extinction of three-quarters (75%) of the plant and animal species…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Impact_event.jpg",
+    "size": 357878,
+    "pieces": 1
+   },
+   {
+    "page": "Permian–Triassic_extinction_event",
+    "title": "Permian–Triassic extinction event",
+    "lead": "The Permian–Triassic extinction event was an extinction event that occurred around the boundary between the Permian and Triassic geologic periods, and with them the Paleozoic and Mesozoic eras. It is…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Permian-Triassic_boundary_at_Frazer_Beach%2C_NSW.jpg",
+    "size": 325759,
+    "pieces": 1
+   },
+   {
+    "page": "Fossil",
+    "title": "Fossil",
+    "lead": "A fossil (from Classical Latin fossilis, lit. 'obtained by digging') is any preserved remains, impression, or trace of any once-living thing from a past geological age. Examples include bones…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Fossil_Diversity.png",
+    "size": 625738,
+    "pieces": 2
+   },
+   {
+    "page": "Homo_erectus",
+    "title": "Homo erectus",
+    "lead": "Homo erectus is an extinct species of archaic human from the Pleistocene, spanning nearly 2 million years. It is the first human species to evolve a humanlike body plan and gait, to leave Africa and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Java_Man_holotype.jpg",
+    "size": 171840,
+    "pieces": 1
+   },
+   {
+    "page": "Neanderthal",
+    "title": "Neanderthal",
+    "lead": "Neanderthal (/niˈændərˌtɑːl, neɪ-, -ˌθɑːl/ nee-AN-də(r)-TAHL, nay-, -⁠THAHL; Homo neanderthalensis or sometimes Homo sapiens neanderthalensis) is an extinct species of archaic human which inhabited…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Neanderthal_at_AMNH_(cropped).jpg",
+    "size": 468160,
+    "pieces": 2
+   },
+   {
+    "page": "Lucy_(hominid)",
+    "title": "Lucy (hominid)",
+    "lead": "AL 288-1, commonly known as Lucy or Dinkʼinesh (Amharic: ድንቅ ነሽ, romanized: dənqə näš, lit. 'you are marvellous'), is a collection of several hundred pieces of fossilized bone comprising 40% of the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Reconstruction_of_the_fossil_skeleton_of_\"Lucy\"_the_Australopithecus_afarensis.jpg",
+    "size": 91978,
+    "pieces": 1
+   },
+   {
+    "page": "Dodo",
+    "title": "Dodo",
+    "lead": "The dodo (Raphus cucullatus) is an extinct flightless bird that was endemic to Mauritius, an island east of Madagascar in the Indian Ocean. The dodo's closest relative was the also-extinct and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Oxford_Dodo_display.jpg",
+    "size": 681541,
+    "pieces": 2
+   },
+   {
+    "page": "Thylacine",
+    "title": "Thylacine",
+    "lead": "The thylacine, also commonly known as the Tasmanian tiger, Tasmanian wolf or marsupial wolf, is an extinct species of carnivorous marsupial formerly native to the Australian mainland, Tasmania and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Thylacinus_cropped.png",
+    "size": 281517,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "science",
+  "articles": [
+   {
+    "page": "Physics",
+    "title": "Physics",
+    "lead": "Physics is the scientific study of matter, its fundamental constituents, its motion and behavior through space and time, and the related entities of energy and force. It is one of the most…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Senenmut-Grab.JPG",
+    "size": 397402,
+    "pieces": 2
+   },
+   {
+    "page": "Chemistry",
+    "title": "Chemistry",
+    "lead": "Chemistry is the scientific study of the properties and behavior of matter. It is a physical science within the natural sciences that studies matter: composition, structure, properties, behavior and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Protein_RGS4_%2B_GNAI1_PDB_1agr.png",
+    "size": 372253,
+    "pieces": 1
+   },
+   {
+    "page": "Theory_of_relativity",
+    "title": "Theory of relativity",
+    "lead": "The theory of relativity comprises two physics theories by Albert Einstein: special relativity and general relativity, proposed and published in 1905 and 1915, respectively. Special relativity…",
+    "image": null,
+    "size": 37759,
+    "pieces": 1
+   },
+   {
+    "page": "Quantum_mechanics",
+    "title": "Quantum mechanics",
+    "lead": "Quantum mechanics, also known as quantum physics, is the fundamental physical theory that describes the behavior of matter and of light; the behaviors it models typically occur at and below the scale…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hydrogen_Density_Plots.png",
+    "size": 709208,
+    "pieces": 2
+   },
+   {
+    "page": "Atom",
+    "title": "Atom",
+    "lead": "Atoms are the basic particles of the chemical elements and the fundamental building blocks of matter. An atom consists of a nucleus of protons and generally neutrons, surrounded by an…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Daltons_symbols.gif",
+    "size": 264259,
+    "pieces": 1
+   },
+   {
+    "page": "Periodic_table",
+    "title": "Periodic table",
+    "lead": "The periodic table, also known as the periodic table of the elements, is an ordered arrangement of the chemical elements into rows (\"periods\") and columns (\"groups\"). Elements in the same group tend…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Atomic-orbital-clouds_spdf_m0.png",
+    "size": 886362,
+    "pieces": 3
+   },
+   {
+    "page": "DNA",
+    "title": "DNA",
+    "lead": "Deoxyribonucleic acid (; DNA) is a polymer composed of two polynucleotide chains that coil around each other in a double helical structure. DNA carries genetic instructions for the development…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/DNA_Structure%2BKey%2BLabelled.pn_NoBB.png",
+    "size": 1566257,
+    "pieces": 5
+   },
+   {
+    "page": "Evolution",
+    "title": "Evolution",
+    "lead": "Evolution is the change in the heritable characteristics of biological populations over successive generations. It happens when individuals in a population vary in their genetic characteristics and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Darwin_Tree_1837.png",
+    "size": 464246,
+    "pieces": 2
+   },
+   {
+    "page": "Photosynthesis",
+    "title": "Photosynthesis",
+    "lead": "Photosynthesis is a system of biological processes by which photopigment-bearing autotrophic organisms, such as most plants, algae and cyanobacteria, convert light energy—typically from sunlight—into…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Seawifs_global_biosphere.jpg",
+    "size": 372138,
+    "pieces": 1
+   },
+   {
+    "page": "Gravity",
+    "title": "Gravity",
+    "lead": "In physics, gravity (from Latin gravitas 'weight'), also known as gravitation or a gravitational interaction, is a fundamental interaction, which may be described as the force that draws material…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/UGC_1810_and_UGC_1813_in_Arp_273_(captured_by_the_Hubble_Space_Telescope).jpg",
+    "size": 942605,
+    "pieces": 3
+   },
+   {
+    "page": "Electricity",
+    "title": "Electricity",
+    "lead": "Electricity is physical phenomena associated with the presence and motion of electrically charged matter. Electricity is related to magnetism, both being part of the phenomenon of electromagnetism…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/London_MMB_»1E6_Lightning.jpg",
+    "size": 203229,
+    "pieces": 1
+   },
+   {
+    "page": "Light",
+    "title": "Light",
+    "lead": "Light, visible light, or visible radiation is electromagnetic radiation that can be perceived by the human eye. Visible light spans the visible spectrum and is usually defined as having wavelengths…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Prism_flat_rainbow_(cropped).jpg",
+    "size": 96942,
+    "pieces": 1
+   },
+   {
+    "page": "Mathematics",
+    "title": "Mathematics",
+    "lead": "Mathematics is a field of knowledge concerned with abstract concepts such as numbers, geometric shapes, sets, functions, and probabilities. It uses logical reasoning and proof to study and establish…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Woman_teaching_geometry.jpg",
+    "size": 343410,
+    "pieces": 1
+   },
+   {
+    "page": "Pi",
+    "title": "Pi",
+    "lead": "The number π is a mathematical constant, approximately equal to 3.14159, that is the ratio of a circle's circumference to its diameter. It appears in many formulae across mathematics and physics, and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pi-unrolled-720.gif",
+    "size": 547770,
+    "pieces": 2
+   },
+   {
+    "page": "Prime_number",
+    "title": "Prime number",
+    "lead": "A prime number (or a prime) is a natural number greater than 1 that is not a product of two smaller natural numbers. A natural number greater than 1 that is not prime is called a composite number.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Rhind_Mathematical_Papyrus.jpg",
+    "size": 583242,
+    "pieces": 2
+   },
+   {
+    "page": "Euclidean_geometry",
+    "title": "Euclidean geometry",
+    "lead": "Euclidean geometry is a mathematical system attributed to Euclid, an ancient Greek mathematician, which he described in his textbook on geometry, Elements. Euclid's approach consists in assuming a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/PSM_V78_D568_Euclid_postulate_of_two_parallel_lines.png",
+    "size": 1862975,
+    "pieces": 5
+   },
+   {
+    "page": "Calculus",
+    "title": "Calculus",
+    "lead": "Calculus is the branch of mathematics that studies continuous change, and is the principal precursor of modern mathematical analysis. Originally called infinitesimal calculus or the calculus of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Riemann_integral_regular.gif",
+    "size": 154788,
+    "pieces": 1
+   },
+   {
+    "page": "Water",
+    "title": "Water",
+    "lead": "Water is an inorganic compound with the chemical formula H2O. It is a transparent, tasteless, odorless, and nearly colorless chemical substance. It is the main constituent of Earth's streams, lakes…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Water_drop_001.jpg",
+    "size": 524854,
+    "pieces": 2
+   },
+   {
+    "page": "Oxygen",
+    "title": "Oxygen",
+    "lead": "Oxygen is a chemical element; it has the symbol O and its atomic number is 8. It is a member of the chalcogen group in the periodic table. It is highly reactive, a nonmetal, and a potent oxidizing…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Liquid_oxygen_in_a_beaker_(cropped_and_retouched).jpg",
+    "size": 272899,
+    "pieces": 1
+   },
+   {
+    "page": "Gold",
+    "title": "Gold",
+    "lead": "Gold is a chemical element; its chemical symbol is Au (from Latin aurum) and atomic number 79. In its pure form, it is a bright-metallic-yellow, dense, soft, malleable, and ductile metal. Chemically…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Gold-crystals.jpg",
+    "size": 309040,
+    "pieces": 1
+   },
+   {
+    "page": "Carbon",
+    "title": "Carbon",
+    "lead": "Carbon (from Latin carbo 'coal') is a chemical element; it has symbol C and atomic number 6. It is nonmetallic and tetravalent—meaning that its atoms are able to form up to four covalent bonds due to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Graphite-and-diamond-with-scale.jpg",
+    "size": 400047,
+    "pieces": 2
+   },
+   {
+    "page": "Radioactive_decay",
+    "title": "Radioactive decay",
+    "lead": "Radioactive decay (also known as nuclear decay, radioactivity, radioactive disintegration, or nuclear disintegration) is the process by which an unstable atomic nucleus loses energy by radiation. A…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pierre_and_Marie_Curie.jpg",
+    "size": 279525,
+    "pieces": 1
+   },
+   {
+    "page": "Higgs_boson",
+    "title": "Higgs boson",
+    "lead": "The Higgs boson, sometimes called the Higgs particle, is an elementary particle in the Standard Model of particle physics produced by the quantum excitation of the Higgs field, one of the fields in…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Candidate_Higgs_Events_in_ATLAS_and_CMS.png",
+    "size": 327791,
+    "pieces": 1
+   },
+   {
+    "page": "Scientific_method",
+    "title": "Scientific method",
+    "lead": "The scientific method is an empirical method for acquiring knowledge through careful observation, rigorous skepticism, hypothesis testing, and experimental validation. Developed from ancient and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/PositronDiscovery.png",
+    "size": 170029,
+    "pieces": 1
+   },
+   {
+    "page": "CRISPR",
+    "title": "CRISPR",
+    "lead": "CRISPR is a family of DNA sequences found in the genomes of prokaryotic organisms (bacteria and archaea). Each sequence within an individual prokaryotic CRISPR is derived from a DNA fragment of a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/4QYZ.png",
+    "size": 167943,
+    "pieces": 1
+   },
+   {
+    "page": "Thermodynamics",
+    "title": "Thermodynamics",
+    "lead": "Thermodynamics is a branch of physics that deals with heat, work, and temperature, and their relation to energy, entropy, and the physical properties of matter and radiation. The behavior of these…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Eight_founding_schools.png",
+    "size": 60751,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "space",
+  "articles": [
+   {
+    "page": "Solar_System",
+    "title": "Solar System",
+    "lead": "The Solar System is the gravitationally bound system of the Sun and the masses that orbit it, most prominently its eight planets, of which Earth is one. The Solar System is an isolated single-star…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Solar_System_True_Color_EN.png",
+    "size": 728227,
+    "pieces": 2
+   },
+   {
+    "page": "Sun",
+    "title": "Sun",
+    "lead": "The Sun is the star located at the centre of the Solar System. It is a massive sphere of hot plasma, heated to incandescence by nuclear fusion reactions in its core, radiating the energy from its…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Sun_in_white_light.jpg",
+    "size": 391414,
+    "pieces": 2
+   },
+   {
+    "page": "Moon",
+    "title": "Moon",
+    "lead": "The Moon is the only natural satellite of Earth. It orbits Earth in an elliptical path with distances varying between 356,400 km (221,500 mi) (perigee) to 406,700 km (252,700 mi) (apogee). It…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/FullMoon2010.jpg",
+    "size": 1136595,
+    "pieces": 3
+   },
+   {
+    "page": "Earth",
+    "title": "Earth",
+    "lead": "Earth is the third planet from the Sun and the only astronomical object known to harbor life. This is made possible by Earth being an ocean world, the only one in the Solar System sustaining liquid…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Meteosat-12-fci-march-equinox-2025-noon.jpg",
+    "size": 1167613,
+    "pieces": 4
+   },
+   {
+    "page": "Mars",
+    "title": "Mars",
+    "lead": "Mars is the fourth planet from the Sun. It is also known as the \"Red Planet\", for its orange-red appearance. Mars is a desert-like rocky planet with a tenuous atmosphere that is primarily carbon…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mars_-_August_30_2021_-_Flickr_-_Kevin_M._Gill.png",
+    "size": 1365974,
+    "pieces": 4
+   },
+   {
+    "page": "Jupiter",
+    "title": "Jupiter",
+    "lead": "Jupiter is the fifth planet from the Sun, and the largest in the Solar System. It is a gas giant with a mass nearly 2.5 times that of all the other planets in the Solar System combined and slightly…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Jupiter_OPAL_2024.png",
+    "size": 516158,
+    "pieces": 2
+   },
+   {
+    "page": "Saturn",
+    "title": "Saturn",
+    "lead": "Saturn is the sixth planet from the Sun, and is the second largest planet in the Solar System, after Jupiter. It is a gas giant, with an average radius of about 9 times that of Earth. It has an…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png",
+    "size": 453740,
+    "pieces": 2
+   },
+   {
+    "page": "Venus",
+    "title": "Venus",
+    "lead": "Venus is the second planet from the Sun. Similar in size and mass to Earth, Venus has no liquid water, and its atmosphere is far thicker and denser than that of any other rocky body in the Solar…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Venus_Mariner_10_true_color.png",
+    "size": 666051,
+    "pieces": 2
+   },
+   {
+    "page": "Pluto",
+    "title": "Pluto",
+    "lead": "Pluto (minor-planet number 134340) is a dwarf planet in the Kuiper belt, a ring of bodies beyond the orbit of Neptune. It is the ninth-largest and tenth-most-massive known object to directly orbit…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pluto_in_True_Color_-_High-Res.png",
+    "size": 3651713,
+    "pieces": 10
+   },
+   {
+    "page": "Milky_Way",
+    "title": "Milky Way",
+    "lead": "The Milky Way or Milky Way Galaxy, or simply the Galaxy, is the galaxy that includes the Solar System, with the name describing the galaxy's appearance from Earth: a hazy band of light seen in the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/ESO-VLT-Laser-phot-33a-07.jpg",
+    "size": 325606,
+    "pieces": 1
+   },
+   {
+    "page": "Black_hole",
+    "title": "Black hole",
+    "lead": "A black hole is an astronomical body so compact that its gravity prevents anything, including light, from escaping. Albert Einstein's theory of general relativity, which describes gravitation as the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Black_hole_-_Messier_87_crop_max_res.jpg",
+    "size": 268054,
+    "pieces": 1
+   },
+   {
+    "page": "Big_Bang",
+    "title": "Big Bang",
+    "lead": "The Big Bang is a physical theory that describes how the universe expanded from an early state of high density and temperature. Various cosmological models based on the Big Bang concept explain a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/CMB_Timeline300_no_WMAP.jpg",
+    "size": 301453,
+    "pieces": 1
+   },
+   {
+    "page": "Universe",
+    "title": "Universe",
+    "lead": "The universe comprises all of existence: all forms of matter and energy in space and time, and the structures they form, from subatomic particles to entire galactic filaments. Since the early 20th…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hubble_ultra_deep_field_high_rez_edit1.jpg",
+    "size": 690142,
+    "pieces": 2
+   },
+   {
+    "page": "Andromeda_Galaxy",
+    "title": "Andromeda Galaxy",
+    "lead": "The Andromeda Galaxy is a barred spiral galaxy and is the nearest major galaxy to the Milky Way. It was originally named the Andromeda Nebula and is cataloged as Messier 31, M31, and NGC 224.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/M31-Andromede-16-09-2023-Hamois.jpg",
+    "size": 221469,
+    "pieces": 1
+   },
+   {
+    "page": "Supernova",
+    "title": "Supernova",
+    "lead": "A supernova (pl.: supernovae) is a powerful and luminous explosion of a star. A supernova occurs during the last evolutionary stages of a massive star, or when a white dwarf undergoes runaway nuclear…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/SN1994D.jpg",
+    "size": 515706,
+    "pieces": 2
+   },
+   {
+    "page": "Neutron_star",
+    "title": "Neutron star",
+    "lead": "A neutron star is the gravitationally collapsed core of a massive supergiant star. It results from the supernova explosion of a massive star—combined with gravitational collapse—that compresses the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Moving_heart_of_the_Crab_Nebula.jpg",
+    "size": 192309,
+    "pieces": 1
+   },
+   {
+    "page": "Halley's_Comet",
+    "title": "Halley's Comet",
+    "lead": "Halley's Comet is the only known short-period comet that is consistently visible to the naked eye from Earth, appearing roughly every 74–79 years. It last appeared in the inner parts of the Solar…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Lspn_comet_halley.jpg",
+    "size": 1012954,
+    "pieces": 3
+   },
+   {
+    "page": "Solar_eclipse",
+    "title": "Solar eclipse",
+    "lead": "A solar eclipse occurs when the Moon passes between Earth and the Sun, thereby obscuring the view of the Sun from a small part of Earth, totally or partially. Such an alignment occurs approximately…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Solar_eclipse_1999_4.jpg",
+    "size": 642587,
+    "pieces": 2
+   },
+   {
+    "page": "Apollo_11",
+    "title": "Apollo 11",
+    "lead": "Apollo 11 (July 16–24, 1969) was the American spaceflight that first landed humans on the Moon, and the fifth crewed mission of NASA's Apollo program. The mission was crewed by Commander Neil…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/A_Man_on_the_Moon%2C_AS11-40-5903_(cropped).jpg",
+    "size": 451801,
+    "pieces": 2
+   },
+   {
+    "page": "International_Space_Station",
+    "title": "International Space Station",
+    "lead": "The International Space Station (ISS) is a space station in low Earth orbit (LEO). It is the product of the International Space Station program and is operated by five partner space agencies: NASA…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg",
+    "size": 1058097,
+    "pieces": 3
+   },
+   {
+    "page": "Hubble_Space_Telescope",
+    "title": "Hubble Space Telescope",
+    "lead": "The Hubble Space Telescope (HST or Hubble) is a space telescope that was launched into low Earth orbit in 1990 on STS-31 and remains in operation. It is regarded as one of the largest and most…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hubble_2009_close-up_2.jpg",
+    "size": 939935,
+    "pieces": 3
+   },
+   {
+    "page": "James_Webb_Space_Telescope",
+    "title": "James Webb Space Telescope",
+    "lead": "The James Webb Space Telescope (JWST) is a space telescope designed to conduct infrared astronomy. It is the largest telescope in space, and is equipped with high-resolution and high-sensitivity…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/JWST_spacecraft_model_3.png",
+    "size": 2246176,
+    "pieces": 6
+   },
+   {
+    "page": "Voyager_1",
+    "title": "Voyager 1",
+    "lead": "Voyager 1 is a space probe launched by NASA on September 5, 1977, as part of the Voyager program, to study the outer Solar System and the interstellar space beyond the Sun's heliosphere. At a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Voyager_spacecraft_model.png",
+    "size": 3136566,
+    "pieces": 9
+   },
+   {
+    "page": "Curiosity_(rover)",
+    "title": "Curiosity (rover)",
+    "lead": "Curiosity is a Mars rover that is exploring Gale crater and Mount Sharp on Mars as part of NASA's Mars Science Laboratory (MSL) mission. Launched in 2011 and landed the following year, the car-sized…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Curiosity_Self-Portrait_at_'Big_Sky'_Drilling_Site.jpg",
+    "size": 412717,
+    "pieces": 2
+   },
+   {
+    "page": "Exoplanet",
+    "title": "Exoplanet",
+    "lead": "An exoplanet or extrasolar planet is a planet outside the Solar System. The first confirmed detection of an exoplanet was in 1992 around a pulsar, and the first detection around a main-sequence star…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hr8799_orbit_hd.gif",
+    "size": 687839,
+    "pieces": 2
+   },
+   {
+    "page": "Aurora",
+    "title": "Aurora",
+    "lead": "An aurora (pl. aurorae or auroras) is a natural light in Earth's upper atmosphere caused by charged particles from the Sun colliding with atoms and molecules in the atmosphere. These collisions…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Aurora_borealis_over_Eielson_Air_Force_Base%2C_Alaska.jpg",
+    "size": 438987,
+    "pieces": 2
+   }
+  ]
+ },
+ {
+  "name": "earth and nature",
+  "articles": [
+   {
+    "page": "Mount_Everest",
+    "title": "Mount Everest",
+    "lead": "Mount Everest is the highest mountain on Earth above sea level. It lies in the Mahalangur Himal sub-range of the Himalayas and marks part of the China–Nepal border at its summit. Its height was most…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg",
+    "size": 843232,
+    "pieces": 3
+   },
+   {
+    "page": "Amazon_rainforest",
+    "title": "Amazon rainforest",
+    "lead": "The Amazon rainforest, also called the Amazon jungle, Amazonia, or simply the Amazon, is a moist broadleaf tropical rainforest in the Amazon biome that covers most of the Amazon basin of South…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Amazon17_(5641020319).jpg",
+    "size": 663390,
+    "pieces": 2
+   },
+   {
+    "page": "Sahara",
+    "title": "Sahara",
+    "lead": "The Sahara is a desert spanning North Africa. With an area of 9,200,000 square kilometres (3,600,000 sq mi), it is the largest hot desert in the world and the third-largest desert overall, smaller…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sahara_real_color.jpg",
+    "size": 349416,
+    "pieces": 1
+   },
+   {
+    "page": "Great_Barrier_Reef",
+    "title": "Great Barrier Reef",
+    "lead": "The Great Barrier Reef is the world's largest coral reef system, composed of over 2,900 individual reefs and 900 islands stretching for over 2,300 kilometres (1,400 mi) over an area of approximately…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg",
+    "size": 213050,
+    "pieces": 1
+   },
+   {
+    "page": "Grand_Canyon",
+    "title": "Grand Canyon",
+    "lead": "The Grand Canyon is a steep-sided canyon carved by the Colorado River in Arizona, United States. The Grand Canyon is 277 miles (446 km) long, up to 18 miles (29 km) wide and attains a depth of over a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Canyon_River_Tree_(165872763).jpeg",
+    "size": 392372,
+    "pieces": 2
+   },
+   {
+    "page": "Antarctica",
+    "title": "Antarctica",
+    "lead": "Antarctica is Earth's southernmost and least-populated continent. Situated almost entirely south of the Antarctic Circle and surrounded by the Southern Ocean (also known as the Antarctic Ocean), it…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/1657_map_Polus_Antarcticus.jpg",
+    "size": 650583,
+    "pieces": 2
+   },
+   {
+    "page": "Pacific_Ocean",
+    "title": "Pacific Ocean",
+    "lead": "The Pacific Ocean is the largest and deepest of Earth's five oceanic divisions. It stretches from the Arctic Ocean in the north to the Southern Ocean, or, depending on the definition, to Antarctica…",
+    "image": "_assets_/0c70a452f799bfe840676ee341124611/Pacific_Ocean_-_en.png",
+    "size": 454690,
+    "pieces": 2
+   },
+   {
+    "page": "Volcano",
+    "title": "Volcano",
+    "lead": "A volcano is a vent or fissure in the crust of a planetary-mass object that allows hot lava, volcanic ash, and gases to escape from a magma chamber below the surface. On Earth, volcanoes are most…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Augustine_volcano_Jan_24_2006_-_Cyrus_Read.jpg",
+    "size": 645688,
+    "pieces": 2
+   },
+   {
+    "page": "Earthquake",
+    "title": "Earthquake",
+    "lead": "An earthquake, also called a quake, tremor, or temblor, is the shaking of the Earth's surface resulting from a sudden release of energy in the lithosphere that creates seismic waves. Earthquakes can…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Quake_epicenters_1963-98.png",
+    "size": 381232,
+    "pieces": 1
+   },
+   {
+    "page": "Tsunami",
+    "title": "Tsunami",
+    "lead": "A tsunami (/(t)suːˈnɑːmi, (t)sʊˈ-/ (t)soo-NAH-mee, (t)suu-; from Japanese: 津波, lit. 'harbour wave', pronounced [tsɯnami]) is a series of waves in a water body caused by the displacement of a large…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/2004-tsunami.jpg",
+    "size": 883737,
+    "pieces": 3
+   },
+   {
+    "page": "Tropical_cyclone",
+    "title": "Tropical cyclone",
+    "lead": "A tropical cyclone is a rapidly rotating storm system with a low-pressure area, a closed low-level atmospheric circulation, strong winds, and a spiral arrangement of thunderstorms that produce heavy…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Dramatic_Views_of_Hurricane_Florence_from_the_International_Space_Station_From_9_12_(42828603210)_(cropped).jpg",
+    "size": 283145,
+    "pieces": 1
+   },
+   {
+    "page": "Lightning",
+    "title": "Lightning",
+    "lead": "Lightning is a natural phenomenon consisting of electrostatic discharges occurring through the atmosphere between two electrically charged regions. One or both regions are within the atmosphere, with…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
+    "size": 480291,
+    "pieces": 2
+   },
+   {
+    "page": "Glacier",
+    "title": "Glacier",
+    "lead": "A glacier is a persistent body of natural ice, a form of rock, that is constantly moving under its own weight. A glacier forms where the accumulation of snow exceeds its ablation over many years…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Geikie_Plateau_Glacier.JPG",
+    "size": 364513,
+    "pieces": 1
+   },
+   {
+    "page": "Climate_change",
+    "title": "Climate change",
+    "lead": "Present-day climate change includes both global warming—the ongoing increase in global average temperature—and its wider effects on Earth's climate system. In a broader sense, climate change also…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bobcat_Fire%2C_Los_Angeles%2C_San_Gabriel_Mountains.jpg",
+    "size": 655698,
+    "pieces": 2
+   },
+   {
+    "page": "Plate_tectonics",
+    "title": "Plate tectonics",
+    "lead": "Plate tectonics (from Latin tectonicus, from Ancient Greek τεκτονικός (tektonikós) 'pertaining to building') is the scientific theory that Earth's lithosphere comprises a number of large tectonic…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Earth_cutaway.png",
+    "size": 261328,
+    "pieces": 1
+   },
+   {
+    "page": "Yellowstone_National_Park",
+    "title": "Yellowstone National Park",
+    "lead": "Yellowstone National Park is a national park of the United States located mainly in the northwest corner of the state of Wyoming, with small portions extending into Montana and Idaho. The park is…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Grand_Canyon_of_the_Yellowstone_Lower_Falls_(95819p).jpg",
+    "size": 555930,
+    "pieces": 2
+   },
+   {
+    "page": "Niagara_Falls",
+    "title": "Niagara Falls",
+    "lead": "Niagara Falls is a group of three waterfalls at the southern end of Niagara Gorge, spanning the border between the Canadian province of Ontario and the U.S. state of New York. The largest of the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/3Falls_Niagara.jpg",
+    "size": 423417,
+    "pieces": 2
+   },
+   {
+    "page": "Dead_Sea",
+    "title": "Dead Sea",
+    "lead": "The Dead Sea (Arabic: اَلْبَحْر الْمَيِّت, romanized: al-Baḥr al-Mayyit; or اَلْبَحْر الْمَيْت, al-Baḥr al-Mayt; Hebrew: יַם הַמֶּלַח, romanized: Yam hamMelaḥ), also known by other names, is a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Dead_Sea_beach_00.JPG",
+    "size": 342963,
+    "pieces": 1
+   },
+   {
+    "page": "Mariana_Trench",
+    "title": "Mariana Trench",
+    "lead": "The Mariana Trench is the deepest oceanic trench on Earth, located in the western Pacific Ocean, about 200 kilometers (124 mi) east of the Mariana Islands. It is crescent-shaped and measures about…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Marianatrenchmap.png",
+    "size": 144757,
+    "pieces": 1
+   },
+   {
+    "page": "Nile",
+    "title": "Nile",
+    "lead": "The Nile is a major north-flowing river in northeast Africa which empties into the Mediterranean Sea. At 7,088 kilometers (4,404 mi) long, it is the longest river in the world, although the volume of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Beautiful_nature_along_Nile_River_01.jpg",
+    "size": 564915,
+    "pieces": 2
+   },
+   {
+    "page": "Tree",
+    "title": "Tree",
+    "lead": "In botany, a tree is a perennial plant with an elongated stem, or trunk, usually supporting branches and leaves. In some usages, the definition of a tree may be narrower, e.g., including only woody…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Usamljeni_jasen_-_panoramio_(cropped).jpg",
+    "size": 509661,
+    "pieces": 2
+   },
+   {
+    "page": "Orchid",
+    "title": "Orchid",
+    "lead": "Orchids are plants that belong to the family Orchidaceae, a diverse and widespread group of flowering plants with blooms that are often colourful and fragrant. Orchids are cosmopolitan plants, living…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Plant_Orchid_Cymbidium_aloifolium_P1110661_05_-_cropped.jpg",
+    "size": 283409,
+    "pieces": 1
+   },
+   {
+    "page": "Mushroom",
+    "title": "Mushroom",
+    "lead": "A mushroom is the fleshy, spore-bearing fruiting body of a fungus, typically produced above ground on soil or another food source. A toadstool generally refers to a poisonous mushroom.",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sparrige_Schüppling_(Pholiota_squarrosa).jpg",
+    "size": 252243,
+    "pieces": 1
+   },
+   {
+    "page": "Sequoiadendron_giganteum",
+    "title": "Sequoiadendron giganteum",
+    "lead": "Sequoiadendron giganteum (also known as the giant sequoia, giant redwood, Sierra redwood or Wellingtonia) is a species of coniferous tree, classified in the family Cupressaceae in the subfamily…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Grizzly_Giant_Mariposa_Grove.jpg",
+    "size": 331194,
+    "pieces": 1
+   },
+   {
+    "page": "Coral_reef",
+    "title": "Coral reef",
+    "lead": "A coral reef is an underwater ecosystem characterized by reef-building corals. Reefs are formed of colonies of coral polyps held together by calcium carbonate. Most coral reefs are built from stony…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Blue_Linckia_Starfish.JPG",
+    "size": 2948592,
+    "pieces": 8
+   },
+   {
+    "page": "Cloud",
+    "title": "Cloud",
+    "lead": "In meteorology, a cloud is an aerosol consisting of a visible mass of miniature liquid droplets, ice crystals, or other particles, suspended in the atmosphere of a planetary body or similar space.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/ISS-40_Thunderheads_near_Borneo.jpg",
+    "size": 239635,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "countries and cities",
+  "articles": [
+   {
+    "page": "London",
+    "title": "London",
+    "lead": "London is the capital and largest city of England and the United Kingdom, with a population of 9.14 million people in 2025. Its wider metropolitan area is the largest in Western Europe, with a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/London_Skyline_(125508655).jpeg",
+    "size": 1105521,
+    "pieces": 3
+   },
+   {
+    "page": "New_York_City",
+    "title": "New York City",
+    "lead": "New York, often called New York City (NYC), is the most populous city in the United States. It is located at the southern tip of New York State on New York Harbor, one of the world's largest natural…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_(cropped).jpg",
+    "size": 1202425,
+    "pieces": 4
+   },
+   {
+    "page": "Paris",
+    "title": "Paris",
+    "lead": "Paris is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4 km2 (40.7 sq mi), as of January 2026, and a metropolitan population of 13.3…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_août_2014_(2).jpg",
+    "size": 1146415,
+    "pieces": 3
+   },
+   {
+    "page": "Tokyo",
+    "title": "Tokyo",
+    "lead": "Tokyo, officially the Tokyo Metropolis, is the capital and most populous city of Japan. The population of the city proper was over 14 million as of 2023. The Greater Tokyo Area, which includes Tokyo…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Skyscrapers_of_Shinjuku_2009_January.jpg",
+    "size": 1086576,
+    "pieces": 3
+   },
+   {
+    "page": "Berlin",
+    "title": "Berlin",
+    "lead": "Berlin is the capital and largest city of Germany. With 3.8 million inhabitants, it has the highest population within its city limits of any city in the European Union (EU). The metropolis is also…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Museumsinsel_Berlin_Juli_2021_1_(cropped)_b.jpg",
+    "size": 960672,
+    "pieces": 3
+   },
+   {
+    "page": "Rome",
+    "title": "Rome",
+    "lead": "Rome is the capital and largest city of Italy. It is also the administrative centre of the Lazio region and of the Metropolitan City of Rome. A special municipality named Roma Capitale with a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Rome_skyline_panorama.jpg",
+    "size": 1040707,
+    "pieces": 3
+   },
+   {
+    "page": "Istanbul",
+    "title": "Istanbul",
+    "lead": "Istanbul, historically known as Constantinople, is the largest city in Turkey, housing the country's economic, cultural, and historical center. It has a population of over 15 million, being home to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
+    "size": 1208658,
+    "pieces": 4
+   },
+   {
+    "page": "Cairo",
+    "title": "Cairo",
+    "lead": "Cairo is the capital and largest city of Egypt and the Cairo Governorate. It is home to more than 9.8 million people. The city is also part of the largest urban agglomeration in Africa, the Arab…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Cairo_From_Tower_(cropped).jpg",
+    "size": 679410,
+    "pieces": 2
+   },
+   {
+    "page": "Sydney",
+    "title": "Sydney",
+    "lead": "Sydney is the capital of the state of New South Wales and the largest city in Australia. The urban area surrounds Sydney Harbour and extends about 60 kilometres (37 mi) from the Pacific Ocean in the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg",
+    "size": 905276,
+    "pieces": 3
+   },
+   {
+    "page": "Rio_de_Janeiro",
+    "title": "Rio de Janeiro",
+    "lead": "Rio de Janeiro (/ˈriːoʊ də dʒəˈnɪəroʊ/ REE-oh də jə-NEER-oh, American English: /ˈriːoʊ deɪ ʒəˈnɛəroʊ/ REE-oh day zhə-NAIR-oh; Brazilian Portuguese: [ˈʁi.u d(ʒi) ʒɐˈne(j)ɾu]), also known simply as…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Cidade_Maravilhosa.jpg",
+    "size": 1230151,
+    "pieces": 4
+   },
+   {
+    "page": "Mumbai",
+    "title": "Mumbai",
+    "lead": "Mumbai, also known as Bombay, is the capital city of the Indian state of Maharashtra and the financial capital of India. Located on the Konkan coast along the west coast of India, it has a deep…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Coastal_Road%2C_Mumbai%2C_November_2025_(cropped).jpg",
+    "size": 714967,
+    "pieces": 2
+   },
+   {
+    "page": "Singapore",
+    "title": "Singapore",
+    "lead": "Singapore, officially the Republic of Singapore, is an island country and city-state in Southeast Asia. Its territory comprises a main island, over 60 satellite islands and islets, and one outlying…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Letter_from_William_Farquhar_to_Sultan_Muhammad_Kanzul_Alam%2C_the_Sultan_of_Brunei%2C_dated_28_November_1819.jpg",
+    "size": 591186,
+    "pieces": 2
+   },
+   {
+    "page": "Venice",
+    "title": "Venice",
+    "lead": "Venice is a coastal city in northeastern Italy and the capital of the region of Veneto, as well as the Metropolitan City of Venice. It is built on a group of 126 islands that are separated by…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Venezia_aerial_view.jpg",
+    "size": 1105570,
+    "pieces": 3
+   },
+   {
+    "page": "Kyoto",
+    "title": "Kyoto",
+    "lead": "Kyoto, officially Kyoto City (京都市, Kyōto-shi; [kʲoːtoꜜɕi],), is the capital city of Kyoto Prefecture in the Kansai region of Japan's largest and most populous island of Honshu. As of 2020, the city…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg",
+    "size": 541670,
+    "pieces": 2
+   },
+   {
+    "page": "Mexico_City",
+    "title": "Mexico City",
+    "lead": "Mexico City (often shortened as CDMX) is the capital and largest city of Mexico, as well as the most populous city in North America. It is one of the world's leading cultural and financial centers…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sobrevuelos_CDMX_HJ2A4913_(25514321687)_(cropped).jpg",
+    "size": 954541,
+    "pieces": 3
+   },
+   {
+    "page": "Cape_Town",
+    "title": "Cape Town",
+    "lead": "Cape Town is the legislative capital of South Africa. It is the country's oldest city and the seat of the Parliament of South Africa. Cape Town is the capital and largest city of the Western Cape…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Cape_Town_City_DSC_3621_(cropped).jpg",
+    "size": 917000,
+    "pieces": 3
+   },
+   {
+    "page": "Germany",
+    "title": "Germany",
+    "lead": "Germany, officially the Federal Republic of Germany, is a country in Western and Central Europe. It lies between the Baltic Sea and the North Sea to the north with the Alps to the south. It consists…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Trier_012.JPG",
+    "size": 493122,
+    "pieces": 2
+   },
+   {
+    "page": "Japan",
+    "title": "Japan",
+    "lead": "Japan is an island country in East Asia. Located in the Pacific Ocean off the northeast coast of the Asian mainland, it is bordered to the west by the Sea of Japan, the Sea of Okhotsk in the north…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Emperor_Jimmu.jpg",
+    "size": 515928,
+    "pieces": 2
+   },
+   {
+    "page": "Brazil",
+    "title": "Brazil",
+    "lead": "Brazil, officially the Federative Republic of Brazil, is the largest country in South America, the world's fifth-largest country by area, and the seventh-largest country by population, with over 214…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pinturas_Rupestres_-_Serra_da_Capivara_I.jpg",
+    "size": 744031,
+    "pieces": 2
+   },
+   {
+    "page": "India",
+    "title": "India",
+    "lead": "India, officially the Republic of India, is a country in South Asia. It is the world's seventh-largest country by area and its most populous. Bounded by the Indian Ocean on the south, the Arabian Sea…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Battle_at_Lanka%2C_Ramayana%2C_Udaipur%2C_1649-53.jpg",
+    "size": 1066248,
+    "pieces": 3
+   },
+   {
+    "page": "Iceland",
+    "title": "Iceland",
+    "lead": "Iceland is a Nordic island country between the Arctic Ocean and the North Atlantic Ocean, located on the Mid-Atlantic Ridge between Europe and North America. It is Europe's westernmost and most…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Norsemen_Landing_in_Iceland.jpg",
+    "size": 565738,
+    "pieces": 2
+   },
+   {
+    "page": "Switzerland",
+    "title": "Switzerland",
+    "lead": "Switzerland, officially the Swiss Confederation, is a landlocked country located at the intersection of Central, Western, and Southern Europe. It is bordered by Germany to the north, France to the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Theater_Kaiseraugst.jpg",
+    "size": 625981,
+    "pieces": 2
+   },
+   {
+    "page": "Egypt",
+    "title": "Egypt",
+    "lead": "Egypt, officially the Arab Republic of Egypt, is a country spanning the northeast corner of Africa and southwest corner of Asia via the Sinai Peninsula. It is bordered by the Mediterranean Sea to the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Predynastic_collage.png",
+    "size": 902585,
+    "pieces": 3
+   },
+   {
+    "page": "Greece",
+    "title": "Greece",
+    "lead": "Greece, officially the Hellenic Republic, is a country located mostly on the Balkan peninsula of Southeastern Europe, with thousands of islands extending geographically to Asia Minor. It has a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Entrance_to_the_treasure_of_Atreus.jpg",
+    "size": 849509,
+    "pieces": 3
+   },
+   {
+    "page": "Kenya",
+    "title": "Kenya",
+    "lead": "Kenya, officially the Republic of Kenya, is a country located in East Africa. With an estimated population of more than 54.2 million as of mid-2026, it is the 26th-most populous country in the world…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Turkana_Boy.jpg",
+    "size": 598549,
+    "pieces": 2
+   },
+   {
+    "page": "New_Zealand",
+    "title": "New Zealand",
+    "lead": "New Zealand is an island country in the southwestern Pacific Ocean. It comprises two main landmasses—the North Island (Te Ika-a-Māui) and the South Island (Te Waipounamu)—and over 700 smaller…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Nova_Zeelandia_by_Janssonius(134121958).jpg",
+    "size": 578883,
+    "pieces": 2
+   },
+   {
+    "page": "Canada",
+    "title": "Canada",
+    "lead": "Canada is a country in North America. Its ten provinces and three territories extend from the Atlantic Ocean to the Pacific Ocean and northward into the Arctic Ocean, making it the second-largest…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Benjamin_West_005.jpg",
+    "size": 718643,
+    "pieces": 2
+   },
+   {
+    "page": "Norway",
+    "title": "Norway",
+    "lead": "Norway, officially the Kingdom of Norway, is a Nordic country comprising the western and northernmost parts of the Scandinavian Peninsula in Northern Europe, the remote Arctic island Jan Mayen and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Ohthere.jpg",
+    "size": 646725,
+    "pieces": 2
+   },
+   {
+    "page": "Bhutan",
+    "title": "Bhutan",
+    "lead": "Bhutan, officially the Kingdom of Bhutan, is a landlocked country in South Asia, located in the Eastern Himalayas, bordering China's Tibet Autonomous Region to the north and northwest and India to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/lossy-page1-250px-A_map_of_the_countries_between_Constantinople_and_Calcutta_including_Turkey_in_Asia%2C_Persia%2C_Afghanistan_and_Turkestan.tif.jpg",
+    "size": 731056,
+    "pieces": 2
+   },
+   {
+    "page": "Vatican_City",
+    "title": "Vatican City",
+    "lead": "Vatican City, officially the Vatican City State, is a landlocked sovereign city-state in Southern Europe. Ruled by the pope, it is an enclave within the city of Rome, Italy, and serves as the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Vatikanische_Gaerten_Museen_Rom.jpg",
+    "size": 613011,
+    "pieces": 2
+   }
+  ]
+ },
+ {
+  "name": "history",
+  "articles": [
+   {
+    "page": "Ancient_Egypt",
+    "title": "Ancient Egypt",
+    "lead": "Ancient Egypt was a cradle of civilization concentrated along the lower reaches of the Nile River in the eastern part of North Africa. It emerged from prehistoric Egypt around 3150 BC (according to…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Predynastic_collage_(new_version).jpg",
+    "size": 953877,
+    "pieces": 3
+   },
+   {
+    "page": "Ancient_Rome",
+    "title": "Ancient Rome",
+    "lead": "In modern historiography, ancient Rome is the Roman civilisation from the founding of the Italian city of Rome in the 8th century BC to the collapse of the Western Roman Empire in the 5th century AD.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Roman_Republic_Empire_map.gif",
+    "size": 783521,
+    "pieces": 3
+   },
+   {
+    "page": "Ancient_Greece",
+    "title": "Ancient Greece",
+    "lead": "Ancient Greece (Ancient Greek: Ἑλλάς, romanized: Hellás) was an ancient civilization existing from the Greek Dark Ages of the 12th–9th centuries BC to the end of classical antiquity (c. 600 AD)…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Parthenon_(30276156187).jpg",
+    "size": 390883,
+    "pieces": 2
+   },
+   {
+    "page": "Maya_civilization",
+    "title": "Maya civilization",
+    "lead": "The Maya civilization was a Mesoamerican civilization that existed from antiquity to the early modern period. Known by its ancient temples and glyphs (script), the civilization is also noted for its…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mayamap.png",
+    "size": 704386,
+    "pieces": 2
+   },
+   {
+    "page": "Inca_Empire",
+    "title": "Inca Empire",
+    "lead": "The Inca Empire, officially known as the Realm of the Four Parts, was the largest empire in pre-Columbian America. The administrative, political, and military center of the empire was in the city of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tiwanaku1.jpg",
+    "size": 391945,
+    "pieces": 2
+   },
+   {
+    "page": "Mongol_Empire",
+    "title": "Mongol Empire",
+    "lead": "The Mongol Empire was the largest contiguous empire in history. Originating in present-day Mongolia in East Asia, the medieval empire at its height stretched from the Sea of Japan to Eastern Europe…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Expansion_of_the_Mongol_Empire_1206–1294.gif",
+    "size": 618862,
+    "pieces": 2
+   },
+   {
+    "page": "Viking_Age",
+    "title": "Viking Age",
+    "lead": "The Viking Age (about 800–1050 CE) was the period during the Middle Ages when Norsemen, referred to as Vikings, undertook large-scale raiding, colonising, conquest, and trading throughout Europe and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bildsten_från_Smiss%2C_Gotland.jpg",
+    "size": 284146,
+    "pieces": 1
+   },
+   {
+    "page": "Middle_Ages",
+    "title": "Middle Ages",
+    "lead": "In the history of Europe, the Middle Ages or medieval period lasted approximately from the 5th to late 15th centuries, comparable with the post-classical period of global history. The medieval period…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Canterbury_Cathedral%2C_window_nXV_detail_(46220634195).jpg",
+    "size": 692528,
+    "pieces": 2
+   },
+   {
+    "page": "Renaissance",
+    "title": "Renaissance",
+    "lead": "The Renaissance was a European period of history and cultural movement taking place at the end of the Middle Ages and the beginning of the early modern era. It is variously defined as covering the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Da_Vinci_Vitruve_Luc_Viatour.jpg",
+    "size": 445291,
+    "pieces": 2
+   },
+   {
+    "page": "French_Revolution",
+    "title": "French Revolution",
+    "lead": "The French Revolution was a period resulting in the political and societal changes in France that began with the Estates General of 1789 and ended with the Coup of 18 Brumaire on 9 November 1799.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Anonymous_-_Prise_de_la_Bastille.jpg",
+    "size": 531357,
+    "pieces": 2
+   },
+   {
+    "page": "Industrial_Revolution",
+    "title": "Industrial Revolution",
+    "lead": "The Industrial Revolution, sometimes called the First Industrial Revolution in contrast to the subsequent Second Industrial Revolution, was a transitional period of the global economy toward more…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Powerloom_weaving_in_1835.jpg",
+    "size": 541516,
+    "pieces": 2
+   },
+   {
+    "page": "World_War_I",
+    "title": "World War I",
+    "lead": "World War I, or the First World War (28 July 1914 – 11 November 1918), also known as the Great War, was a global conflict between two coalitions: the Allies (or Entente) and the Central Powers. One…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bataille_de_Verdun_1916.jpg",
+    "size": 885007,
+    "pieces": 3
+   },
+   {
+    "page": "World_War_II",
+    "title": "World War II",
+    "lead": "World War II, or the Second World War (1 September 1939 – 2 September 1945), was a global conflict between two coalitions: the Allies and the Axis powers. Nearly all of the world's countries were…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bundesarchiv_Bild_101I-646-5188-17%2C_Flugzeuge_Junkers_Ju_87.jpg",
+    "size": 683357,
+    "pieces": 2
+   },
+   {
+    "page": "The_Holocaust",
+    "title": "The Holocaust",
+    "lead": "The Holocaust, known in Hebrew as the Shoah, was the genocide of European Jews during World War II. From 1941 to 1945, Nazi Germany and its collaborators systematically murdered around six million…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Selection_on_the_ramp_at_Auschwitz-Birkenau%2C_1944_(Auschwitz_Album)_1b.jpg",
+    "size": 413357,
+    "pieces": 2
+   },
+   {
+    "page": "Cold_War",
+    "title": "Cold War",
+    "lead": "The Cold War was a period of international geopolitical rivalry between the United States and the Soviet Union and their respective allies, the capitalist Western Bloc and communist Eastern Bloc. It…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Čížov_(Zaisa)_-_preserved_part_of_Iron_curtain.JPG",
+    "size": 770345,
+    "pieces": 2
+   },
+   {
+    "page": "Fall_of_the_Berlin_Wall",
+    "title": "Fall of the Berlin Wall",
+    "lead": "The fall of the Berlin Wall along with the fall of the inner German border occurred after a Politburo press conference on 9 November 1989 prematurely announced that East Germans could travel without…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/West_and_East_Germans_at_the_Brandenburg_Gate_in_1989.jpg",
+    "size": 176900,
+    "pieces": 1
+   },
+   {
+    "page": "Silk_Road",
+    "title": "Silk Road",
+    "lead": "The Silk Road was a network of Asian trade routes active from the second century BCE until the mid-15th century. Spanning over 6,400 km (4,000 mi) on land, it played a central role in facilitating…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Woven_silk%2C_Western_Han_Dynasty.jpg",
+    "size": 721453,
+    "pieces": 2
+   },
+   {
+    "page": "Black_Death",
+    "title": "Black Death",
+    "lead": "The Black Death was a plague pandemic that occurred in Europe from 1346 to 1353. It was one of the most fatal pandemics in human history, leading to the death of up to 50 million people, around 30%…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Yersinia_pestis_fluorescent.jpeg",
+    "size": 292191,
+    "pieces": 1
+   },
+   {
+    "page": "Titanic",
+    "title": "Titanic",
+    "lead": "RMS Titanic was a British ocean liner that sank in the early hours of 15 April 1912 after striking an iceberg on her maiden voyage from Southampton, England, to New York City. Of the 2,207 passengers…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/RMS_Titanic_3_(cropped_to_ship).jpg",
+    "size": 540125,
+    "pieces": 2
+   },
+   {
+    "page": "Atlantic_slave_trade",
+    "title": "Atlantic slave trade",
+    "lead": "The Atlantic slave trade, also referred to as transatlantic slave trade (or trans-Atlantic slave trade), involved the transportation by slave traders of enslaved African people to the Americas. This…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Slave_Auction_Ad.jpg",
+    "size": 544809,
+    "pieces": 2
+   },
+   {
+    "page": "Declaration_of_the_Rights_of_Man_and_of_the_Citizen",
+    "title": "Declaration of the Rights of Man and of the Citizen",
+    "lead": "The Declaration of the Rights of Man and of the Citizen (French: Déclaration des droits de l'Homme et du citoyen de 1789), set by France's National Constituent Assembly in 1789, is a human and civil…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Declaration_of_the_Rights_of_Man_and_of_the_Citizen_in_1789.jpg",
+    "size": 99056,
+    "pieces": 1
+   },
+   {
+    "page": "Magna_Carta",
+    "title": "Magna Carta",
+    "lead": "Magna Carta (Medieval Latin for \"Great Charter\"), sometimes spelled Magna Charta, is a royal charter of rights sealed by King John of England at Runnymede, near Windsor, on 15 June 1215. First…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Magna_Carta_(British_Library_Cotton_MS_Augustus_II.106).jpg",
+    "size": 654472,
+    "pieces": 2
+   },
+   {
+    "page": "Rosetta_Stone",
+    "title": "Rosetta Stone",
+    "lead": "The Rosetta Stone is a stele of granodiorite inscribed with three versions of a decree issued in 196 BC during the Ptolemaic dynasty of Egypt, on behalf of King Ptolemy V Epiphanes. The top and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Rosetta_Stone.JPG",
+    "size": 312165,
+    "pieces": 1
+   },
+   {
+    "page": "Code_of_Hammurabi",
+    "title": "Code of Hammurabi",
+    "lead": "The Code of Hammurabi is a Babylonian legal text composed c. 1753 BC. It is one of the most recognizable legal texts from the ancient Near East, written in the Old Babylonian dialect of Akkadian…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/P1050763_Louvre_code_Hammurabi_face_rwk.JPG",
+    "size": 258731,
+    "pieces": 1
+   },
+   {
+    "page": "Ottoman_Empire",
+    "title": "Ottoman Empire",
+    "lead": "The Ottoman Empire, also known historically as Turkey or the Turkish Empire, was a state that spanned much of Southeastern Europe, West Asia, and North Africa from the 14th century to the early 20th…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/OttomanEmpire1481.png",
+    "size": 988684,
+    "pieces": 3
+   },
+   {
+    "page": "Byzantine_Empire",
+    "title": "Byzantine Empire",
+    "lead": "The Byzantine Empire, also known as the Eastern Roman Empire, was the continuation of the Eastern part of the Roman Empire centred on Constantinople during late antiquity and the Middle Ages. Having…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Statua_di_Costantino_ai_musei_capitolini.jpg",
+    "size": 728096,
+    "pieces": 2
+   }
+  ]
+ },
+ {
+  "name": "people",
+  "articles": [
+   {
+    "page": "Albert_Einstein",
+    "title": "Albert Einstein",
+    "lead": "Albert Einstein (14 March 1879 – 18 April 1955) was a German-born theoretical physicist best known for developing the theory of relativity. Einstein also made important contributions to quantum…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Albert_Einstein_Head_cleaned.jpg",
+    "size": 470256,
+    "pieces": 2
+   },
+   {
+    "page": "Marie_Curie",
+    "title": "Marie Curie",
+    "lead": "Maria Salomea Skłodowska Curie (née Skłodowska; 7 November 1867 – 4 July 1934), better known as Marie Curie, was a Polish and naturalised-French physicist and chemist. She was the only person to win…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Marie_Curie_c._1920s.jpg",
+    "size": 270176,
+    "pieces": 1
+   },
+   {
+    "page": "Isaac_Newton",
+    "title": "Isaac Newton",
+    "lead": "Sir Isaac Newton was an English polymath who was a mathematician, physicist, astronomer, alchemist, theologian, chronologist and inventor. He was a key figure in the Scientific Revolution and the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Portrait_of_Sir_Isaac_Newton%2C_1689_(brightened).jpg",
+    "size": 281363,
+    "pieces": 1
+   },
+   {
+    "page": "Charles_Darwin",
+    "title": "Charles Darwin",
+    "lead": "Charles Robert Darwin was an English naturalist, geologist, and biologist, widely known for his contributions to evolutionary biology. His proposition that all species have descended from a common…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Charles_Darwin_seated_crop.jpg",
+    "size": 361929,
+    "pieces": 1
+   },
+   {
+    "page": "Ada_Lovelace",
+    "title": "Ada Lovelace",
+    "lead": "Augusta Ada King, Countess of Lovelace (née Byron; 10 December 1815 – 27 November 1852), also known as Ada Lovelace, was an English mathematician and writer chiefly known for work on Charles…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png",
+    "size": 281990,
+    "pieces": 1
+   },
+   {
+    "page": "Alan_Turing",
+    "title": "Alan Turing",
+    "lead": "Alan Mathison Turing was an English mathematician and logician widely regarded as the father of theoretical computer science. He formalised the concepts of algorithm and computation with the Turing…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Alan_turing_header.jpg",
+    "size": 259735,
+    "pieces": 1
+   },
+   {
+    "page": "Nikola_Tesla",
+    "title": "Nikola Tesla",
+    "lead": "Nikola Tesla (10 July 1856 – 7 January 1943) was a Serbian-American engineer, futurist, and inventor. He is known for his contributions to the design of the modern alternating current (AC)…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tesla_circa_1890.jpeg",
+    "size": 253967,
+    "pieces": 1
+   },
+   {
+    "page": "Galileo_Galilei",
+    "title": "Galileo Galilei",
+    "lead": "Galileo di Vincenzo Bonaiuti de' Galilei (15 February 1564 – 8 January 1642), commonly referred to as Galileo Galilei or mononymously as Galileo, was an Italian astronomer, physicist, engineer and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/lossy-page1-250px-Galileo_Galilei_(1564-1642)_RMG_BHC2700.tiff.jpg",
+    "size": 272090,
+    "pieces": 1
+   },
+   {
+    "page": "Leonardo_da_Vinci",
+    "title": "Leonardo da Vinci",
+    "lead": "Leonardo di ser Piero da Vinci (15 April 1452 – 2 May 1519), better known as Leonardo da Vinci, was an Italian polymath of the High Renaissance who was active as a painter, draughtsman, engineer…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Francesco_Melzi_-_Portrait_of_Leonardo_(colour_correction).png",
+    "size": 580656,
+    "pieces": 2
+   },
+   {
+    "page": "Michelangelo",
+    "title": "Michelangelo",
+    "lead": "Michelangelo di Lodovico Buonarroti Simoni (6 March 1475 – 18 February 1564), known mononymously as Michelangelo, was an Italian sculptor, painter, architect, and poet of the High Renaissance. He was…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Michelangelo_Daniele_da_Volterra_(dettaglio).jpg",
+    "size": 425846,
+    "pieces": 2
+   },
+   {
+    "page": "Frida_Kahlo",
+    "title": "Frida Kahlo",
+    "lead": "Magdalena Carmen Frida Kahlo y Calderón was a Mexican painter known for her many portraits, self-portraits, and works inspired by the nature and artifacts of Mexico. Inspired by the country's popular…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Frida_Kahlo%2C_by_Guillermo_Kahlo.jpg",
+    "size": 260284,
+    "pieces": 1
+   },
+   {
+    "page": "Vincent_van_Gogh",
+    "title": "Vincent van Gogh",
+    "lead": "Vincent Willem van Gogh was a Dutch Post-Impressionist painter who is among the most famous and influential figures in the history of Western art. In just over a decade he created about 2,100…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg",
+    "size": 1143344,
+    "pieces": 3
+   },
+   {
+    "page": "William_Shakespeare",
+    "title": "William Shakespeare",
+    "lead": "William Shakespeare (c. 23 April 1564 – 23 April 1616) was an English playwright, poet and actor. He is widely regarded as the greatest writer in the English language and the world's pre-eminent…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/William_Shakespeare_by_John_Taylor%2C_edited.jpg",
+    "size": 286696,
+    "pieces": 1
+   },
+   {
+    "page": "Jane_Austen",
+    "title": "Jane Austen",
+    "lead": "Jane Austen was an English writer known primarily for her six novels, which implicitly interpret, critique, and comment on the English landed gentry at the end of the 18th century.",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/CassandraAusten-JaneAusten(c.1810)_hires.jpg",
+    "size": 322739,
+    "pieces": 1
+   },
+   {
+    "page": "Mahatma_Gandhi",
+    "title": "Mahatma Gandhi",
+    "lead": "Mohandas Karamchand Gandhi (2 October 1869 – 30 January 1948) was an Indian lawyer, anti-colonial nationalist, and political ethicist who employed nonviolent resistance to lead the successful…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mahatma-Gandhi%2C_studio%2C_1931.jpg",
+    "size": 433626,
+    "pieces": 2
+   },
+   {
+    "page": "Nelson_Mandela",
+    "title": "Nelson Mandela",
+    "lead": "Nelson Rolihlahla Mandela (18 July 1918 – 5 December 2013) was a South African anti-apartheid revolutionary, politician, and philanthropist who served as the first black and democratically elected…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Nelson_Mandela_1994.jpg",
+    "size": 338829,
+    "pieces": 1
+   },
+   {
+    "page": "Martin_Luther_King_Jr.",
+    "title": "Martin Luther King Jr.",
+    "lead": "Martin Luther King Jr. (born Michael King Jr.; January 15, 1929 – April 4, 1968) was an American civil rights activist and Baptist minister who was a prominent leader of the civil rights movement…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Ds_Martin_Luther_King_op_Schiphol%2C_(kop)%2C_Bestanddeelnr_916-7705_(cropped).jpg",
+    "size": 475931,
+    "pieces": 2
+   },
+   {
+    "page": "Rosa_Parks",
+    "title": "Rosa Parks",
+    "lead": "Rosa Louise McCauley Parks (February 4, 1913 – October 24, 2005) was an American civil rights activist. She is best known for her 1955 refusal to move from her seat on a bus in Montgomery, Alabama…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Rosa_Parks%2C_November_1956_(cropped).jpg",
+    "size": 164140,
+    "pieces": 1
+   },
+   {
+    "page": "Cleopatra",
+    "title": "Cleopatra",
+    "lead": "Cleopatra VII Thea Philopator was Queen of the Ptolemaic Kingdom of Egypt from 51 to 30 BC, and the last active pharaoh of the Hellenistic period. A member of the Ptolemaic dynasty, she was a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kleopatra-VII.-Altes-Museum-Berlin1.jpg",
+    "size": 688889,
+    "pieces": 2
+   },
+   {
+    "page": "Alexander_the_Great",
+    "title": "Alexander the Great",
+    "lead": "Alexander III of Macedon, most commonly known as Alexander the Great, was king of the ancient Greek kingdom of Macedon from 336 BC until his death. He spent most of his reign conducting a lengthy…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Alexander_Mosaic_detail_of_Alexander_the_Great_(3x4_cropped).jpg",
+    "size": 702408,
+    "pieces": 2
+   },
+   {
+    "page": "Genghis_Khan",
+    "title": "Genghis Khan",
+    "lead": "Genghis Khan (born Temüjin; c. 1162 – 18 or 25 August 1227), also known as Chinggis Khan, was the founder and first khan of the Mongol Empire. After spending most of his life uniting the Mongol…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/YuanEmperorAlbumGenghisPortrait.jpg",
+    "size": 415826,
+    "pieces": 2
+   },
+   {
+    "page": "Joan_of_Arc",
+    "title": "Joan of Arc",
+    "lead": "Joan of Arc is a patron saint of France, honored as a defender of the French nation for her role in the siege of Orléans and securing the coronation of Charles VII of France during the Hundred Years'…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Joan_of_Arc_miniature_graded.jpg",
+    "size": 316023,
+    "pieces": 1
+   },
+   {
+    "page": "Socrates",
+    "title": "Socrates",
+    "lead": "Socrates was an ancient Greek philosopher from Classical Athens, perhaps the first Western moral philosopher, and a major inspiration on his student Plato, who largely founded the tradition of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Socrates_Louvre.jpg",
+    "size": 194531,
+    "pieces": 1
+   },
+   {
+    "page": "Confucius",
+    "title": "Confucius",
+    "lead": "Confucius (c. 551 – c. 479 BCE), born Kong Qiu, was a Chinese philosopher of the Spring and Autumn period who is traditionally considered the paragon of Chinese sages. Much of the shared cultural…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Confucius%2C_fresco_from_a_Western_Han_tomb_of_Dongping_County%2C_Shandong_province%2C_China_(cropped).jpg",
+    "size": 234537,
+    "pieces": 1
+   },
+   {
+    "page": "Hypatia",
+    "title": "Hypatia",
+    "lead": "Hypatia (born c. 350–370 – March 415 AD) was a Neoplatonist philosopher, astronomer, and mathematician who lived in Alexandria, at that time in the province of Egypt and a major city of the Roman…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Euclid_Vat_ms_no_190_I_prop_47.jpg",
+    "size": 300968,
+    "pieces": 1
+   },
+   {
+    "page": "Anne_Frank",
+    "title": "Anne Frank",
+    "lead": "Annelies Marie Frank (12 June 1929 – c. February or March 1945) was a German-born Jewish diarist and Holocaust victim. She gained worldwide notability posthumously for keeping a diary documenting her…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Anne_Frank_passport_photo%2C_May_1942_(cropped).jpg",
+    "size": 298701,
+    "pieces": 1
+   },
+   {
+    "page": "Amelia_Earhart",
+    "title": "Amelia Earhart",
+    "lead": "Amelia Mary Earhart was an American aviator who became one of the most celebrated aviation pioneers.",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Amelia_Earhart_standing_under_nose_of_her_Lockheed_Model_10-E_Electra%2C_small_(cropped).jpg",
+    "size": 264075,
+    "pieces": 1
+   },
+   {
+    "page": "Neil_Armstrong",
+    "title": "Neil Armstrong",
+    "lead": "Neil Alden Armstrong (August 5, 1930 – August 25, 2012) was an American astronaut and aeronautical engineer who, as the commander of the 1969 Apollo 11 mission, became the first person to walk on the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Neil_Armstrong_pose.jpg",
+    "size": 289815,
+    "pieces": 1
+   },
+   {
+    "page": "Rosalind_Franklin",
+    "title": "Rosalind Franklin",
+    "lead": "Rosalind Elsie Franklin (25 July 1920 – 16 April 1958) was an English chemist and X-ray crystallographer. Her work was central to the understanding of the molecular structures of DNA…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Rosalind_Franklin_(retouched).jpg",
+    "size": 175401,
+    "pieces": 1
+   },
+   {
+    "page": "Srinivasa_Ramanujan",
+    "title": "Srinivasa Ramanujan",
+    "lead": "Srinivasa Ramanujan Iyengar (22 December 1887 – 26 April 1920) was an Indian mathematician who worked during the early 20th century. He made substantial contributions to mathematical analysis, number…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Srinivasa_Ramanujan-Add._MS_a94_version2_(cropped).jpg",
+    "size": 189581,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "buildings and wonders",
+  "articles": [
+   {
+    "page": "Eiffel_Tower",
+    "title": "Eiffel Tower",
+    "lead": "The Eiffel Tower is a lattice tower on the Champ de Mars in Paris, France. It is named after the engineer Gustave Eiffel, whose company designed and built the tower from 1887 to 1889.",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tour_Eiffel_Wikimedia_Commons_(cropped).jpg",
+    "size": 482528,
+    "pieces": 2
+   },
+   {
+    "page": "Great_Pyramid_of_Giza",
+    "title": "Great Pyramid of Giza",
+    "lead": "The Great Pyramid of Giza is the largest of the Egyptian pyramids and the most famous landmark of the Giza pyramid complex in Giza, Egypt. It is the oldest of the Seven Wonders of the Ancient World…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg",
+    "size": 479370,
+    "pieces": 2
+   },
+   {
+    "page": "Colosseum",
+    "title": "Colosseum",
+    "lead": "The Colosseum is an elliptical amphitheatre in the centre of the city of Rome, Italy, just east of the Roman Forum. It is the largest ancient amphitheatre ever built, and is the largest standing…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Colosseo_2020.jpg",
+    "size": 427953,
+    "pieces": 2
+   },
+   {
+    "page": "Taj_Mahal",
+    "title": "Taj Mahal",
+    "lead": "The Taj Mahal (/ˌtɑːdʒ məˈhɑːl, ˌtɑːʒ -/ TAHJ mə-HAHL, TAHZH -⁠; Hindustani: [t̪ɑːd͡ʒ ˈmɛɦ(ɛ)l]; lit. 'Crown of the Palace') is an ivory-white marble mausoleum on the right bank of the river Yamuna…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Taj_Mahal_(Edited).jpeg",
+    "size": 327195,
+    "pieces": 1
+   },
+   {
+    "page": "Machu_Picchu",
+    "title": "Machu Picchu",
+    "lead": "Machu Picchu is a 15th-century Inca citadel located in the Eastern Cordillera of southern Peru on a mountain ridge at 2,430 meters (7,970 ft). It is situated in the Machupicchu District of Urubamba…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Machu_Picchu%2C_2023_(012).jpg",
+    "size": 395049,
+    "pieces": 2
+   },
+   {
+    "page": "Great_Wall_of_China",
+    "title": "Great Wall of China",
+    "lead": "The Great Wall of China is a series of fortifications in China. They were built across the historical northern borders of ancient Chinese states and Imperial China as protection against various…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+    "size": 279780,
+    "pieces": 1
+   },
+   {
+    "page": "Petra",
+    "title": "Petra",
+    "lead": "Petra is an ancient city and archaeological site in southern Jordan. Famous for its rock-cut architecture and water conduit systems, Petra is also called the \"Rose City\" because of the colour of the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Al_Deir_Petra.JPG",
+    "size": 387334,
+    "pieces": 1
+   },
+   {
+    "page": "Stonehenge",
+    "title": "Stonehenge",
+    "lead": "Stonehenge is a prehistoric megalithic structure on Salisbury Plain in Wiltshire, England, two miles (3 km) west of Amesbury. It consists of an outer ring of vertical sarsen standing stones, each…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Stonehenge2007_07_30.jpg",
+    "size": 331081,
+    "pieces": 1
+   },
+   {
+    "page": "Angkor_Wat",
+    "title": "Angkor Wat",
+    "lead": "Angkor Wat is a Theravada Buddhist temple complex, originally built as a Vaishnava Hindu temple, in Siem Reap, Cambodia. It is the largest religious complex in the world. Located on a site measuring…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Angkor_Wat.jpg",
+    "size": 210447,
+    "pieces": 1
+   },
+   {
+    "page": "Parthenon",
+    "title": "Parthenon",
+    "lead": "The Parthenon is a former temple on the Athenian Acropolis, Greece, that was dedicated to the goddess Athena. Its decorative sculptures are considered some of the high points of classical Greek art…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Parthenon_in_Athens.jpg",
+    "size": 278624,
+    "pieces": 1
+   },
+   {
+    "page": "Hagia_Sophia",
+    "title": "Hagia Sophia",
+    "lead": "Hagia Sophia, officially the Hagia Sophia Grand Mosque, is a mosque and a major cultural and historical site in Istanbul, Turkey. It was formerly a church (360–1453) and a museum (1935–2020). The…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hagia_Sophia_(228968325).jpeg",
+    "size": 916557,
+    "pieces": 3
+   },
+   {
+    "page": "Sagrada_Família",
+    "title": "Sagrada Família",
+    "lead": "Basílica i Temple Expiatori de la Sagrada Família, or simply Sagrada Família, is a Catholic Basilica under construction in the Eixample district of Barcelona, Catalonia, Spain. Designed by the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/SF_maig_2_cropped.jpg",
+    "size": 450379,
+    "pieces": 2
+   },
+   {
+    "page": "Statue_of_Liberty",
+    "title": "Statue of Liberty",
+    "lead": "The Statue of Liberty (Liberty Enlightening the World, French: La Liberté éclairant le monde) is a colossal neoclassical sculpture of a robed and crowned woman located on Liberty Island, part of New…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Front_view_of_Statue_of_Liberty_(cropped).jpg",
+    "size": 404651,
+    "pieces": 2
+   },
+   {
+    "page": "Golden_Gate_Bridge",
+    "title": "Golden Gate Bridge",
+    "lead": "The San Francisco Golden Gate Bridge is a suspension bridge spanning the Golden Gate, the one-mile-wide (1.6 km) strait connecting San Francisco Bay and the Pacific Ocean in California, United…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "size": 354720,
+    "pieces": 1
+   },
+   {
+    "page": "Burj_Khalifa",
+    "title": "Burj Khalifa",
+    "lead": "The Burj Khalifa (previously known as Burj Dubai prior to inauguration) is a megatall skyscraper in Dubai, United Arab Emirates. Designed by Skidmore, Owings & Merrill, it is the world's tallest…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg",
+    "size": 123652,
+    "pieces": 1
+   },
+   {
+    "page": "Empire_State_Building",
+    "title": "Empire State Building",
+    "lead": "The Empire State Building is a 102-story, supertall skyscraper in the Midtown South neighborhood of Manhattan, New York City, United States. The building was designed in the Art Deco style by Shreve…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Empire_State_Building_(aerial_view).jpg",
+    "size": 486929,
+    "pieces": 2
+   },
+   {
+    "page": "Sydney_Opera_House",
+    "title": "Sydney Opera House",
+    "lead": "The Sydney Opera House is a multi-venue performing arts centre in Sydney, New South Wales, Australia. Located on the foreshore of Sydney Harbour, it is widely regarded as one of the world's most…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sydney_opera_house_side_view.jpg",
+    "size": 350943,
+    "pieces": 1
+   },
+   {
+    "page": "Notre-Dame_de_Paris",
+    "title": "Notre-Dame de Paris",
+    "lead": "Notre-Dame de Paris (French: Cathédrale Notre-Dame de Paris French: [nɔtʁ(ə) dam də paʁi] : \"Cathedral of Our Lady of Paris\"), often referred to simply as Notre-Dame, is a medieval Catholic cathedral…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Notre-Dame_de_Paris%2C_4_October_2017.jpg",
+    "size": 1185543,
+    "pieces": 4
+   },
+   {
+    "page": "Alhambra",
+    "title": "Alhambra",
+    "lead": "The Alhambra is a palace and fortress complex located in Granada, Spain. It is one of the most famous monuments of Islamic architecture and the only well-preserved palace from the medieval Islamic…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Granada_-_View_from_Mirador_de_San_Nicolás_-_02.jpg",
+    "size": 622546,
+    "pieces": 2
+   },
+   {
+    "page": "Neuschwanstein_Castle",
+    "title": "Neuschwanstein Castle",
+    "lead": "Neuschwanstein Castle is a 19th-century historicist palace on a rugged hill of the foothills of the Alps in the very south of Germany, near the border with Austria. It is located in the Swabia region…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Schloss_Neuschwanstein_(45_mm).jpg",
+    "size": 491818,
+    "pieces": 2
+   },
+   {
+    "page": "Moai",
+    "title": "Moai",
+    "lead": "Moai or moꞌai are monolithic human figures carved from stone by the Rapa Nui people, on Rapa Nui (Easter Island) in eastern Polynesia between the years 1250 and 1500. Nearly half are still at Rano…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/AhuTongariki.JPG",
+    "size": 227718,
+    "pieces": 1
+   },
+   {
+    "page": "Christ_the_Redeemer_(statue)",
+    "title": "Christ the Redeemer (statue)",
+    "lead": "Christ the Redeemer is an Art Deco statue of Jesus in Rio de Janeiro, Brazil, created by French-Polish sculptor Paul Landowski and built by Brazilian engineer Heitor da Silva Costa, in collaboration…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Christ_the_Redeemer_-_Cristo_Redentor.jpg",
+    "size": 135124,
+    "pieces": 1
+   },
+   {
+    "page": "Leaning_Tower_of_Pisa",
+    "title": "Leaning Tower of Pisa",
+    "lead": "The Leaning Tower of Pisa, or simply the Tower of Pisa (torre di Pisa), is the campanile, or freestanding bell tower, of Pisa Cathedral. It is known for its nearly four-degree lean, the result of an…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Italy_-_Pisa_-_Leaning_Tower.jpg",
+    "size": 255035,
+    "pieces": 1
+   },
+   {
+    "page": "Tower_Bridge",
+    "title": "Tower Bridge",
+    "lead": "Tower Bridge is a Grade I listed combined bascule, suspension, and, until 1960, cantilever bridge in London, built between 1886 and 1894, designed by Horace Jones and engineered by John Wolfe Barry…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tower_Bridge_at_Dawn.jpg",
+    "size": 240411,
+    "pieces": 1
+   },
+   {
+    "page": "Chichen_Itza",
+    "title": "Chichen Itza",
+    "lead": "Chichen Itza was a large pre-Columbian city built by the Maya people of the Terminal Classic period. The archeological site is located in Tinúm Municipality, Yucatán, Mexico, between the cities of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Chichen_Itza_3.jpg",
+    "size": 492186,
+    "pieces": 2
+   },
+   {
+    "page": "Mount_Rushmore",
+    "title": "Mount Rushmore",
+    "lead": "The Mount Rushmore National Memorial is a national memorial featuring a colossal sculpture carved into the granite face of Mount Rushmore (Lakota: Tȟuŋkášila Šákpe Pahá, or Six Grandfathers Mountain)…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mount_Rushmore_detail_view_(100MP).jpg",
+    "size": 383632,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "art, books and film",
+  "articles": [
+   {
+    "page": "Mona_Lisa",
+    "title": "Mona Lisa",
+    "lead": "The Mona Lisa is a half-length portrait painting by the Italian artist Leonardo da Vinci. Considered an archetypal masterpiece of the Italian Renaissance, it has been described as \"the best known…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+    "size": 276899,
+    "pieces": 1
+   },
+   {
+    "page": "The_Starry_Night",
+    "title": "The Starry Night",
+    "lead": "The Starry Night is an oil-on-canvas painting by the Dutch Post-Impressionist painter Vincent van Gogh. Painted in June 1889, it depicts the view from the east-facing window of his asylum room at…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/VanGogh-starry_night_ballance1.jpg",
+    "size": 173110,
+    "pieces": 1
+   },
+   {
+    "page": "Sistine_Chapel_ceiling",
+    "title": "Sistine Chapel ceiling",
+    "lead": "The Sistine Chapel ceiling (Italian: Soffitto della Cappella Sistina), painted in fresco by Michelangelo between 1508 and 1512, is a cornerstone work of High Renaissance art.",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sistine_Chapel_ceiling_02_(brightened).jpg",
+    "size": 732783,
+    "pieces": 2
+   },
+   {
+    "page": "The_Great_Wave_off_Kanagawa",
+    "title": "The Great Wave off Kanagawa",
+    "lead": "The Great Wave off Kanagawa (Japanese: 神奈川沖浪裏, Hepburn: Kanagawa-oki Nami Ura; lit. 'Under the Wave off Kanagawa') is a woodblock print by the Japanese ukiyo-e artist Hokusai (1760–1849), created in…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tsunami_by_hokusai_19th_century.jpg",
+    "size": 237896,
+    "pieces": 1
+   },
+   {
+    "page": "Girl_with_a_Pearl_Earring",
+    "title": "Girl with a Pearl Earring",
+    "lead": "Girl with a Pearl Earring (Dutch: Meisje met de parel) is an oil painting by Dutch Golden Age painter Johannes Vermeer, dated c. 1665. Going by various names over the centuries, it acquired its…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/1665_Girl_with_a_Pearl_Earring.jpg",
+    "size": 36639,
+    "pieces": 1
+   },
+   {
+    "page": "Impressionism",
+    "title": "Impressionism",
+    "lead": "Impressionism was a 19th-century art movement characterised by visible brush strokes, open composition, emphasis on accurate depiction of light in its changing qualities (often accentuating the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Claude_Monet%2C_Impression%2C_soleil_levant.jpg",
+    "size": 623800,
+    "pieces": 2
+   },
+   {
+    "page": "Bible",
+    "title": "Bible",
+    "lead": "The Bible is an anthology of religious texts that are central to Judaism and Christianity, and important in other Abrahamic religions such as Islam. The texts include instructions, stories, poetry…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg",
+    "size": 660370,
+    "pieces": 2
+   },
+   {
+    "page": "Quran",
+    "title": "Quran",
+    "lead": "The Quran (Arabic: الْقُرْآن, lit. 'the recitation' or 'the lecture'), also romanized Qur'an or Koran, is the central religious text of Islam, and is believed by Muslims to be a revelation directly…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Birmingham_Quran_manuscript_full.jpg",
+    "size": 707377,
+    "pieces": 2
+   },
+   {
+    "page": "Iliad",
+    "title": "Iliad",
+    "lead": "The Iliad (/ˈɪl.i.əd/ ILL-ee-əd; Ancient Greek: Ἰλιάς, romanized: Iliás [iːliás]; lit. ' about Ilion (Troy)') is one of two major surviving ancient Greek epic poems, along with the Odyssey…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Illiad_fragmented_papyrus.png",
+    "size": 283422,
+    "pieces": 1
+   },
+   {
+    "page": "One_Thousand_and_One_Nights",
+    "title": "One Thousand and One Nights",
+    "lead": "One Thousand and One Nights (Arabic: أَلْفُ لَيْلَةٍ وَلَيْلَةٌ, Alf Laylah wa-Laylah), is a collection of Middle Eastern folktales compiled in the Arabic language during the Islamic Golden Age. It…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Cassim.jpg",
+    "size": 497335,
+    "pieces": 2
+   },
+   {
+    "page": "Don_Quixote",
+    "title": "Don Quixote",
+    "lead": "Don Quixote is a novel by Miguel de Cervantes, written in Early Modern Spanish and published in two parts in 1605 and 1615. It is considered a founding work of Western literature and the first modern…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Title_page_first_edition_Don_Quijote.jpg",
+    "size": 349482,
+    "pieces": 1
+   },
+   {
+    "page": "Hamlet",
+    "title": "Hamlet",
+    "lead": "Hamlet is a tragedy written by William Shakespeare sometime between 1599 and 1601. It is Shakespeare's longest play. Set in Denmark, the play depicts Prince Hamlet and his attempts to exact revenge…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Edwin_Booth_Hamlet_1870.jpg",
+    "size": 388140,
+    "pieces": 2
+   },
+   {
+    "page": "Pride_and_Prejudice",
+    "title": "Pride and Prejudice",
+    "lead": "Pride and Prejudice is a novel by English author Jane Austen. Written when she was aged 20–21, it was her third novel written and became the second to see print when it was published in 1813. A novel…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/PrideAndPrejudiceTitlePage.jpg",
+    "size": 265724,
+    "pieces": 1
+   },
+   {
+    "page": "Frankenstein",
+    "title": "Frankenstein",
+    "lead": "Frankenstein; or, The Modern Prometheus is an 1818 Gothic novel written by English author Mary Shelley. It tells the story of Victor Frankenstein, a young scientist who creates a sapient creature…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Christie's_auction_scan_of_Frankenstein_1818.jpg",
+    "size": 162855,
+    "pieces": 1
+   },
+   {
+    "page": "Nineteen_Eighty-Four",
+    "title": "Nineteen Eighty-Four",
+    "lead": "Nineteen Eighty-Four (also published as 1984) is a dystopian and speculative fiction novel by the English writer George Orwell. It was published on 8 June 1949 by Secker & Warburg as Orwell's ninth…",
+    "image": "_assets_/0c70a452f799bfe840676ee341124611/1984_first_edition_cover.jpg",
+    "size": 142740,
+    "pieces": 1
+   },
+   {
+    "page": "The_Lord_of_the_Rings",
+    "title": "The Lord of the Rings",
+    "lead": "The Lord of the Rings is a high fantasy novel written by the English author and scholar J. R. R. Tolkien. Set in Middle-earth, the epic began as a sequel to Tolkien's 1937 children's book The Hobbit…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/One_Ring_Blender_Render.png",
+    "size": 133644,
+    "pieces": 1
+   },
+   {
+    "page": "Harry_Potter",
+    "title": "Harry Potter",
+    "lead": "Harry Potter is a series of seven children's fantasy novels written by British author J. K. Rowling. The novels chronicle the lives of a young wizard, Harry Potter, and his friends, Ron Weasley and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Elephant_House.jpg",
+    "size": 214919,
+    "pieces": 1
+   },
+   {
+    "page": "Star_Wars",
+    "title": "Star Wars",
+    "lead": "Star Wars is an American media franchise created by George Lucas. The space opera saga began with the original Star Wars film (1977) and quickly became a worldwide pop culture phenomenon. It has…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/10.12.12TimothyZahnByLuigiNovi3.jpg",
+    "size": 194896,
+    "pieces": 1
+   },
+   {
+    "page": "The_Matrix",
+    "title": "The Matrix",
+    "lead": "The Matrix is a 1999 science fiction action film written and directed by the Wachowskis. The first installment in the Matrix film series, it stars Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Red_and_blue_pill.jpg",
+    "size": 125578,
+    "pieces": 1
+   },
+   {
+    "page": "Spirited_Away",
+    "title": "Spirited Away",
+    "lead": "Spirited Away is a 2001 Japanese animated fantasy film written and directed by Hayao Miyazaki. It was produced by Toshio Suzuki, animated by Studio Ghibli, and distributed by Toho. The film stars…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hayao_Miyazaki.jpg",
+    "size": 92421,
+    "pieces": 1
+   },
+   {
+    "page": "Charlie_Chaplin",
+    "title": "Charlie Chaplin",
+    "lead": "Sir Charles Spencer Chaplin Jr. (16 April 1889 – 25 December 1977) was an English comic actor, filmmaker, singer, film editor and composer who rose to fame in the era of silent film. He became a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Charlie_Chaplin_portrait_Getty_1739411952.jpg",
+    "size": 429717,
+    "pieces": 2
+   },
+   {
+    "page": "Alfred_Hitchcock",
+    "title": "Alfred Hitchcock",
+    "lead": "Sir Alfred Joseph Hitchcock (13 August 1899 – 29 April 1980) was an English filmmaker. He is widely regarded as one of the greatest and most influential figures in the history of cinema. In a career…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Hitchcock%2C_Alfred_02.jpg",
+    "size": 267033,
+    "pieces": 1
+   },
+   {
+    "page": "Studio_Ghibli",
+    "title": "Studio Ghibli",
+    "lead": "Studio Ghibli Inc. (Japanese: 株式会社スタジオジブリ, Hepburn: Kabushiki-gaisha Sutajio Jiburi) is a Japanese animation studio based in Koganei, Tokyo. It was founded on June 15, 1985, by directors Hayao…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Studio_Ghibli_studio_3.jpg",
+    "size": 96284,
+    "pieces": 1
+   },
+   {
+    "page": "Photography",
+    "title": "Photography",
+    "lead": "Photography is the art, application, and practice of creating images by recording light, either electronically by means of an image sensor, or chemically by means of a light-sensitive material such…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Photographer_Photographing_Nevada_Mountains.jpg",
+    "size": 256052,
+    "pieces": 1
+   },
+   {
+    "page": "Anime",
+    "title": "Anime",
+    "lead": "Anime (Japanese: アニメ; IPA: [aꜜɲime]; derived from a shortening of the English word animation) is animation originating from Japan. Outside Japan and in English, anime refers specifically to animation…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Wikipe-tan_in_Different_Anime_Styles.png",
+    "size": 150662,
+    "pieces": 1
+   },
+   {
+    "page": "Fairy_tale",
+    "title": "Fairy tale",
+    "lead": "A fairy tale (alternative names include fairytale, fairy story, household tale, magic tale, or wonder tale) is a short story that belongs to the folklore genre. Such stories typically feature magic…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Carl_Larsson_-_Little_Red_Riding_Hood_1881.jpg",
+    "size": 286217,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "music and games",
+  "articles": [
+   {
+    "page": "The_Beatles",
+    "title": "The Beatles",
+    "lead": "The Beatles were an English rock band formed in Liverpool in 1960. The band comprised John Lennon, Paul McCartney, George Harrison and Ringo Starr. They are regarded as the most influential band in…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Beatles_1963_Dezo_Hoffman_Capitol_Records_press_photo_2.jpg",
+    "size": 391283,
+    "pieces": 2
+   },
+   {
+    "page": "Queen_(band)",
+    "title": "Queen (band)",
+    "lead": "Queen are a British rock band formed in London in 1970 by Freddie Mercury (lead vocals, piano), Brian May (guitar, vocals), and Roger Taylor (drums, vocals), and later joined by John Deacon (bass).…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Queen_A_Night_At_The_Opera_(1975_Elektra_publicity_photo_02).jpg",
+    "size": 422068,
+    "pieces": 2
+   },
+   {
+    "page": "Michael_Jackson",
+    "title": "Michael Jackson",
+    "lead": "Michael Joseph Jackson (August 29, 1958 – June 25, 2009) was an American singer, songwriter, dancer, and philanthropist. Dubbed the \"King of Pop\", he is widely regarded as one of the most significant…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Michael_Jackson_1983_(3x4_cropped)_(contrast).jpg",
+    "size": 424125,
+    "pieces": 2
+   },
+   {
+    "page": "Bob_Marley",
+    "title": "Bob Marley",
+    "lead": "Robert Nesta Marley (6 February 1945 – 11 May 1981) was a Jamaican reggae singer, songwriter, and guitarist. Considered one of the pioneers of the genre, he was renowned for his distinctive vocal and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bob_Marley_circa_1976_(cropped).jpg",
+    "size": 181237,
+    "pieces": 1
+   },
+   {
+    "page": "Johann_Sebastian_Bach",
+    "title": "Johann Sebastian Bach",
+    "lead": "Johann Sebastian Bach (31 March [O.S. 21 March] 1685 – 28 July 1750) was a German composer and musician of the late Baroque period. He is known for his prolific output across a variety of instruments…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Johann_Sebastian_Bach.jpg",
+    "size": 339398,
+    "pieces": 1
+   },
+   {
+    "page": "Wolfgang_Amadeus_Mozart",
+    "title": "Wolfgang Amadeus Mozart",
+    "lead": "Wolfgang Amadeus Mozart (27 January 1756 – 5 December 1791) was a Classical composer and musician. He completed more than 800 works in his life—including outstanding examples of most of the genres of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Mozart_Family_-_Wolfgang_Amadeus_Mozart_headshot.jpg",
+    "size": 194240,
+    "pieces": 1
+   },
+   {
+    "page": "Ludwig_van_Beethoven",
+    "title": "Ludwig van Beethoven",
+    "lead": "Ludwig van Beethoven (baptised 17 December 1770 – 26 March 1827) was a German composer and pianist. A seminal figure in the history of music, his style was a key driver of the transition from…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Joseph_Karl_Stieler's_Beethoven_mit_dem_Manuskript_der_Missa_solemnis.jpg",
+    "size": 313843,
+    "pieces": 1
+   },
+   {
+    "page": "Jazz",
+    "title": "Jazz",
+    "lead": "Jazz is a music genre that originated in the African-American communities of New Orleans, Louisiana, in the late 19th and early 20th centuries. Its roots are in blues, ragtime, European harmony…",
+    "image": "_assets_/0c70a452f799bfe840676ee341124611/EubieBlake.jpg",
+    "size": 446378,
+    "pieces": 2
+   },
+   {
+    "page": "Hip-hop",
+    "title": "Hip-hop",
+    "lead": "Hip-hop (also known as rap music or simply rap) is a genre of popular music that emerged in the early 1970s alongside an associated subculture in New York City. The musical style is a synthesis of a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Grandmaster_Flash_and_The_Furious_Five_(1982_Sugar_Hill_Press_Photo).jpg",
+    "size": 330520,
+    "pieces": 1
+   },
+   {
+    "page": "Rock_music",
+    "title": "Rock music",
+    "lead": "Rock music is a genre of popular music that originated in the United States as \"rock and roll\" in the late 1940s and early 1950s, developing into a range of styles from the late 1950s to mid-1960s…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Rhcp-live-pinkpop05.jpg",
+    "size": 394957,
+    "pieces": 2
+   },
+   {
+    "page": "Electronic_music",
+    "title": "Electronic music",
+    "lead": "Electronic music broadly is a group of music genres that employ electronic musical instruments, circuitry-based music technology and software, or general-purpose electronics (such as personal…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Telharmonium_-_Scientific_American_1907_(zoomed_400%%2C_brightened).jpg",
+    "size": 268352,
+    "pieces": 1
+   },
+   {
+    "page": "Heavy_metal_music",
+    "title": "Heavy metal music",
+    "lead": "Heavy metal (or simply metal) is a genre of rock music that developed in the late 1960s and early 1970s, largely in the United Kingdom and United States. With roots in blues rock, psychedelic rock…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Judas_Priest_Retribution_2005_Tour.jpg",
+    "size": 258217,
+    "pieces": 1
+   },
+   {
+    "page": "Techno",
+    "title": "Techno",
+    "lead": "Techno is a genre of electronic music which is generally produced for use in a continuous DJ set, with tempos being in the range from 120 to 150 beats per minute (bpm). The central rhythm is…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Robert_Hood_Live_%40_Kennedys%2C_Dublin%2C_Ireland_2009.JPG",
+    "size": 84219,
+    "pieces": 1
+   },
+   {
+    "page": "Guitar",
+    "title": "Guitar",
+    "lead": "The guitar is a stringed musical instrument that is usually fretted (with some exceptions) and typically has six or twelve strings, though guitars with seven, eight and nine strings also exist. It is…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/GuitareClassique5.png",
+    "size": 234439,
+    "pieces": 1
+   },
+   {
+    "page": "Piano",
+    "title": "Piano",
+    "lead": "A piano is a keyboard instrument that produces sound when its keys are pressed, activating an action mechanism where hammers strike strings. Modern pianos have a row of 88 black and white keys—with…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Steinway_Vienna_002.JPG",
+    "size": 259431,
+    "pieces": 1
+   },
+   {
+    "page": "Violin",
+    "title": "Violin",
+    "lead": "The violin, sometimes referred to as a fiddle, is a wooden chordophone, and is the smallest, and thus highest-pitched instrument (soprano) in regular use in the violin family. Smaller violin-type…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Violin_VL100.png",
+    "size": 236440,
+    "pieces": 1
+   },
+   {
+    "page": "Synthesizer",
+    "title": "Synthesizer",
+    "lead": "A synthesizer (also synthesiser or synth) is an electronic musical instrument that generates audio signals. Synthesizers typically create sounds by generating waveforms through methods including…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/R.A.Moog_minimoog_2.jpg",
+    "size": 90558,
+    "pieces": 1
+   },
+   {
+    "page": "Chess",
+    "title": "Chess",
+    "lead": "Chess is a board game for two players, played on a square board consisting of 64 squares arranged in an 8×8 grid. The players, referred to as \"White\" and \"Black\", each control sixteen pieces: one…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/ChessSet.jpg",
+    "size": 598880,
+    "pieces": 2
+   },
+   {
+    "page": "Go_(game)",
+    "title": "Go (game)",
+    "lead": "Go, weiqi, or baduk is an abstract strategy board game for two players in which the aim is to fence off more territory than the opponent. The game was invented in China more than 2,500 years ago and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/FloorGoban.JPG",
+    "size": 263306,
+    "pieces": 1
+   },
+   {
+    "page": "Tetris",
+    "title": "Tetris",
+    "lead": "Tetris (Russian: Тетрис) is a puzzle video game created by Alexey Pajitnov, a Soviet software engineer, in the mid-1980s. In Tetris, falling pieces made up of four connected blocks, known as…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Alexey_Pajitnov_January_2008_cropped.jpg",
+    "size": 109108,
+    "pieces": 1
+   },
+   {
+    "page": "Minecraft",
+    "title": "Minecraft",
+    "lead": "Minecraft is a sandbox video game developed and published by the Swedish company Mojang Studios. Following its initial public alpha release as an early access title on 17 May 2009, it was formally…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Minecraft_Spider.png",
+    "size": 199517,
+    "pieces": 1
+   },
+   {
+    "page": "Super_Mario",
+    "title": "Super Mario",
+    "lead": "Super Mario (also known as Super Mario Bros. and simply Mario) is a platform game series developed and published by Nintendo and starring their mascot, Mario. The series was created by Japanese game…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Takashi_Tezuka%2C_Shigeru_Miyamoto_and_Kōji_Kondō.jpg",
+    "size": 80716,
+    "pieces": 1
+   },
+   {
+    "page": "The_Legend_of_Zelda",
+    "title": "The Legend of Zelda",
+    "lead": "The Legend of Zelda is a video game series created by Japanese game designers Shigeru Miyamoto and Takashi Tezuka. It is primarily developed and published by Nintendo, but some installments and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Zelda_clone_mockups.png",
+    "size": 157461,
+    "pieces": 1
+   },
+   {
+    "page": "Pokémon",
+    "title": "Pokémon",
+    "lead": "Pokémon is a Japanese media franchise consisting of video games, animated series and films, a trading card game, and other related media. The franchise takes place in a shared universe in which…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pokéball.png",
+    "size": 179051,
+    "pieces": 1
+   },
+   {
+    "page": "Pac-Man",
+    "title": "Pac-Man",
+    "lead": "Pac-Man, originally titled Puck Man in Japan, is a 1980 maze video game developed and published by Namco for arcades. It was released in Japan on May 22, 1980 and by Midway Manufacturing in North…",
+    "image": "_assets_/0c70a452f799bfe840676ee341124611/Pac-Man_gameplay_(1x_pixel-perfect_recreation).png",
+    "size": 106641,
+    "pieces": 1
+   },
+   {
+    "page": "Dungeons_&_Dragons",
+    "title": "Dungeons & Dragons",
+    "lead": "Dungeons & Dragons (commonly abbreviated as D&D or DnD) is a fantasy tabletop role-playing game (TTRPG) originally created and designed by Gary Gygax and Dave Arneson. The game was first published in…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/D%26D_Game_1.jpg",
+    "size": 165842,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "sports",
+  "articles": [
+   {
+    "page": "Association_football",
+    "title": "Association football",
+    "lead": "Association football, commonly known as football or soccer, is a team sport played between two teams of 11 players each who mostly use their feet to kick an inflated ball around a pitch (playing…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Football_in_Bloomington%2C_Indiana%2C_1995.jpg",
+    "size": 300482,
+    "pieces": 1
+   },
+   {
+    "page": "FIFA_World_Cup",
+    "title": "FIFA World Cup",
+    "lead": "The FIFA World Cup is an international association football competition among the senior men's national teams of the members of the Fédération Internationale de Football Association (FIFA), the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/London_1908_English_Amateur_Football_National_Team.jpg",
+    "size": 345563,
+    "pieces": 1
+   },
+   {
+    "page": "Olympic_Games",
+    "title": "Olympic Games",
+    "lead": "The modern Olympic Games (French: Jeux olympiques), also known as the Olympics, are a series of international multi-sport events. Considered among the biggest sporting events in the world, the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Olympia-stadion.jpg",
+    "size": 349427,
+    "pieces": 1
+   },
+   {
+    "page": "Basketball",
+    "title": "Basketball",
+    "lead": "Basketball is a team sport in which two teams of five players each (excluding substitutes) oppose one another on a rectangular court. Players compete with the primary objective of shooting a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/USA_vs._China_Mens_Basketball_-_Beijing_2008_Olympic_Games_(2751923597).jpg",
+    "size": 708702,
+    "pieces": 2
+   },
+   {
+    "page": "American_football",
+    "title": "American football",
+    "lead": "American football, referred to simply as football in the United States and Canada and also known as gridiron football, is a sport played by two teams of eleven players on a rectangular field with…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bears_v_Packers_02_(cropped).jpg",
+    "size": 333979,
+    "pieces": 1
+   },
+   {
+    "page": "Tennis",
+    "title": "Tennis",
+    "lead": "Tennis is a racket sport that is played either individually against a single opponent (singles) or between two teams of two players each (doubles). Each player uses a tennis racket strung with a cord…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/2013_Australian_Open_-_Guillaume_Rufin.jpg",
+    "size": 267671,
+    "pieces": 1
+   },
+   {
+    "page": "Cricket",
+    "title": "Cricket",
+    "lead": "Cricket is a bat-and-ball game that is played between two teams of eleven players on a field, at the centre of which is a 22-yard (20-metre; 66-foot) pitch with a wicket at each end, each comprising…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pollock_to_Hussey.jpg",
+    "size": 591720,
+    "pieces": 2
+   },
+   {
+    "page": "Rugby_union",
+    "title": "Rugby union",
+    "lead": "Rugby union football, commonly known simply as rugby union or often just rugby, is a close-contact team sport that originated at Rugby School in England in the first half of the 19th century. Rugby…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/2014_Women's_Six_Nations_Championship_-_France_Italy_(51).jpg",
+    "size": 299081,
+    "pieces": 1
+   },
+   {
+    "page": "Ice_hockey",
+    "title": "Ice hockey",
+    "lead": "Ice hockey, known simply as hockey in North America and parts of Europe, is a team sport played on ice skates, usually on an ice skating rink with lines and markings specific to the sport. It belongs…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pittsburgh_Penguins%2C_Washington_Capitals%2C_Bryan_Rust_(33744033514).jpg",
+    "size": 338423,
+    "pieces": 1
+   },
+   {
+    "page": "Baseball",
+    "title": "Baseball",
+    "lead": "Baseball is a bat-and-ball sport played between two teams of nine players each, taking turns batting and fielding. Gameplay centers around the pitcher on the fielding team throwing a baseball to a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/2023_World_Baseball_Classic_-_Italy_vs_Japan.jpg",
+    "size": 391424,
+    "pieces": 2
+   },
+   {
+    "page": "Formula_One",
+    "title": "Formula One",
+    "lead": "Formula One (F1) is the highest class of worldwide racing for open-wheel, single-seater formula racing cars run by the Formula One Group and sanctioned by the Fédération Internationale de…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/2010_Malaysian_GP_opening_lap.jpg",
+    "size": 349460,
+    "pieces": 1
+   },
+   {
+    "page": "Boxing",
+    "title": "Boxing",
+    "lead": "Boxing is a combat sport and martial art. Taking place in a boxing ring, it involves two opponents throwing punches at each other for a predetermined amount of time. It is usually done wearing…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Boxing_Tournament_in_Aid_of_King_George's_Fund_For_Sailors_at_the_Royal_Naval_Air_Station%2C_Henstridge%2C_Somerset%2C_July_1945_A29806.jpg",
+    "size": 570864,
+    "pieces": 2
+   },
+   {
+    "page": "Marathon",
+    "title": "Marathon",
+    "lead": "The marathon is a long-distance foot race with a distance of 42.195 kilometres (c. 26.22 mi), usually run as a road race, but the distance can be covered on trail routes. The marathon can be…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/BSK_CSOB_MARATON046_(33791445325).jpg",
+    "size": 373811,
+    "pieces": 1
+   },
+   {
+    "page": "Competitive_swimming",
+    "title": "Competitive swimming",
+    "lead": "Swimming is an individual or team racing sport that requires the use of one's entire body to move through water. The sport takes place in pools or open water (e.g., in a sea or lake). Competitive…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Depart4x100.jpg",
+    "size": 161889,
+    "pieces": 1
+   },
+   {
+    "page": "Surfing",
+    "title": "Surfing",
+    "lead": "Surfing is a surface water sport in which an individual, a surfer, uses a board to ride on the forward section, or face, of a moving wave of water, which usually carries the surfer towards the shore.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Mavericks_Surf_Contest_2010b.jpg",
+    "size": 214932,
+    "pieces": 1
+   },
+   {
+    "page": "Skateboarding",
+    "title": "Skateboarding",
+    "lead": "Skateboarding is an action sport that involves riding and performing tricks using a skateboard, as well as a recreational activity, an art form, an entertainment industry job, and a method of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/BackSmithGrind.jpg",
+    "size": 162323,
+    "pieces": 1
+   },
+   {
+    "page": "Climbing",
+    "title": "Climbing",
+    "lead": "Climbing is the activity of using one's hands, feet, arms, knees, or other body parts to ascend steep topographical objects that can range from the world's tallest mountains (e.g. the eight…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/01ElCaballo_copy.jpg",
+    "size": 175768,
+    "pieces": 1
+   },
+   {
+    "page": "Tour_de_France",
+    "title": "Tour de France",
+    "lead": "The Tour de France (pronounced [tuʁ də fʁɑ̃s]; lit. 'Tour of France') is an annual men's multiple-stage road cycling race held primarily in France. It is the oldest and most prestigious of the three…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Wielrennen%2C_Tour_de_France_1903%2C_SFA001006411.jpg",
+    "size": 483729,
+    "pieces": 2
+   },
+   {
+    "page": "Pelé",
+    "title": "Pelé",
+    "lead": "Edson Arantes do Nascimento (23 October 1940 – 29 December 2022), better known by his nickname Pelé, was a Brazilian professional footballer who played as a forward. Widely regarded as one of the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Pele_con_brasil_(cropped).jpg",
+    "size": 278862,
+    "pieces": 1
+   },
+   {
+    "page": "Diego_Maradona",
+    "title": "Diego Maradona",
+    "lead": "Diego Armando Maradona (30 October 1960 – 25 November 2020) was an Argentine professional football player and manager. Widely regarded as one of the greatest players of all time, he was an attacking…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Argentina_celebrando_copa_(cropped).jpg",
+    "size": 406377,
+    "pieces": 2
+   },
+   {
+    "page": "Lionel_Messi",
+    "title": "Lionel Messi",
+    "lead": "Lionel Andrés \"Leo\" Messi (born 24 June 1987) is an Argentine professional footballer who plays as a forward for and captains the Major League Soccer club Inter Miami. Widely regarded as one of the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+    "size": 320609,
+    "pieces": 1
+   },
+   {
+    "page": "Muhammad_Ali",
+    "title": "Muhammad Ali",
+    "lead": "Muhammad Ali was an American professional boxer and activist. A global cultural icon, widely known by the nickname \"the Greatest\", he is often regarded as the greatest heavyweight boxer of all time.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Muhammad_Ali_NYWTS.jpg",
+    "size": 415533,
+    "pieces": 2
+   },
+   {
+    "page": "Michael_Jordan",
+    "title": "Michael Jordan",
+    "lead": "Michael Jeffrey Jordan (born February 17, 1963), also known by his initials MJ, is an American businessman, philanthropist, former professional basketball player, and former baseball player. He…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Michael_Jordan_in_2014.jpg",
+    "size": 293984,
+    "pieces": 1
+   },
+   {
+    "page": "Serena_Williams",
+    "title": "Serena Williams",
+    "lead": "Serena Jameka Williams (born September 26, 1981) is an American professional tennis player. She was ranked as the world No. 1 in women's singles by the Women's Tennis Association (WTA) for 319 weeks…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Serena-Smiling-2020.png",
+    "size": 238640,
+    "pieces": 1
+   },
+   {
+    "page": "Usain_Bolt",
+    "title": "Usain Bolt",
+    "lead": "Usain St. Leo Bolt is a Jamaican retired sprinter. Widely regarded as the greatest sprinter of all time, he is an eight-time Olympic gold medalist and the world record holder in the 100 metres, 200…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Usain_Bolt_-_240422_190142_(cropped).jpg",
+    "size": 354780,
+    "pieces": 1
+   },
+   {
+    "page": "Judo",
+    "title": "Judo",
+    "lead": "Judo (Japanese: 柔道, Hepburn: Jūdō; lit. 'gentle way') is an unarmed modern Japanese martial art, combat sport, Olympic sport (since 1964), Paralympic sport (since 1988) and Commonwealth Games sport…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Jigoro_Kano_and_Kyuzo_Mifune_(restoration).jpg",
+    "size": 165131,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "technology and money",
+  "articles": [
+   {
+    "page": "Computer",
+    "title": "Computer",
+    "lead": "A computer is a machine that can be programmed to automatically carry out sequences of arithmetic or logical operations (computation). Modern digital electronic computers can perform generic sets of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/ENIAC-changing_a_tube_(cropped).jpg",
+    "size": 425230,
+    "pieces": 2
+   },
+   {
+    "page": "Internet",
+    "title": "Internet",
+    "lead": "The internet (or Internet) is the global system of interconnected computer networks that uses the internet protocol suite to communicate between networks and devices. It is a network of networks that…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Internet_map_1024_-_transparent%2C_inverted.png",
+    "size": 414561,
+    "pieces": 2
+   },
+   {
+    "page": "World_Wide_Web",
+    "title": "World Wide Web",
+    "lead": "The World Wide Web (also known as WWW, W3, or simply the Web) is a global interconnected information system that enables content sharing over the Internet. It facilitates access to documents and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Chrome_on_Linux.png",
+    "size": 177533,
+    "pieces": 1
+   },
+   {
+    "page": "Artificial_intelligence",
+    "title": "Artificial intelligence",
+    "lead": "Artificial intelligence (AI) is the capability of computational systems to perform tasks typically associated with human intelligence, such as learning, reasoning, problem-solving, perception, and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Supervised_and_unsupervised_learning.png",
+    "size": 432946,
+    "pieces": 2
+   },
+   {
+    "page": "Wikipedia",
+    "title": "Wikipedia",
+    "lead": "Wikipedia is a free online encyclopedia written and maintained by a community of volunteer editors, known as Wikipedians, through open collaboration and the wiki software MediaWiki. Founded by Jimmy…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Wikipedia_founders_Jimmy_Wales_and_Larry_Sanger_in_2026.jpg",
+    "size": 404799,
+    "pieces": 2
+   },
+   {
+    "page": "Printing_press",
+    "title": "Printing press",
+    "lead": "A printing press is a machine that applies pressure to transfer ink onto a surface made of paper, cloth, or a similar material. Its workers are known as printing press operators. It marked a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Gutenberg_press.png",
+    "size": 209041,
+    "pieces": 1
+   },
+   {
+    "page": "Wheel",
+    "title": "Wheel",
+    "lead": "A wheel is a rotating component (typically circular in shape) intended to turn on an axle bearing. The wheel is one of the key components of the wheel and axle, which is one of the six simple…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Landesmuseum_Württemberg_Kelten_011.4.jpg",
+    "size": 141273,
+    "pieces": 1
+   },
+   {
+    "page": "Steam_engine",
+    "title": "Steam engine",
+    "lead": "A steam engine is a heat engine that performs mechanical work using steam as its working fluid. The steam engine uses the force produced by steam pressure to push a piston back and forth inside a…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Steam_locomotive_gear_(JŽ_06-018%3B_Slovenia).jpg",
+    "size": 414114,
+    "pieces": 2
+   },
+   {
+    "page": "Airplane",
+    "title": "Airplane",
+    "lead": "An airplane (American English), or aeroplane (Commonwealth English), also plane, is a fixed-wing aircraft that is propelled forward by thrust from a jet engine, propeller, or rocket engine. Airplanes…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/United_Airlines_Boeing_777-200_Meulemans.jpg",
+    "size": 190754,
+    "pieces": 1
+   },
+   {
+    "page": "Bicycle",
+    "title": "Bicycle",
+    "lead": "A bicycle, also called a pedal cycle, bike, push-bike or cycle, is a human-powered or motor-assisted, pedal-driven, single-track vehicle, with two wheels attached to a frame, one behind the other. A…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Left_side_of_Flying_Pigeon.jpg",
+    "size": 539097,
+    "pieces": 2
+   },
+   {
+    "page": "Telephone",
+    "title": "Telephone",
+    "lead": "A telephone, commonly shortened to phone, is a telecommunications device that enables two or more users to conduct a conversation when they are too far apart to be easily heard directly. A telephone…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Telefon_BW_2012-02-18_13-44-32.JPG",
+    "size": 237615,
+    "pieces": 1
+   },
+   {
+    "page": "Electric_light",
+    "title": "Electric light",
+    "lead": "An electric light, lamp, or light bulb is an electrical device that produces light from electricity. It is the most common form of artificial lighting. Lamps usually have a base made of ceramic…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Light-bulbs.jpg",
+    "size": 74719,
+    "pieces": 1
+   },
+   {
+    "page": "Transistor",
+    "title": "Transistor",
+    "lead": "A transistor is a semiconductor device used to amplify or switch electrical signals and power. It is one of the fundamental building blocks of modern electronics. A transistor is composed of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Transbauformen.jpg",
+    "size": 224048,
+    "pieces": 1
+   },
+   {
+    "page": "Integrated_circuit",
+    "title": "Integrated circuit",
+    "lead": "An integrated circuit (IC), also known as a microchip or simply chip, is a compact assembly of electronic circuits formed from various electronic components, such as transistors, resistors, and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/EPROM_Microchip_SuperMacro.jpg",
+    "size": 143864,
+    "pieces": 1
+   },
+   {
+    "page": "Smartphone",
+    "title": "Smartphone",
+    "lead": "A smartphone is a mobile device that combines the functionality of a traditional mobile phone with advanced computing capabilities. It typically has a touchscreen interface, allowing users to access…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Wikipedia_homepage_on_a_large_Android_phone%2C_2015-04-16.jpg",
+    "size": 189773,
+    "pieces": 1
+   },
+   {
+    "page": "Linux",
+    "title": "Linux",
+    "lead": "Linux is a family of free and open-source software Unix-like operating systems based on the Linux kernel, which was first released on 17 September 1991 by Linus Torvalds. Some members of the family…",
+    "image": "_assets_/0c70a452f799bfe840676ee341124611/Linus_Torvalds_(cropped).jpg",
+    "size": 190144,
+    "pieces": 1
+   },
+   {
+    "page": "Open-source_software",
+    "title": "Open-source software",
+    "lead": "Open-source software (OSS) is computer software released under a license allowing people to use, study, modify, and distribute it to anyone for any purpose – in contrast to proprietary…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Debian_13_with_FOSS_software_open.png",
+    "size": 68963,
+    "pieces": 1
+   },
+   {
+    "page": "Cryptography",
+    "title": "Cryptography",
+    "lead": "Cryptography, or cryptology, is the practice and study of techniques for secure communication in the presence of adversarial behavior. More generally, cryptography is about constructing and analyzing…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Lorenz-SZ42-2.jpg",
+    "size": 179303,
+    "pieces": 1
+   },
+   {
+    "page": "Bitcoin",
+    "title": "Bitcoin",
+    "lead": "Bitcoin (abbreviation: BTC; sign: ₿) is the first decentralized cryptocurrency. Based on a free-market ideology, bitcoin was invented in 2008 when an unknown person published a white paper under the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Bitcoin_Price.webp",
+    "size": 163561,
+    "pieces": 1
+   },
+   {
+    "page": "Blockchain",
+    "title": "Blockchain",
+    "lead": "A blockchain is a distributed ledger with growing lists of records (blocks) that are securely linked together via cryptographic hashes. Each block contains a cryptographic hash of the previous block…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/BlockchainPanelDiscussionAtIEEETechIgnite2017.jpg",
+    "size": 83342,
+    "pieces": 1
+   },
+   {
+    "page": "Litecoin",
+    "title": "Litecoin",
+    "lead": "Litecoin (abbreviation: LTC) is a cryptocurrency and open-source software project created by Charlie Lee and released in 2011. Its software was derived from Bitcoin's codebase. Litecoin uses a…",
+    "image": null,
+    "size": 16330,
+    "pieces": 1
+   },
+   {
+    "page": "Money",
+    "title": "Money",
+    "lead": "Money is any item or verifiable record that is generally accepted as payment for goods and services and repayment of debts, such as taxes, in a particular country or socio-economic context. The…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Euro_coins_and_banknotes_(cropped).jpg",
+    "size": 294966,
+    "pieces": 1
+   },
+   {
+    "page": "Solar_power",
+    "title": "Solar power",
+    "lead": "Solar power, also known as solar electricity, is the conversion of energy from sunlight into electricity, either directly using photovoltaics (PV) or indirectly using concentrated solar power. Solar…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Electrical_and_Mechanical_Services_Department_Headquarters_Photovoltaics.jpg",
+    "size": 350554,
+    "pieces": 1
+   },
+   {
+    "page": "Nuclear_power",
+    "title": "Nuclear power",
+    "lead": "Nuclear power is the use of nuclear reactions to produce electricity. Nuclear power can be obtained from nuclear fission, nuclear decay and nuclear fusion reactions. Presently, the vast majority of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/2011-05-10_18-57-46_Switzerland_-_Wil_crop.jpg",
+    "size": 393567,
+    "pieces": 2
+   },
+   {
+    "page": "Robot",
+    "title": "Robot",
+    "lead": "A robot is a machine, especially one programmable via a computer, capable of automatically carrying out a complex series of actions. A robot can be guided by an external or internal control device.…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/HONDA_ASIMO.jpg",
+    "size": 232579,
+    "pieces": 1
+   },
+   {
+    "page": "Video_game",
+    "title": "Video game",
+    "lead": "A video game or computer game is an electronic game that involves interaction with a user interface or input device (such as a joystick, controller, keyboard, or motion sensing device) to generate…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Universum_TV_Multispiel_2006.jpg",
+    "size": 239665,
+    "pieces": 1
+   }
+  ]
+ },
+ {
+  "name": "life and society",
+  "articles": [
+   {
+    "page": "Human",
+    "title": "Human",
+    "lead": "Humans (Homo sapiens, meaning 'thinking man' or 'wise man', and collectively referred to as 'mankind' or 'humanity') are the most abundant and widespread species of primates, characterized by…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Akha_cropped_hires.JPG",
+    "size": 575334,
+    "pieces": 2
+   },
+   {
+    "page": "Human_brain",
+    "title": "Human brain",
+    "lead": "The human brain is the central organ of the nervous system, and with the spinal cord, comprises the central nervous system. It consists of the cerebrum, the brainstem and the cerebellum. The brain…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Brain_autopsy_lateral_view.jpg",
+    "size": 788886,
+    "pieces": 3
+   },
+   {
+    "page": "Heart",
+    "title": "Heart",
+    "lead": "The heart is a muscular organ found in humans and other animals. This organ pumps blood through the blood vessels. The heart and blood vessels together make up the circulatory system. The pumped…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Heart_anterior_exterior_view.png",
+    "size": 728406,
+    "pieces": 2
+   },
+   {
+    "page": "Vaccine",
+    "title": "Vaccine",
+    "lead": "A vaccine is a biological preparation that provides active acquired immunity to a particular infectious or malignant disease. The safety and effectiveness of vaccines has been widely studied and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Smallpox_vaccine.jpg",
+    "size": 278750,
+    "pieces": 1
+   },
+   {
+    "page": "Penicillin",
+    "title": "Penicillin",
+    "lead": "Penicillins (P, PCN or PEN) are a group of β-lactam antibiotics originally obtained from Penicillium moulds, principally P. chrysogenum and P. rubens. Eight species of Penicillium, in the section…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Penicillin-G_3D.png",
+    "size": 188545,
+    "pieces": 1
+   },
+   {
+    "page": "Antibiotic",
+    "title": "Antibiotic",
+    "lead": "An antibiotic is a type of antimicrobial substance which is active against bacteria. It is the most important type of antibacterial agent for fighting bacterial infections, and antibiotic medications…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Staphylococcus_aureus_(AB_Test).jpg",
+    "size": 295064,
+    "pieces": 1
+   },
+   {
+    "page": "Medicine",
+    "title": "Medicine",
+    "lead": "Medicine is the science and practice of caring for patients, managing the diagnosis, prognosis, prevention, treatment and palliation of their injury or disease, while promoting their health. Medicine…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Doctor_Luke_Fildes_crop.jpg",
+    "size": 281264,
+    "pieces": 1
+   },
+   {
+    "page": "Virus",
+    "title": "Virus",
+    "lead": "A virus is a submicroscopic infectious agent that replicates only inside the living cells of an organism. Viruses infect all life forms, from animals and plants to microorganisms, including bacteria…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Coronavirus._SARS-CoV-2.png",
+    "size": 368787,
+    "pieces": 1
+   },
+   {
+    "page": "Cancer",
+    "title": "Cancer",
+    "lead": "Cancer is a group of diseases involving uncontrolled cell growth typically resulting in tumors with the potential to invade or spread to other parts of the body. These malignant tumors contrast with…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tumor_Mesothelioma2_legend.jpg",
+    "size": 463903,
+    "pieces": 2
+   },
+   {
+    "page": "Mental_health",
+    "title": "Mental health",
+    "lead": "Mental health encompasses emotional, psychological, and social well-being, influencing cognition, perception, and behavior. Mental health plays a crucial role in an individual's daily life when…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Csm_04_fidus-hygiene-kongress_01_ac668fa1b6.jpg",
+    "size": 200102,
+    "pieces": 1
+   },
+   {
+    "page": "Democracy",
+    "title": "Democracy",
+    "lead": "Democracy is a form of government in which political power is vested in the people of a certain state. Under a narrow definition of democracy, rulers are elected through competitive elections, while…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Parthenon_in_Athens.jpg",
+    "size": 604032,
+    "pieces": 2
+   },
+   {
+    "page": "Human_rights",
+    "title": "Human rights",
+    "lead": "Human rights are moral principles or norms that establish standards of human behavior and are often protected by both national and international laws. These rights are considered inherent and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Magna_Carta_(British_Library_Cotton_MS_Augustus_II.106).jpg",
+    "size": 224409,
+    "pieces": 1
+   },
+   {
+    "page": "Universal_Declaration_of_Human_Rights",
+    "title": "Universal Declaration of Human Rights",
+    "lead": "The Universal Declaration of Human Rights (UDHR) is a document adopted by the United Nations General Assembly that codifies some of the rights and freedoms of all human beings. Drafted by a United…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Eleanor_Roosevelt_UDHR.jpg",
+    "size": 197243,
+    "pieces": 1
+   },
+   {
+    "page": "Freedom_of_speech",
+    "title": "Freedom of speech",
+    "lead": "Freedom of speech is a principle that supports the freedom of an individual or a community to articulate their opinions and ideas without fear of government retaliation, censorship, or legal…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Eleanor_Roosevelt_UDHR_(27758131387).jpg",
+    "size": 215606,
+    "pieces": 1
+   },
+   {
+    "page": "Philosophy",
+    "title": "Philosophy",
+    "lead": "Philosophy (from Ancient Greek philosophía, lit. 'love of wisdom') is a systematic study of general and fundamental questions concerning topics like existence, knowledge, mind, reason, language, and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Le_Penseur_by_Rodin_(Kunsthalle_Bielefeld)_2014-04-10.JPG",
+    "size": 190211,
+    "pieces": 1
+   },
+   {
+    "page": "Religion",
+    "title": "Religion",
+    "lead": "Religion is a range of social-cultural systems, including designated behaviors and practices, ethics, morals, beliefs, worldviews, texts, sanctified places, prophecies, or organizations, that…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/16_religionist_symbols.png",
+    "size": 477513,
+    "pieces": 2
+   },
+   {
+    "page": "Buddhism",
+    "title": "Buddhism",
+    "lead": "Buddhism, also known as Buddhadharma and Dharmavinaya (transl. \"doctrines and disciplines\"), is an Indian religion and philosophy based on teachings attributed to the Buddha, a śramaṇa (wandering…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kamakura_Budda_Daibutsu_front_1885.jpg",
+    "size": 741570,
+    "pieces": 2
+   },
+   {
+    "page": "Christianity",
+    "title": "Christianity",
+    "lead": "Christianity is an Abrahamic, monotheistic religion based on the Bible and the teachings of Jesus. The Gospels state that Jesus is the Son of God and rose from the dead after his crucifixion, whose…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Jerusalem_Holy_Sepulchre_BW_22.JPG",
+    "size": 976566,
+    "pieces": 3
+   },
+   {
+    "page": "Islam",
+    "title": "Islam",
+    "lead": "Islam is an Abrahamic, monotheistic religion based on the Quran and the teachings of Muhammad. Islam is followed by an estimated 2 billion worldwide adherents called Muslims. Islam is the world's…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/The_Kaaba_during_Hajj_-_edited.jpg",
+    "size": 1013441,
+    "pieces": 3
+   },
+   {
+    "page": "Hinduism",
+    "title": "Hinduism",
+    "lead": "Hinduism is an umbrella term for a range of Indian religious and spiritual traditions (sampradayas), unified by adherence to Dharma, a cosmic order maintained by its followers through rituals and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Srirangam-Rajagopuram-1.jpg",
+    "size": 846953,
+    "pieces": 3
+   },
+   {
+    "page": "Judaism",
+    "title": "Judaism",
+    "lead": "Judaism (Hebrew: יַהֲדוּת, romanized: Yahăḏūṯ) is an Abrahamic, monotheistic, ethnic religion that comprises the collective spiritual, cultural, and legal traditions of the Jewish people. Religious…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Judaica.jpg",
+    "size": 598456,
+    "pieces": 2
+   },
+   {
+    "page": "Language",
+    "title": "Language",
+    "lead": "Language is a structured system of communication that consists of grammar and vocabulary. It is the primary means by which humans convey meaning, both in spoken and signed forms, and may also be…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Tepantitla_mural%2C_Ballplayer_A_(Daquella_manera).jpg",
+    "size": 380945,
+    "pieces": 1
+   },
+   {
+    "page": "Writing_system",
+    "title": "Writing system",
+    "lead": "A writing system is a writing scheme that uses visual symbols (called graphemes and scripts) plus spelling and layout rules (orthography) to represent in written form a spoken language. A particular…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Sanskrit_Brhama_English_alphabets_(cropped).jpg",
+    "size": 100982,
+    "pieces": 1
+   },
+   {
+    "page": "Library_of_Alexandria",
+    "title": "Library of Alexandria",
+    "lead": "The Library of Alexandria (a.k.a. the Great Library) in Alexandria, Egypt, was one of the largest and most significant libraries of the ancient world. The library was part of a larger research…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Ancientlibraryalex.jpg",
+    "size": 311897,
+    "pieces": 1
+   },
+   {
+    "page": "Bread",
+    "title": "Bread",
+    "lead": "Bread is a baked food product made from water, flour, and often yeast. It is a staple food across the world, particularly in Europe and the Middle East. Throughout recorded history and around the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Korb_mit_Brötchen.JPG",
+    "size": 192694,
+    "pieces": 1
+   },
+   {
+    "page": "Coffee",
+    "title": "Coffee",
+    "lead": "Coffee is a beverage brewed from roasted, ground coffee beans. Dark-colored and bitter, coffee has a stimulating effect on humans due to its caffeine content; however decaffeinated coffee is also…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Latte_and_dark_coffee.jpg",
+    "size": 440220,
+    "pieces": 2
+   },
+   {
+    "page": "Chocolate",
+    "title": "Chocolate",
+    "lead": "Chocolate is a food made from roasted and ground cocoa beans. It can be a liquid, solid, or paste. It is eaten on its own and used to flavor other foods.",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Three_Bars_(1).jpg",
+    "size": 208949,
+    "pieces": 1
+   },
+   {
+    "page": "Tea",
+    "title": "Tea",
+    "lead": "Tea is an aromatic beverage prepared by infusion of hot or boiling fresh water with fresh or cured leaves of Camellia sinensis, an evergreen shrub native to East Asia that originated in the…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Longjing_tea_steeping_in_gaiwan.jpg",
+    "size": 313482,
+    "pieces": 1
+   },
+   {
+    "page": "Sleep",
+    "title": "Sleep",
+    "lead": "Sleep is a state of reduced mental and physical activity in which consciousness is altered and certain sensory activity is inhibited. During sleep, there is a marked decrease in muscle activity and…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Domenico_Fetti_-_Sleeping_Girl_-_WGA7863.jpg",
+    "size": 299976,
+    "pieces": 1
+   },
+   {
+    "page": "Love",
+    "title": "Love",
+    "lead": "Love encompasses a range of strong and positive emotional and mental states, from the most sublime virtue or good habit, the deepest interpersonal affection, to the simplest pleasure. An example of…",
+    "image": "_assets_/d1f33b1cb42dc60ec0e42c6954875701/Columpio_Veracruz_059.jpg",
+    "size": 232758,
+    "pieces": 1
+   }
+  ]
+ }
+]
