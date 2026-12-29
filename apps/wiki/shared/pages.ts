@@ -4,6 +4,6 @@ export const NOT_ARTICLES =
 
 export const titleOf = (page: string) => page.replaceAll('_', ' ');
 
-/** Most of one order: more would make the payment take hours to finish. */
-export const MAX_ARTICLES = 25;
-export const MAX_PIECES = 40;
+/** Most of one order. 100 full pieces are about 39 MB in the browser and ten full blocks. */
+export const MAX_ARTICLES = 100;
+export const MAX_PIECES = 100;

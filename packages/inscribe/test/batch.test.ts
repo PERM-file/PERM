@@ -3,11 +3,13 @@ import { hex } from '@scure/base';
 import { describe, expect, it } from 'vitest';
 import {
   buildBatchRefund,
+  buildBatchReturn,
   buildReveal,
   buildSplit,
   CHAINS,
   decodeMetadata,
   encodeMetadata,
+  fitsUnconfirmed,
   missingAmount,
   planBatch,
   readInscription,
@@ -77,6 +79,23 @@ describe('several inscriptions from one payment', () => {
     expect(again.amount).toBe(batch.amount);
     const [a, b] = [pay(1_000n), pay(batch.amount, 2)];
     expect(buildSplit(again, [a, b]).txid).toBe(buildSplit(batch, [b, a]).txid);
+  });
+
+  it('sends back what was not written, and only that', () => {
+    const split = buildSplit(batch, [pay(batch.amount)]);
+    const back = buildBatchReturn(batch, split.txid, [0, 2], 1);
+    const tx = Transaction.fromRaw(hex.decode(back.hex), { allowUnknownOutputs: true });
+    expect([tx.getInput(0).index, tx.getInput(1).index, tx.inputsLength]).toEqual([0, 2, 2]);
+    expect(outputs(back.hex)).toEqual([batch.plans[0]!.amount + batch.plans[2]!.amount - back.fee]);
+    expect(Number(back.fee)).toBeGreaterThanOrEqual(back.vsize);
+    expect(() => buildBatchReturn(batch, split.txid, [], 1)).toThrow('already');
+  });
+
+  it('knows when the first reveal has to wait for the split', () => {
+    // Measured with Litecoin Core 0.21.5: 66 full pieces were relayed at once, 100 were not.
+    const reveal = { vsize: 97_736 };
+    expect(fitsUnconfirmed({ vsize: 2_906 }, reveal)).toBe(true);
+    expect(fitsUnconfirmed({ vsize: 4_368 }, reveal)).toBe(false);
   });
 
   it('refuses the same file twice, and nothing at all', () => {

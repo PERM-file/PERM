@@ -15,11 +15,12 @@ import {
 import { pieceCount, wikiPath } from '../../shared/format';
 import { ANONYMOUS, MAX_NAME, nameProblem, tidyName } from '../../shared/names';
 import { MAX_ARTICLES, MAX_PIECES } from '../../shared/pages';
+import { troubleOf, type Trouble } from '../../shared/trouble';
 import { api, ApiError } from './api';
 import { gallery } from './browse';
 import { circle } from './community';
 import { $, $$, download, esc, heading, main, plural, STAR, stillHere, store } from './dom';
-import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, saveJob, settle, type Job, type Keep } from './jobs';
+import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, saveJob, settle, writtenArticles, type Job, type Keep } from './jobs';
 import { startPayment } from './payment';
 import { closePocket, openPocket, qr } from './pocket';
 import { go } from './router';
@@ -36,7 +37,13 @@ const STEPS = ['choose articles', 'your name', 'PERM', 'done'];
 const head = (step: number) =>
   heading('PERM an article', 'to PERM means to make permanent. choose articles, add your name, pay the network directly.') +
   `<ol class="steps">${STEPS.map((label, i) => `<li class="${step === i + 1 ? 'on' : step > i + 1 ? 'past' : ''}">${i ? '<span aria-hidden="true">--</span>' : ''}<span class="steps-item">[${step > i + 1 ? 'x' : i + 1}] ${label}</span></li>`).join('')}</ol>`;
+/** Said before anybody pays. PERM holds no money, so it can't give any back. */
+const RISKS = `<div class="risks"><p><strong>before you pay</strong></p><ul class="small"><li>PERM never holds your money. only you can get it back, with the key in your browser or your backup file. if both are gone, nobody can restore it.</li><li>you can take back what is not written yet, minus the network fee. fees already paid and pieces already written can't be returned.</li><li>check the address. what is sent to a wrong address is lost.</li><li>network fees can rise while you pay. then you can wait, or take back the rest.</li><li>if you pay through a bridge, the bridge handles that swap, and any refund for it.</li></ul></div>`;
 const closed = () => (state.payments ? '' : '<p class="notice">PERM opens soon. you can already look around and choose, but nothing can be paid yet.</p>');
+
+/** The first few titles, and how many more there are. */
+const listed = (articles: { title: string }[], most = 3) =>
+  articles.slice(0, most).map((a) => a.title).join(', ') + (articles.length > most ? ` and ${articles.length - most} more` : '');
 
 // --- 1: choose -----------------------------------------------------------------------------
 
@@ -79,7 +86,8 @@ export function showChoose(topic?: string) {
 
 function help(el: HTMLElement) {
   const list = wanted();
-  const amounts = [1, 5, 10, 25].filter((n) => n <= list.length);
+  const fits = (n: number) => n <= list.length && list.slice(0, n).reduce((sum, a) => sum + pieceCount(a.size), 0) <= MAX_PIECES;
+  const amounts = [1, 5, 10, 25, 50, 100].filter(fits);
   el.innerHTML = `<p class="ask">how many articles do you want to PERM?</p><div class="amounts">${amounts.map((n) => `<button data-n="${n}"><strong>${n}</strong><span class="dim small">${about(feeOf(list.slice(0, n).map((a) => a.size)))}</span></button>`).join('')}</div><p class="dim small ask">we pick well-known articles from every topic that nobody has PERM'd yet.</p><div class="pick" role="status"></div>`;
   const sync = () => {
     for (const b of $$('.amounts button', el)) {
@@ -92,12 +100,7 @@ function help(el: HTMLElement) {
     const n = Number((e.target as Element).closest<HTMLElement>('button')?.dataset.n);
     if (!n) return;
     chosen.clear();
-    // Long articles come in several pieces: stay within what one payment can carry.
-    let pieces = 0;
-    for (const a of list.slice(0, n)) {
-      pieces += pieceCount(a.size);
-      if (pieces <= MAX_PIECES) choose(a.page, true);
-    }
+    for (const a of list.slice(0, n)) choose(a.page, true);
     sync();
   };
   $('.pick', el).onclick = (e) => {
@@ -113,8 +116,7 @@ function help(el: HTMLElement) {
 export function showName() {
   dropPermanent();
   if (!chosen.size) return go('/perm', true);
-  const titles = [...chosen.values()].map((c) => c.title);
-  main.innerHTML = `${head(2)}${closed()}<form class="pane"><label for="name"><strong>the name under your ${chosen.size === 1 ? 'article' : 'articles'}</strong></label><input class="name-in" id="name" maxlength="60" autocomplete="off" placeholder="your name, handle or project" value="${esc(signer.get())}"><p class="dim small">up to ${MAX_NAME} characters, no links. leave it empty to stay anonymous.</p><div class="sample"><p class="dim small">this is how it will look</p><p>${esc(titles.slice(0, 3).join(', '))}${titles.length > 3 ? ` and ${titles.length - 3} more` : ''}</p><p class="sig">made permanent by <span id="sample"></span></p></div><p class="err" id="problem" role="alert"></p><label class="check"><input type="checkbox" id="sure"><span>i understand that this name is public forever, can't be changed or deleted, and can be linked to the wallet that pays.</span></label><div class="bar-row"><a class="btn go" href="/perm">back</a><button class="btn btn--solid go">next: check and PERM</button></div></form>`;
+  main.innerHTML = `${head(2)}${closed()}<form class="pane"><label for="name"><strong>the name under your ${chosen.size === 1 ? 'article' : 'articles'}</strong></label><input class="name-in" id="name" maxlength="60" autocomplete="off" placeholder="your name, handle or project" value="${esc(signer.get())}"><p class="dim small">up to ${MAX_NAME} characters, no links. leave it empty to stay anonymous.</p><div class="sample"><p class="dim small">this is how it will look</p><p>${esc(listed([...chosen.values()]))}</p><p class="sig">made permanent by <span id="sample"></span></p></div><p class="err" id="problem" role="alert"></p><label class="check"><input type="checkbox" id="sure"><span>i understand that this name is public forever, can't be changed or deleted, and can be linked to the wallet that pays.</span></label><div class="bar-row"><a class="btn go" href="/perm">back</a><button class="btn btn--solid go">next: check and PERM</button></div></form>`;
   const input = $<HTMLInputElement>('#name');
   const sync = () => {
     $('#sample').textContent = tidyName(input.value) || ANONYMOUS;
@@ -167,11 +169,12 @@ async function showOrder() {
     ['pocket', `my ${POCKET.name}`, `no litecoin wallet? your ${POCKET.name} keeps it, and your solana wallet or a backup file opens it. you can move everything to a wallet later.`],
     ...(state.sponsor ? [['perm', 'PERM keeps it, i just sponsor', "the inscription goes to PERM's wallet. your name still stands under the article."] satisfies [Keep, string, string]] : []),
   ];
-  main.innerHTML = `${head(3)}${closed()}<div class="pane"><dl class="kv"><dt>you PERM</dt><dd>${esc([...chosen.values()].map((c) => c.title).join(', '))}</dd><dt>your name</dt><dd><strong>${esc(name)}</strong></dd><dt>network fee</dt><dd>${ltc(fee)}, ${about(fee)}</dd><dt id="kept-label"></dt><dd id="kept"></dd><dt>PERM fee</dt><dd>none</dd></dl>
+  main.innerHTML = `${head(3)}${closed()}<div class="pane"><dl class="kv"><dt>you PERM</dt><dd>${esc(listed([...chosen.values()], 25))}</dd><dt>your name</dt><dd><strong>${esc(name)}</strong></dd><dt>network fee</dt><dd>${ltc(fee)}, ${about(fee)}</dd><dt id="kept-label"></dt><dd id="kept"></dd><dt>PERM fee</dt><dd>none</dd></dl>
   ${tooMany ? `<p class="err">! this is too much for one payment: at most ${MAX_ARTICLES} articles or ${MAX_PIECES} pieces at once, you have ${chosen.size} and ${pieces}.</p>` : ''}
   <fieldset class="keep"><legend>who keeps the ${pieces === 1 ? 'inscription' : 'inscriptions'}?</legend>${keeps.map(([id, label, note]) => `<label class="check"><input type="radio" name="keep" value="${id}"><span><strong>${label}</strong><br><span class="dim small">${note}</span></span></label>`).join('')}</fieldset>
   <div id="enter"><label class="field"><span class="small" id="address-label"></span><input id="address" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ltc1p…"></label><p class="small wallets" id="wallets"></p></div><div id="pocket"></div><p class="small err" id="problem" role="alert"></p>
-  <label class="check"><input type="checkbox" id="forever"><span>i understand that this can't be undone: the articles and my name stay on the blockchain forever.</span></label>
+  ${RISKS}
+  <label class="check"><input type="checkbox" id="forever"><span>i understand the risks above, and that this can't be undone: the articles and my name stay on the blockchain forever.</span></label>
   <div class="bar-row"><a class="btn go" href="/perm/name">back</a><button class="btn btn--solid go" id="start">${STAR}PERM ${them} now</button></div></div>`;
   const its = pieces === 1 ? 'it' : 'them';
   const input = $<HTMLInputElement>('#address');
@@ -258,7 +261,7 @@ async function showOrder() {
   }
   start.onclick = async () => {
     start.disabled = true;
-    start.textContent = 'preparing your payment';
+    start.textContent = chosen.size > 10 ? `preparing ${chosen.size} articles, this can take a minute` : 'preparing your payment';
     let token: string | undefined;
     try {
       const [hold, conditions] = await Promise.all([api.hold([...chosen.keys()]), api.conditions()]);
@@ -317,13 +320,19 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   }
   if (!here()) return;
 
-  const payment = startPayment(job, batch);
+  const payment = startPayment(job, batch, () => {
+    if (here() && drawn) draw();
+  });
   const { progress } = payment;
   const wallets = findCoinWallets('litecoin');
   if (ready?.wallet) wallets.sort((a) => (a.id === ready.wallet!.id ? -1 : 1));
   const count = batch.plans.length;
-  const titles = job.articles.map((a) => a.title).join(', ');
+  const titles = listed(job.articles);
+  /** Something to say about a button that was pressed. */
   let trouble = '';
+  /** What stops the order right now, and for how many rounds. */
+  let stopper: { trouble: Trouble; raw: string; since: string } | null = null;
+  let failed = 0;
   let drawn = '';
   let asked = 0n;
   /** Money back was asked for, and an address is needed first. */
@@ -338,6 +347,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
       else drawWriting();
     }
     $('#trouble').textContent = trouble && `! ${trouble}`;
+    drawStopper();
     drawRest();
     if (view === 'waiting') {
       const part = progress.received > 0n && progress.missing > 0n;
@@ -357,9 +367,14 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
       const share = progress.written / count;
       $('#share').textContent = `${progress.written} of ${count}`;
       $$('.person').forEach((p, i) => p.classList.toggle('person--on', i < Math.ceil(share * 12)));
-      $('#state').textContent = progress.waitingForBlock && progress.written
-        ? 'the first piece is on its way. the others follow after the next block, usually within a few minutes.'
+      $('#state').textContent = progress.waitingForBlock
+        ? `${progress.written ? 'the first piece is on its way. the others follow' : 'your payment arrived. writing starts'} after the next block, usually within a few minutes.`
         : 'your payment arrived. writing your articles into the blockchain.';
+      // The box below says it better.
+      if (stopper) $('#state').textContent = '';
+      const offer = !!stopper && (stopper.trouble.stuck || failed >= 3) && !job.back;
+      $('#stop').hidden = !offer;
+      if (!offer) $('#sure').hidden = true;
     }
   };
 
@@ -387,6 +402,42 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
       };
     }
   }
+
+  /** What went wrong, where the money is and what to do, with a code that is also in the server's log. */
+  function drawStopper() {
+    const el = $('#stopper');
+    if (!stopper) return void (el.innerHTML = '');
+    const { code, what, next } = stopper.trouble;
+    const writing = progress.stage === 'writing';
+    const safe = writing
+      ? 'what is written stays yours. the rest is safe: only you can move it.'
+      : progress.received > 0n
+        ? 'it is at your payment address. only you can move it.'
+        : 'nothing was paid yet.';
+    const text = `${what}|${safe}|${next}`;
+    if (el.dataset.text === text && el.firstChild) return;
+    el.dataset.text = text;
+    el.innerHTML = `<div class="stopper"><p><strong>! ${esc(what)}</strong></p><dl class="kv"><dt>your money</dt><dd>${safe}</dd><dt>what to do</dt><dd>${esc(next)}</dd><dt>code</dt><dd>${code} <button class="link small" id="details">copy the details</button></dd></dl></div>`;
+    $('#details').onclick = async () => {
+      const button = $('#details');
+      await navigator.clipboard.writeText(details()).then(
+        () => (button.textContent = 'copied. it holds no key.'),
+        () => (el.append(Object.assign(document.createElement('pre'), { className: 'small addr', textContent: details() }))),
+      );
+    };
+  }
+
+  /** For the project, to find out what happened. Never the key or the backup. */
+  const details = () =>
+    [
+      `code: ${stopper?.trouble.code}`,
+      `since: ${stopper?.since}`,
+      `step: ${progress.stage}, ${progress.written} of ${count} pieces written, ${failed} tries`,
+      `payment address: ${job.address}`,
+      ...(job.split ? [`split: ${job.split.txid}`] : []),
+      `edition: ${job.edition}, fee rate ${job.feeRate}`,
+      `answer: ${stopper?.raw}`,
+    ].join('\n');
 
   /** Ask where money should go that is not needed. */
   function drawRest() {
@@ -419,12 +470,20 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
     }
     stopped = true;
     try {
-      const txid = await payment.refund();
+      const { txid, pieces } = await payment.giveUp();
       if (!here()) return;
+      if (pieces < count) {
+        // Some pieces are on chain: finish recording them, then show what was made.
+        stopped = false;
+        stopper = null;
+        failed = 0;
+        draw();
+        return void loop();
+      }
       closePocket();
       main.innerHTML = `${head(3)}<div class="pane"><p>[x] your money is on its way back to ${esc(job.refund ?? job.destination)}, minus the network fee.</p><p class="small addr">${esc(txid)}</p><a class="btn go" href="/perm">back to choosing</a></div>`;
     } catch (err) {
-      trouble = (err as Error).message;
+      trouble = err instanceof ApiError ? `your money could not be sent back yet: ${troubleOf(err.message, err.status).what} please try again in a few minutes.` : (err as Error).message;
       stopped = false;
       draw();
       void loop();
@@ -456,7 +515,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
     main.innerHTML = `${head(3)}<div class="pane"><p>to make ${esc(titles)} permanent:</p>
     <div class="ways ways--two" role="group" aria-label="how do you want to pay?"><button data-way="litecoin"><strong>i have litecoin</strong><span class="dim small">pay from any litecoin wallet or exchange.</span></button><button data-way="pocket"><strong>i have SOL or something else</strong><span class="dim small">fill a small litecoin ${POCKET.name} once, then pay with one click.</span></button></div>
     <div id="by-hand"><p id="send"></p><div class="pay-box" id="pay-box"></div></div><div id="pocket"></div><div id="rest"></div>
-    <p id="state" role="status"></p><p class="err small" id="trouble" role="alert"></p>
+    <p id="state" role="status"></p><div id="stopper" role="alert"></div><p class="err small" id="trouble" role="alert"></p>
     <p class="small" id="safe">${ready && !ready.safe ? '<strong>your browser does not keep this payment. save the backup file before you pay.</strong>' : SAFE}</p>
     <div class="bar-row"><button class="btn" id="save">save the backup file</button><button class="btn" id="cancel">cancel</button><button class="btn" id="refund" hidden>send my money back</button></div></div>`;
     $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
@@ -485,7 +544,9 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   function drawWriting() {
     closePocket();
     const people = Array.from({ length: 12 }, () => '<pre class="person"> o \n/|\\\n/ \\</pre>').join('');
-    main.innerHTML = `${head(3)}<div class="pane"><div class="progress"><p class="progress-label">pieces written <strong id="share"></strong></p><div class="progress-people" aria-hidden="true">${people}</div></div><p id="state" role="status"></p><div id="rest"></div><p class="err small" id="trouble" role="alert"></p><p class="dim small">please keep this page open. if you close it, come back later and it goes on where it stopped.</p><div class="bar-row"><button class="btn" id="save">save the backup file</button></div></div>`;
+    main.innerHTML = `${head(3)}<div class="pane"><div class="progress"><p class="progress-label">pieces written <strong id="share"></strong></p><div class="progress-people" aria-hidden="true">${people}</div></div><p id="state" role="status"></p><div id="stopper" role="alert"></div><div id="rest"></div><p class="err small" id="trouble" role="alert"></p><p class="dim small">please keep this page open. if you close it, come back later and it goes on where it stopped.</p><div class="bar-row"><button class="btn" id="save">save the backup file</button><button class="btn" id="stop" hidden>stop and take back the rest</button></div><div id="sure" hidden><p class="small">the pieces that are written stay. the money for all others goes back to you, minus the network fee, and unfinished articles are open for others again. this can't be undone.</p><button class="btn btn--solid go" id="stop-now">yes, send the rest back</button></div></div>`;
+    $('#stop').onclick = () => ($('#sure').hidden = !$('#sure').hidden);
+    $('#stop-now').onclick = giveBack;
     $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
   }
 
@@ -495,16 +556,22 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
       try {
         const done = await payment.step();
         trouble = '';
+        stopper = null;
+        failed = 0;
         if (done) {
           await refresh().catch(() => {});
-          if (here()) showDone(job, batch.plans.reduce((n, p) => n + p.body.length, 0));
+          if (here()) showDone(job, batch.plans.reduce((n, p, i) => n + (job.sent[i] ? p.body.length : 0), 0));
           return;
         }
       } catch (err) {
-        const waiting = progress.stage === 'writing' && err instanceof ApiError;
-        trouble = waiting
-          ? 'the network has not taken this step yet. it is tried again by itself; your money is safe.'
-          : `${(err as Error).message}`;
+        const raw = (err as Error).message;
+        const found = troubleOf(raw, err instanceof ApiError ? err.status : null);
+        failed++;
+        if (found.code === 'BLOCK') progress.waitingForBlock = true;
+        // One missed answer is normal. Say something when it happens twice, or won't pass by itself.
+        if (found.stuck || (failed > 1 && found.code !== 'BLOCK')) {
+          stopper = { trouble: found, raw, since: stopper?.trouble.code === found.code ? stopper.since : new Date().toISOString() };
+        }
       }
       if (!here() || stopped) return;
       draw();
@@ -519,14 +586,16 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
 
 function showDone(job: Job, bytes: number) {
   const here = stillHere();
-  const one = job.articles.length === 1;
-  const first = job.articles[0]!;
+  const articles = writtenArticles(job);
+  if (!articles.length) return showStopped(job);
+  const one = articles.length === 1;
+  const first = articles[0]!;
   const name = job.by || ANONYMOUS;
   /** Sent to a wallet of the visitor, not to somebody else's. */
   const mine = job.keep !== 'other' && job.keep !== 'perm';
   const where = { pocket: `kept in <a href="/pocket">your ${POCKET.name}</a>. you can move ${one ? 'it' : 'them'} to any wallet later.`, perm: "kept in PERM's wallet. thank you for sponsoring.", own: '', other: '' }[job.keep ?? 'own'];
   chosen.clear();
-  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p>${where ? `<p class="small">${where}</p>` : ''}<p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
+  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p>${job.back ? `<p class="small">you stopped this order early. the money for ${plural(job.returned!.length, 'piece')} went back to ${esc(job.refund || job.destination)}: <span class="addr">${esc(job.back.txid)}</span></p>` : ''}${where ? `<p class="small">${where}</p>` : ''}<p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
   if (mine) myWallet.set(job.destination);
   void watchBlock(job, here);
   // Loaded only now: most visitors never need the typeface and the drawing.
@@ -535,7 +604,7 @@ function showDone(job: Job, bytes: number) {
       here()
         ? shareCards(
             $('#share-cards'),
-            { by: job.by, address: mine ? job.destination : job.address, given: !mine, articles: job.articles, bytes, txid: job.sent[0]!, wallet: wallet && summary(wallet) },
+            { by: job.by, address: mine ? job.destination : job.address, given: !mine, articles, bytes, txid: job.sent.find(Boolean)!, wallet: wallet && summary(wallet) },
             {
               title: 'show that you are part of it',
               about: `choose a card and post it. the star on it is yours.${mine ? ' you find your cards again in <a href="/wallet">my wallet</a>.' : ''}`,
@@ -545,6 +614,12 @@ function showDone(job: Job, bytes: number) {
         : undefined,
     )
     .catch(() => {});
+}
+
+/** Stopped before a single article was complete. */
+function showStopped(job: Job) {
+  chosen.clear();
+  main.innerHTML = `${head(3)}<div class="pane"><p>[x] this order was stopped. the money for ${plural(job.returned!.length, 'piece')} is on its way back to ${esc(job.refund || job.destination)}, minus the network fee.</p><p class="small addr">${esc(job.back!.txid)}</p><p class="small">${plural(job.sent.filter(Boolean).length, 'piece')} had been written and stay on the blockchain. no article is complete yet; anyone can finish it.</p><a class="btn go" href="/perm">back to choosing</a></div>`;
 }
 
 async function watchBlock(job: Job, here: () => boolean) {
@@ -563,5 +638,5 @@ export function resumeLine(path: string) {
   const line = $('#resume');
   const job = openJob();
   line.hidden = !job || path === '/perm/pay';
-  if (job) line.innerHTML = `your payment for ${esc(job.articles.map((a) => a.title).join(', '))} is not finished. <a href="/perm/pay">continue</a>`;
+  if (job) line.innerHTML = `your payment for ${esc(listed(job.articles))} is not finished. <a href="/perm/pay">continue</a>`;
 }

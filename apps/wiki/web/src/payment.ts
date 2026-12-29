@@ -1,7 +1,9 @@
 import {
   buildBatchRefund,
+  buildBatchReturn,
   buildReveal,
   buildSplit,
+  fitsUnconfirmed,
   CHAINS,
   checkAddress,
   missingAmount,
@@ -28,7 +30,7 @@ export interface Progress {
   missing: bigint;
   /** Pieces written so far. */
   written: number;
-  /** The first piece is out; the others wait for the next block. */
+  /** Pieces are left that have to wait for the next block. */
   waitingForBlock: boolean;
   /** Money that is not needed, while nobody has said where it should go. */
   rest: bigint;
@@ -52,7 +54,8 @@ export const sendable = (missing: bigint, received: bigint) =>
 
 const HOLD_EVERY_MS = 5 * 60_000;
 
-export function startPayment(job: Job, batch: Batch) {
+/** `changed` is called after each piece, as a large order takes a while in one round. */
+export function startPayment(job: Job, batch: Batch, changed: () => void = () => {}) {
   const count = batch.plans.length;
   const progress: Progress = { stage: 'waiting', received: 0n, missing: BigInt(job.amount), written: 0, waitingForBlock: false, rest: 0n };
   let heldAt = 0;
@@ -83,7 +86,7 @@ export function startPayment(job: Job, batch: Batch) {
       if (progress.missing > 0n) return false;
       const split = buildSplit(batch, utxos);
       // Saved before it is sent: from here on the money is in the split's outputs.
-      job.split = { txid: split.txid, hex: split.hex };
+      job.split = { txid: split.txid, hex: split.hex, vsize: split.vsize };
       saveJob(job);
     }
     progress.stage = 'writing';
@@ -91,21 +94,27 @@ export function startPayment(job: Job, batch: Batch) {
     const { split } = job;
     const splitState = await api.confirmed(split.txid);
     if (splitState === null) await send(split.hex);
+    if (job.back && (await api.confirmed(job.back.txid)) === null) await send(job.back.hex);
+    const returned = new Set(job.returned);
+    const all = count - returned.size;
 
     for (let i = 0; i < count; i++) {
       // The network takes one large transaction on top of an unconfirmed one.
       if (i > 0 && splitState !== true) break;
-      if (!job.sent[i]) {
+      if (!job.sent[i] && !returned.has(i)) {
         const reveal = buildReveal(batch.plans[i]!, [splitOutput(batch, split.txid, i)]);
+        if (splitState !== true && !fitsUnconfirmed({ vsize: split.vsize ?? split.hex.length / 2 }, reveal)) break;
         await send(reveal.hex);
         job.sent[i] = reveal.txid;
         saveJob(job);
         progress.written = job.sent.filter(Boolean).length;
+        changed();
       }
     }
     progress.written = job.sent.filter(Boolean).length;
-    progress.waitingForBlock = progress.written < count;
+    progress.waitingForBlock = progress.written < all;
 
+    let lost = false;
     for (let i = 0; i < count; i++) {
       const txid = job.sent[i];
       if (!txid || job.recorded[i]) continue;
@@ -114,14 +123,20 @@ export function startPayment(job: Job, batch: Batch) {
       } catch (err) {
         const status = err instanceof ApiError ? err.status : 0;
         // Not on the network (yet): send it once more in the next round.
-        if (status === 404) job.sent[i] = null;
+        if (status === 404) {
+          job.sent[i] = null;
+          lost = true;
+          saveJob(job);
+          continue;
+        }
         // 422: somebody else was first. The inscription stays on chain either way.
         if (status !== 422) throw err;
       }
       job.recorded[i] = true;
       saveJob(job);
     }
-    if (progress.written < count || !job.recorded.every(Boolean)) return false;
+    if (lost) progress.written = job.sent.filter(Boolean).length;
+    if (progress.written < all || !job.recorded.every((done, i) => done || returned.has(i))) return false;
     await returnExtra();
     job.done = true;
     saveJob(job);
@@ -161,7 +176,53 @@ export function startPayment(job: Job, batch: Batch) {
     return tx.txid;
   }
 
-  return { progress, step, refund, sendBackTo, fromPocket };
+  /**
+   * While pieces are being written: stop, and send back the money for those
+   * that are not on the network. Returns how many that were.
+   */
+  async function giveUp(): Promise<{ txid: string; pieces: number }> {
+    const { split } = job;
+    if (!split) return { txid: await refund(), pieces: count };
+    if (job.back) return { txid: job.back.txid, pieces: job.returned!.length };
+    const { feeRate } = await api.conditions();
+    if ((await api.confirmed(split.txid)) === null) {
+      // The network never took the split, so everything is still at the payment address.
+      const tx = buildBatchRefund(batch, await paymentsTo(job.address), feeRate);
+      await send(tx.hex);
+      await api.release(job.hold).catch(() => {});
+      removeJob(job.address);
+      return { txid: tx.txid, pieces: count };
+    }
+    const open: number[] = [];
+    for (let i = 0; i < count; i++) {
+      if (job.sent[i]) continue;
+      // Its answer may have been lost on the way: then it is written.
+      const reveal = buildReveal(batch.plans[i]!, [splitOutput(batch, split.txid, i)]);
+      if ((await api.confirmed(reveal.txid)) === null) open.push(i);
+      else job.sent[i] = reveal.txid;
+    }
+    saveJob(job);
+    if (!open.length) throw new Error('every piece is written already. nothing is left to send back.');
+    const tx = buildBatchReturn(batch, split.txid, open, feeRate);
+    // Saved before it is sent, so that a lost answer can't lead to a second try with other numbers.
+    job.returned = open;
+    job.back = { txid: tx.txid, hex: tx.hex };
+    saveJob(job);
+    try {
+      await send(tx.hex);
+    } catch (err) {
+      const taken = await api.confirmed(tx.txid).catch(() => undefined);
+      if (taken === null) {
+        delete job.returned;
+        delete job.back;
+        saveJob(job);
+      }
+      if (taken === null || taken === undefined) throw err;
+    }
+    return { txid: tx.txid, pieces: open.length };
+  }
+
+  return { progress, step, refund, giveUp, sendBackTo, fromPocket };
 }
 
 /** Transactions name the ones they spend with the bytes in reverse. */

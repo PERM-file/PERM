@@ -56,7 +56,21 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 3. Set `/api/health` as the healthcheck path.
 4. Run a single replica: the ledger is one file.
 
-Requests are limited per visitor, and articles reserved but not yet paid for use at most 400 MB of the volume.
+Requests are limited per visitor, and articles reserved but not yet paid for use at most 400 MB of the volume. One order holds up to 100 articles or 100 pieces.
+
+### When an order can't go on
+
+The page says what happened, where the money is and what to do. It also shows a code, and the server logs the same code as one line of JSON, without addresses or names: `{"trouble":"FEE","step":"api/ltc/tx","answer":"…"}`. The codes are in [`shared/trouble.ts`](shared/trouble.ts).
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `EXPLORER` | The explorer behind `LITECOIN_API` does not answer. | Wait, or set another one. Orders go on by themselves. |
+| `FEE` | Fees rose after the visitor paid. | They can wait, or take back what is not written. |
+| `REFUSED`, `SPENT` | The network refused a transaction. | Read `answer`, and ask the visitor for the details the page lets them copy. |
+| `FULL` | Unpaid orders fill their share of the volume. | Wait half an hour. If it happens often, raise `UNPAID_BYTES` and the volume. |
+| `OFFLINE`, `BUSY`, `TAKEN`, `MISMATCH`, `OTHER` | Only shown on the visitor's page, or passing by itself. | Nothing on the server. |
+
+Before anything is written the visitor can take back everything. After that they can stop, keep what is written and take back the rest.
 
 Wikimedia removes old packages after some months, so copy the package to a bucket that answers range requests before the launch, and point `PACKAGE` to it.
 

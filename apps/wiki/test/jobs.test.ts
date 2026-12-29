@@ -10,7 +10,7 @@ vi.stubGlobal('localStorage', {
   setItem: (k: string, v: string) => void kept.set(k, v),
   removeItem: (k: string) => void kept.delete(k),
 });
-const { loadJobs, openJob, saveJob, settle } = await import('../web/src/jobs');
+const { loadJobs, openJob, saveJob, settle, writtenArticles } = await import('../web/src/jobs');
 const { sendable } = await import('../web/src/payment');
 
 const job = () => ({
@@ -50,6 +50,19 @@ it('opens a job again when the network lost a piece', async () => {
   Object.assign(states, { a: true, b: null });
   expect(await settle(j)).toBe(false);
   expect(openJob()).toMatchObject({ sent: ['a', null], recorded: [true, false], done: false, confirmed: 1 });
+});
+
+it('finds every lost piece in one look', async () => {
+  const j = { ...job(), sent: ['a', 'b', 'c', 'd'], recorded: [true, true, true, true] };
+  Object.assign(states, { a: true, b: null, c: false, d: null });
+  expect(await settle(j)).toBe(false);
+  expect(openJob()).toMatchObject({ sent: ['a', null, 'c', null], recorded: [true, false, true, false] });
+});
+
+it('knows which articles are complete in an order that was stopped', () => {
+  const articles = ['A', 'B', 'C'].map((page, i) => ({ page, title: page, pieces: Array<string>(i + 1).fill('') }));
+  const j = { ...job(), articles, sent: ['a', 'b', null, 'd', 'e', 'f'] };
+  expect(writtenArticles(j).map((a) => a.page)).toEqual(['A', 'C']);
 });
 
 it('never asks for a rest that wallets refuse to send', () => {
