@@ -103,7 +103,7 @@ export function View({ id, go }: { id: string | null; go: (path: string) => void
           <button className="link" onClick={() => go(viewPath(GENESIS_ID))}>
             first PERM inscription
           </button>
-          . inscription numbers (#123) need an indexer and are not supported: use the id.
+          . numbers like #123 don't work here: please paste the id.
         </p>
       )}
       {state.kind === 'loading' &&

@@ -283,6 +283,15 @@ export function InscribeFlow({
           </dd>
         </dl>
       )}
+      <div className="risks small">
+        <strong>before you pay</strong>
+        <ul>
+          <li>{BRAND} never holds your money. only the key in this browser, or your backup file, can move it. if both are gone, nobody can restore it.</li>
+          <li>until your file is written you can take the money back, minus the network fee. after that it can't be returned.</li>
+          <li>check the address. what is sent to a wrong address is lost.</li>
+          <li>if you pay through a swap service, that service handles the swap, and any refund for it.</li>
+        </ul>
+      </div>
       <label className="check">
         <input type="checkbox" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} />
         <span>i understand anyone can see this file, and nobody can ever delete it. not even {BRAND}.</span>
