@@ -2,6 +2,7 @@
 
 - Storage and inscriptions are offered only after the [safety check](safety-check.md). They ask the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it. Paid routes show the exact price first.
 - Inscription keys are made in the browser for one inscription each and never sent anywhere. Wallets are asked only for addresses and one payment to an address the page shows.
+- A [pocket](guides/pocket.md) is the exception: its key pays for many inscriptions, so it is kept in the browser's storage until the visitor removes it. It is meant for a few dollars. Its key is made at random, or with HKDF-SHA256 from a Solana wallet's signature over a fixed message. The signature is checked, used once and never stored or sent. Whoever gets that signature can open the pocket, so the message says to sign it on a PERM site only.
 
 - The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.
 - Rate limits per visitor: 10 free proofs a minute and 200 a day, 60 quotes a minute, 30 proof upgrades a minute. Free proofs are also capped at 3,000 an hour across all visitors, to protect the public timestamp calendars.

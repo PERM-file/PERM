@@ -19,6 +19,8 @@ export interface Options {
   trustedProxies?: number;
   /** Off: everything can be read and chosen, nothing can be paid. */
   payments?: boolean;
+  /** Where inscriptions go that a sponsor does not want to keep. Without it, that is not offered. */
+  sponsor?: string;
   /** Whether search engines may list the site. */
   indexed?: boolean;
 }
@@ -101,6 +103,7 @@ export function createApp(opts: Options): Hono {
     return c.json({
       ...opts.edition,
       payments: opts.payments === true,
+      sponsor: opts.sponsor ?? null,
       listed: opts.indexed === true,
       feeRate: conditions?.feeRate ?? 1,
       usd: conditions?.usd ?? null,

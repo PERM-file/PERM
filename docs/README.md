@@ -27,7 +27,7 @@ Everything that matters happens in your browser: the file is read, checked and s
 
 <!-- generated:principles -->
 - **Open.** MIT-licensed, built in public, and runnable by anyone with one Docker image and no database.
-- **Non-custodial.** Keys are made in the browser for one job each and never sent anywhere. Wallets are asked for an address and one payment, nothing more.
+- **Non-custodial.** Keys are made in the browser and never sent anywhere. Bitcoin and Litecoin wallets are asked for an address and one payment, nothing more.
 - **No middleman fee.** You pay each network directly. PERM routes the job and adds nothing on top.
 - **Verified, not assumed.** Stored files are read back and hashed. Transaction sizes are frozen from Bitcoin Core and Litecoin Core on regtest, ANS-104 items are checked against the reference implementation, and payment hashes against the USDC contract's on-chain constants.
 - **Plain language.** Built for people who have never used a wallet, without hiding anything from those who have.

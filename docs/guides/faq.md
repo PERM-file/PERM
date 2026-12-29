@@ -45,6 +45,14 @@ Your browser makes a one-time address that holds your file. You send the exact a
 
 <details>
 
+<summary>What is the pocket?</summary>
+
+A little Litecoin in your browser that pays for many saves, for people without a Litecoin wallet. Your solana wallet opens it by signing a message, or you keep its key in a backup file. You fill it with Litecoin, also through a swap service that turns other coins into Litecoin. We never hold that money, and you can take it out at any time.
+
+</details>
+
+<details>
+
 <summary>What if I close the page after paying?</summary>
 
 Nothing is lost. The inscription is saved in your browser and finishes when you come back. You can also save a backup file during payment and open it from the bottom of perm.cx, on any device, to finish it or send the money back.

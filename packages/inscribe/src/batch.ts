@@ -1,7 +1,7 @@
 import { schnorr } from '@noble/curves/secp256k1.js';
 import { hex } from '@scure/base';
 import { p2tr, Transaction } from '@scure/btc-signer';
-import { CHAINS, planInscription, type Chain, type Plan, type SignedTx, type Utxo } from './ordinals';
+import { CHAINS, checkAddress, planInscription, restAddress, type Chain, type Plan, type SignedTx, type Utxo } from './ordinals';
 
 /**
  * Several inscriptions from one payment.
@@ -23,6 +23,8 @@ export interface Batch {
   chain: Chain;
   secret: Uint8Array;
   destination: string;
+  /** Where money goes that is not needed. Left out: to the destination. Empty: nobody has said yet. */
+  refund?: string;
   feeRate: number;
   /** One per inscription, in the order of the split's outputs. */
   plans: Plan[];
@@ -44,10 +46,12 @@ export function planBatch(
     destination: string;
     feeRate: number;
     secret: Uint8Array;
+    refund?: string;
   },
 ): Batch {
   if (input.items.length === 0) throw new Error('nothing to inscribe');
   const { destination, secret } = input;
+  if (input.refund) checkAddress(chain, input.refund);
   const plans = input.items.map((item) =>
     planInscription(chain, { ...item, destination, feeRate: input.feeRate, secret }),
   );
@@ -57,6 +61,7 @@ export function planBatch(
     chain,
     secret,
     destination: plans[0]!.destination,
+    refund: input.refund,
     feeRate,
     plans,
     address: funding(chain, secret).address!,
@@ -103,7 +108,10 @@ export const splitOutput = (batch: Batch, splitTxid: string, i: number): Utxo =>
 
 function splitTx(batch: Batch, utxos: Utxo[], change: bigint | null, sign: boolean): SignedTx {
   const outputs = batch.plans.map((p) => ({ address: p.address, value: p.amount }));
-  if (change !== null) outputs.push({ address: batch.destination, value: change });
+  if (change !== null) {
+    // A draft is only there to be measured.
+    outputs.push({ address: sign ? restAddress(batch, change) : batch.refund || batch.destination, value: change });
+  }
   return spend(batch, utxos, outputs, sign);
 }
 
@@ -111,7 +119,8 @@ function splitTx(batch: Batch, utxos: Utxo[], change: bigint | null, sign: boole
 export function buildBatchRefund(batch: Batch, utxos: Utxo[], feeRate: number): SignedTx {
   if (utxos.length === 0) throw new Error('there is nothing at the payment address to send back');
   const rate = Math.max(CHAINS[batch.chain].minFeeRate, feeRate);
-  const to = (value: bigint, sign: boolean) => spend(batch, utxos, [{ address: batch.destination, value }], sign);
+  const address = restAddress(batch, sum(utxos));
+  const to = (value: bigint, sign: boolean) => spend(batch, utxos, [{ address, value }], sign);
   const amount = sum(utxos) - feeFor(to(0n, false).vsize, rate);
   if (amount < CHAINS[batch.chain].dust) throw new Error('the amount at the payment address is too small to send back');
   return to(amount, true);

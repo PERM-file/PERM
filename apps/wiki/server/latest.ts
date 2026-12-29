@@ -5,7 +5,7 @@ import { ANONYMOUS } from '../shared/names';
 export interface Done {
   page: string;
   by: string;
-  /** Wallet it went to. Only used to put one payment together. */
+  /** Wallet it went to, or the payment itself for sponsors. Only used to put one payment together. */
   to?: string;
   pieces: number;
   bytes: number;

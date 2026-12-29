@@ -25,6 +25,7 @@ const app = createApp(undefined, {
   trustedProxies,
   arweaveStorage: process.env.ARWEAVE_STORAGE === 'on',
   inscriptions: process.env.INSCRIPTIONS === 'on',
+  pocket: process.env.POCKET === 'on',
 });
 const server = createAdaptorServer({ fetch: app.fetch });
 

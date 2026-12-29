@@ -9,6 +9,7 @@ import { Ledger } from './ledger';
 import { litecoin } from './litecoin';
 import { localFiles } from './local-files';
 import { openSource } from './source';
+import { sponsorAddress } from './sponsor';
 import { Wiki } from './wiki';
 import { openZim } from './zim';
 
@@ -42,7 +43,9 @@ if (env.DROP_ROOT === 'on' && process.getuid?.() === 0) {
 }
 
 const network = litecoin(env.LITECOIN_API || undefined);
-const ledger = new Ledger(dataDir, network, list(env.PERM_ADDRESSES), list(env.HIDDEN_NAMES));
+const { address: sponsor, problem } = sponsorAddress(env.SPONSOR_ADDRESS, list(env.PERM_ADDRESSES));
+if (problem) console.warn(`SPONSOR_ADDRESS is not used: ${problem}`);
+const ledger = new Ledger(dataDir, network, list(env.PERM_ADDRESSES), list(env.HIDDEN_NAMES), undefined, sponsor);
 
 const guide = gunzipSync(readFileSync(resolve(editionDir, 'guide.gz'))).toString('utf8').split('\n');
 const zim = await openPackage();
@@ -72,6 +75,7 @@ const app = createApp({
   staticDir: existsSync(staticDir) ? staticDir : undefined,
   trustedProxies: Number(env.TRUSTED_PROXIES ?? (env.RAILWAY_ENVIRONMENT ? 1 : 0)),
   payments: env.PAYMENTS === 'on',
+  sponsor,
   indexed: env.SEARCH_ENGINES === 'on',
 });
 

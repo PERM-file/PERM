@@ -8,7 +8,7 @@ This is a service of its own. It shares the look and the inscription code with t
 
 - **One fixed edition.** The site reads a dated package of the English Wikipedia made by [Kiwix](https://kiwix.org), about 130 GB. The server never downloads it: it looks up single articles with small range requests, from a storage bucket or from Wikimedia's download server.
 - **Every article can be read.** Those that are not permanent yet say so and offer to change it.
-- **Anyone can PERM an article.** The browser builds and signs the inscriptions with a one-time key, and the visitor pays the Litecoin network directly. The server never holds money or keys.
+- **Anyone can PERM an article.** The browser builds and signs the inscriptions with a one-time key, and the visitor pays the Litecoin network directly. The server never holds money or keys. People without Litecoin can pay from a [pocket](../../docs/guides/pocket.md).
 - **Only the exact bytes count.** The server reads each inscription from the chain and compares its SHA-256 with the piece it should be. The first correct one gets the credit.
 - **Free images only.** Files stored on the English Wikipedia itself are mostly non-free (logos, covers, film stills). They are left out, together with their caption.
 
@@ -44,6 +44,7 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 | `PACKAGE` | Address or path of the package, if not Wikimedia's server. It must be the same file as in `edition/edition.json`. |
 | `DATA_DIR` | Folder for the ledger and the stored articles. On Railway this is the attached volume, wherever it is mounted. Back it up. |
 | `PERM_ADDRESSES` | Litecoin addresses of the project, separated by commas. Only inscriptions sent there may carry the name PERM. |
+| `SPONSOR_ADDRESS` | A Litecoin taproot address that keeps inscriptions for people who only want to sponsor. It must not be one of `PERM_ADDRESSES`, or sponsors would lose their name. Without it, that choice is not shown. |
 | `HIDDEN_NAMES` | Names the site shows as anonymous, separated by commas. |
 | `LITECOIN_API` | An explorer with the mempool.space API, if not litecoinspace.org. |
 | `PORT`, `HOST`, `TRUSTED_PROXIES` | As in the main app. |

@@ -57,6 +57,8 @@ export interface AppConfig {
   arweaveFreeBytes: number;
   /** Whether this server offers Bitcoin and Litecoin inscriptions. */
   inscriptions: boolean;
+  /** Whether visitors can fill a pocket and pay Litecoin inscriptions from it. */
+  pocket: boolean;
 }
 
 export async function getConfig(): Promise<AppConfig> {
@@ -66,7 +68,7 @@ export async function getConfig(): Promise<AppConfig> {
   } catch {
     // Fall through: offer what works without the server's say-so.
   }
-  return { arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false };
+  return { arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false, pocket: false };
 }
 
 export const anchorFingerprint = (sha256: string) => post<AnchorResponse>('/api/anchor', { sha256 });

@@ -40,6 +40,7 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `TRUSTED_PROXIES` | `1` on Railway, else `0` | Proxies that add the visitor's address to `X-Forwarded-For`; used by the rate limits |
 | `ARWEAVE_STORAGE` | off | Set to `on` to offer Arweave storage. Read [Arweave storage](arweave.md) first |
 | `INSCRIPTIONS` | off | Set to `on` to offer Bitcoin and Litecoin inscriptions. Read [Bitcoin and Litecoin inscriptions](inscriptions.md) first |
+| `POCKET` | off | Set to `on`, together with `INSCRIPTIONS`, to offer the [pocket](guides/pocket.md) for Litecoin |
 
 There is no `railway.json`: Railway has deprecated config-as-code files, so these settings live in the dashboard.
 

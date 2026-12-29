@@ -3,13 +3,18 @@ import {
   buildReveal,
   buildSplit,
   CHAINS,
+  checkAddress,
   missingAmount,
+  NeedsAddress,
+  payOnce,
   splitOutput,
   type Batch,
+  type Pocket,
   type Utxo,
 } from '@perm/inscribe';
 import { api, ApiError } from './api';
 import { removeJob, saveJob, type Job } from './jobs';
+import { pocketNet } from './pocket';
 
 /**
  * Carries a payment through: wait for it, divide it, write each piece into the
@@ -25,6 +30,8 @@ export interface Progress {
   written: number;
   /** The first piece is out; the others wait for the next block. */
   waitingForBlock: boolean;
+  /** Money that is not needed, while nobody has said where it should go. */
+  rest: bigint;
 }
 
 const known = (err: unknown) => /already in block ?chain|already-in-mempool|already-known|already in utxo set/i.test((err as Error).message);
@@ -47,12 +54,23 @@ const HOLD_EVERY_MS = 5 * 60_000;
 
 export function startPayment(job: Job, batch: Batch) {
   const count = batch.plans.length;
-  const progress: Progress = { stage: 'waiting', received: 0n, missing: BigInt(job.amount), written: 0, waitingForBlock: false };
+  const progress: Progress = { stage: 'waiting', received: 0n, missing: BigInt(job.amount), written: 0, waitingForBlock: false, rest: 0n };
   let heldAt = 0;
   let utxos: Utxo[] = [];
 
   /** One round. Returns true once everything is done. */
   async function step(): Promise<boolean> {
+    progress.rest = 0n;
+    try {
+      return await round();
+    } catch (err) {
+      if (!(err instanceof NeedsAddress)) throw err;
+      progress.rest = err.amount;
+      return false;
+    }
+  }
+
+  async function round(): Promise<boolean> {
     if (!job.split) {
       utxos = await paymentsTo(job.address);
       progress.received = utxos.reduce((n, u) => n + u.value, 0n);
@@ -118,7 +136,21 @@ export function startPayment(job: Job, batch: Batch) {
     await send(buildBatchRefund(batch, extra, job.feeRate).hex);
   }
 
-  /** Before anything is written: everything back to the visitor's own address. */
+  /** Where money goes back to, now and for the rest of this job. */
+  function sendBackTo(address: string) {
+    checkAddress('litecoin', address);
+    job.refund = batch.refund = address.trim();
+    saveJob(job);
+  }
+
+  /** Pay what is missing from the pocket. What is not needed returns there too. */
+  async function fromPocket(pocket: Pocket) {
+    if (job.split || progress.missing === 0n) return;
+    sendBackTo(pocket.address);
+    await payOnce(pocketNet, pocket, job, progress.missing, () => saveJob(job));
+  }
+
+  /** Before anything is written: everything back to the visitor. */
   async function refund(): Promise<string> {
     if (job.split) throw new Error('the first piece is being written already');
     const { feeRate } = await api.conditions();
@@ -129,7 +161,7 @@ export function startPayment(job: Job, batch: Batch) {
     return tx.txid;
   }
 
-  return { progress, step, refund };
+  return { progress, step, refund, sendBackTo, fromPocket };
 }
 
 /** Transactions name the ones they spend with the bytes in reverse. */

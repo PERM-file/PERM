@@ -28,6 +28,7 @@ export interface Payment {
   txid: string;
   vout: number;
   value: number;
+  confirmed: boolean;
 }
 
 export interface Litecoin {
@@ -74,13 +75,16 @@ export function litecoin(api = EXPLORER): Litecoin {
       return cached.value;
     },
     async payments(address) {
-      const list = JSON.parse(await ask(`/address/${address}/utxo`)) as Payment[];
-      return list.map(({ txid, vout, value }) => ({ txid, vout, value }));
+      const list = JSON.parse(await ask(`/address/${address}/utxo`)) as (Omit<Payment, 'confirmed'> & { status?: { confirmed?: boolean } })[];
+      return list.map(({ txid, vout, value, status }) => ({ txid, vout, value, confirmed: status?.confirmed === true }));
     },
     txHex: (txid) => ask(`/tx/${txid}/hex`),
     async confirmed(txid) {
       try {
-        return (JSON.parse(await ask(`/tx/${txid}/status`)) as { confirmed: boolean }).confirmed === true;
+        if ((JSON.parse(await ask(`/tx/${txid}/status`)) as { confirmed: boolean }).confirmed === true) return true;
+        // An unknown transaction has the status "not confirmed" too: only this tells them apart.
+        await ask(`/tx/${txid}/hex`, { method: 'HEAD' });
+        return false;
       } catch (err) {
         if (err instanceof NetworkError && err.status === 404) return null;
         throw err;

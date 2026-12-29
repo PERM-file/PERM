@@ -12,6 +12,8 @@ export interface State {
   articles: number;
   bytes: number;
   payments: boolean;
+  /** PERM's address for sponsors who don't want to keep anything; null where it is not offered. */
+  sponsor: string | null;
   /** Whether the site is meant to be found, so that its address may be shown on cards. */
   listed: boolean;
   feeRate: number;
@@ -149,7 +151,7 @@ export const api = {
   release: (token: string) => post('/api/release', { token }),
   claim: (txid: string) => post<Claim>('/api/claims', { txid }),
   conditions: () => json<{ feeRate: number; usd: number | null }>('/api/ltc/conditions'),
-  payments: (address: string) => json<{ txid: string; vout: number; value: number }[]>(`/api/ltc/payments/${address}`),
+  payments: (address: string) => json<{ txid: string; vout: number; value: number; confirmed: boolean }[]>(`/api/ltc/payments/${address}`),
   txHex: async (txid: string) => (await ask(`/api/ltc/tx/${txid}`)).text(),
   confirmed: async (txid: string) => (await json<{ confirmed: boolean | null }>(`/api/ltc/status/${txid}`)).confirmed,
   broadcast: (txHex: string) => json<{ txid: string }>('/api/ltc/tx', { method: 'POST', body: txHex }),
