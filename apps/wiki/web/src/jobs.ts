@@ -5,6 +5,10 @@ import { PIECE_BYTES, PIECE_TYPE } from '../../shared/format';
 import { api } from './api';
 import { store } from './dom';
 
+/** Who keeps the inscriptions. */
+export type Keep = 'own' | 'other' | 'pocket' | 'perm';
+const KEEPS: unknown[] = [undefined, 'own', 'other', 'pocket', 'perm'] satisfies (Keep | undefined)[];
+
 /**
  * A payment in progress. The one-time key in it is the only way to finish or
  * to get the money back, so it is kept in this browser and offered as a backup
@@ -19,6 +23,10 @@ export interface Job {
   /** Name under the articles; empty for anonymous. */
   by: string;
   destination: string;
+  /** Whose address that is. Left out in jobs from before this could be chosen: the visitor's own. */
+  keep?: Keep;
+  /** Where money goes back to. Empty until somebody says so; left out in old jobs: to the destination. */
+  refund?: string;
   feeRate: number;
   /** One-time key, hex. */
   secret: string;
@@ -28,6 +36,8 @@ export interface Job {
   /** Reserves the articles while they are paid for. */
   hold: string;
   createdAt: string;
+  /** The payment out of the visitor's pocket, if that is how it was paid. */
+  pocketTx?: { txid: string; hex: string };
   split?: { txid: string; hex: string };
   /** Txid of each inscription once sent, in order. */
   sent: (string | null)[];
@@ -76,7 +86,7 @@ export async function settleAll() {
 
 /** Fetch the articles and work out every transaction. Refuses anything that does not match. */
 export async function batchOf(
-  job: Pick<Job, 'edition' | 'articles' | 'by' | 'destination' | 'feeRate' | 'secret'> & { address?: string; amount?: string },
+  job: Pick<Job, 'edition' | 'articles' | 'by' | 'destination' | 'refund' | 'feeRate' | 'secret'> & { address?: string; amount?: string },
 ): Promise<Batch> {
   const files = await Promise.all(job.articles.map((a) => api.file(a.page)));
   const items = job.articles.flatMap((a, n) =>
@@ -94,7 +104,7 @@ export async function batchOf(
       return { contentType: PIECE_TYPE, body, metadata };
     }),
   );
-  const batch = planBatch('litecoin', { items, destination: job.destination, feeRate: job.feeRate, secret: secretFromHex(job.secret) });
+  const batch = planBatch('litecoin', { items, destination: job.destination, refund: job.refund, feeRate: job.feeRate, secret: secretFromHex(job.secret) });
   if ((job.address && batch.address !== job.address) || (job.amount && batch.amount.toString() !== job.amount)) {
     throw new Error('this backup is damaged: its key does not match its address');
   }
@@ -131,6 +141,8 @@ function isJob(x: unknown): x is Job {
     j.v === 1 &&
     j.app === 'permwiki' &&
     texts.every((t) => typeof t === 'string') &&
+    KEEPS.includes(j.keep) &&
+    (j.refund === undefined || typeof j.refund === 'string') &&
     typeof j.feeRate === 'number' &&
     /^[0-9a-f]{64}$/.test(j.secret ?? '') &&
     /^[0-9]+$/.test(j.amount ?? '') &&

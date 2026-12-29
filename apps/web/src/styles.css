@@ -338,3 +338,17 @@ audio.view-media { width: 100%; }
 .check-mark { font-weight: 700; }
 .check-body { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .lookup { grid-template-columns: 1fr; } }
+
+/* the pocket: the visitor's own litecoin, shared with the wiki */
+.pocket { display: grid; gap: 12px; justify-items: start; }
+.pocket [hidden] { display: none; }
+.pocket .btn { padding: 8px 14px; white-space: normal; text-align: left; }
+.pocket .btn:disabled { opacity: 0.5; }
+.pocket .link + .link { margin-left: 2ch; }
+.pocket-acts { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.pocket-fill { display: grid; gap: 12px; }
+.pocket-part { display: grid; gap: 10px; justify-items: start; width: 100%; padding-top: 12px; border-top: 1px dashed var(--line); }
+.pocket-part .field { width: 100%; }
+.keep { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.keep legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.check input { flex: none; }

@@ -1,14 +1,16 @@
-import { encode as qrEncode } from 'uqr';
 import {
   checkAddress,
   declinedInWallet,
   findCoinWallets,
   formatCoins,
   isTaproot,
+  loadPocket,
   newSecret,
+  POCKET,
   secretHex,
   type Batch,
   type CoinWallet,
+  type Pocket,
 } from '@perm/inscribe';
 import { pieceCount, wikiPath } from '../../shared/format';
 import { ANONYMOUS, MAX_NAME, nameProblem, tidyName } from '../../shared/names';
@@ -17,8 +19,9 @@ import { api, ApiError } from './api';
 import { gallery } from './browse';
 import { circle } from './community';
 import { $, $$, download, esc, heading, main, plural, STAR, stillHere, store } from './dom';
-import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, saveJob, settle, type Job } from './jobs';
+import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, saveJob, settle, type Job, type Keep } from './jobs';
 import { startPayment } from './payment';
+import { closePocket, openPocket, qr } from './pocket';
 import { go } from './router';
 import { myWallet, summary } from './wallet';
 import { about, choiceBar, choose, chosen, chosenPrice, dropPermanent, feeOf, isPermanent, ltc, measure, money, personPath, postageOf, refresh, state, topics } from './state';
@@ -26,6 +29,7 @@ import { about, choiceBar, choose, chosen, chosenPrice, dropPermanent, feeOf, is
 /** Choose articles, name, payment, done. */
 
 const signer = store('permwiki.name', '');
+const keeper = store<Keep>('permwiki.keep', 'own');
 let justHelp = false;
 
 const STEPS = ['choose articles', 'your name', 'PERM', 'done'];
@@ -157,19 +161,60 @@ async function showOrder() {
   const name = signer.get() || ANONYMOUS;
   const tooMany = chosen.size > MAX_ARTICLES || pieces > MAX_PIECES;
   const them = chosen.size === 1 ? 'it' : 'them';
-  main.innerHTML = `${head(3)}${closed()}<div class="pane"><dl class="kv"><dt>you PERM</dt><dd>${esc([...chosen.values()].map((c) => c.title).join(', '))}</dd><dt>your name</dt><dd><strong>${esc(name)}</strong></dd><dt>network fee</dt><dd>${ltc(fee)}, ${about(fee)}</dd><dt>stays yours</dt><dd>${ltc(kept)}, ${about(kept)}, sent to your own address with your ${plural(pieces, 'inscription')}</dd><dt>PERM fee</dt><dd>none</dd></dl>
+  const keeps: [Keep, string, string][] = [
+    ['own', 'my own wallet', 'a litecoin wallet that shows inscriptions.'],
+    ['other', 'another address', 'a gift, or a wallet you only want to send to.'],
+    ['pocket', `my ${POCKET.name}`, `no litecoin wallet? your ${POCKET.name} keeps it, and your solana wallet or a backup file opens it. you can move everything to a wallet later.`],
+    ...(state.sponsor ? [['perm', 'PERM keeps it, i just sponsor', "the inscription goes to PERM's wallet. your name still stands under the article."] satisfies [Keep, string, string]] : []),
+  ];
+  main.innerHTML = `${head(3)}${closed()}<div class="pane"><dl class="kv"><dt>you PERM</dt><dd>${esc([...chosen.values()].map((c) => c.title).join(', '))}</dd><dt>your name</dt><dd><strong>${esc(name)}</strong></dd><dt>network fee</dt><dd>${ltc(fee)}, ${about(fee)}</dd><dt id="kept-label"></dt><dd id="kept"></dd><dt>PERM fee</dt><dd>none</dd></dl>
   ${tooMany ? `<p class="err">! this is too much for one payment: at most ${MAX_ARTICLES} articles or ${MAX_PIECES} pieces at once, you have ${chosen.size} and ${pieces}.</p>` : ''}
-  <label class="field"><span class="small">your litecoin address. your inscriptions are sent here, and your money if you change your mind.</span><input id="address" type="text" autocomplete="off" spellcheck="false" placeholder="ltc1p…"></label><p class="small wallets" id="wallets"></p><p class="small err" id="problem" role="alert"></p>
+  <fieldset class="keep"><legend>who keeps the ${pieces === 1 ? 'inscription' : 'inscriptions'}?</legend>${keeps.map(([id, label, note]) => `<label class="check"><input type="radio" name="keep" value="${id}"><span><strong>${label}</strong><br><span class="dim small">${note}</span></span></label>`).join('')}</fieldset>
+  <div id="enter"><label class="field"><span class="small" id="address-label"></span><input id="address" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ltc1p…"></label><p class="small wallets" id="wallets"></p></div><div id="pocket"></div><p class="small err" id="problem" role="alert"></p>
   <label class="check"><input type="checkbox" id="forever"><span>i understand that this can't be undone: the articles and my name stay on the blockchain forever.</span></label>
   <div class="bar-row"><a class="btn go" href="/perm/name">back</a><button class="btn btn--solid go" id="start">${STAR}PERM ${them} now</button></div></div>`;
+  const its = pieces === 1 ? 'it' : 'them';
   const input = $<HTMLInputElement>('#address');
   const start = $<HTMLButtonElement>('#start');
   const problem = $('#problem');
   if (!state.payments) start.textContent = 'opens soon';
   let wallet: CoinWallet | null = null;
 
+  let keep: Keep = keeps.some(([id]) => id === keeper.get()) ? keeper.get() : 'own';
+  let pocket: Pocket | null = null;
+  const typed = () => keep === 'own' || keep === 'other';
+  const destination = () => (keep === 'perm' ? state.sponsor! : keep === 'pocket' ? (pocket?.keep ?? '') : input.value.trim());
+
+  const choice = () => {
+    for (const r of $$<HTMLInputElement>('[name=keep]')) r.checked = r.value === keep;
+    $('#enter').hidden = !typed();
+    $('#address-label').textContent = keep === 'own' ? `your litecoin address. ${its === 'it' ? 'the inscription is' : 'the inscriptions are'} sent here, and your money if you change your mind.` : `the litecoin address that receives ${its}. your money never goes there.`;
+    $('#wallets').hidden = keep !== 'own';
+    const [label, where] = {
+      own: ['stays yours', `sent to your own address with your ${plural(pieces, 'inscription')}`],
+      pocket: ['stays yours', `kept in your ${POCKET.name} with your ${plural(pieces, 'inscription')}`],
+      other: ['given away', `sent to that address with the ${plural(pieces, 'inscription')}`],
+      perm: ['given to PERM', `sent to PERM's wallet with the ${plural(pieces, 'inscription')}, as a gift to the project`],
+    }[keep] as [string, string];
+    $('#kept-label').textContent = label;
+    $('#kept').textContent = `${ltc(kept)}, ${about(kept)}, ${where}`;
+    if (keep === 'pocket') {
+      openPocket($('#pocket'), {
+        onlyOpen: true,
+        onPocket: (p) => {
+          pocket = p;
+          check();
+        },
+      });
+    } else {
+      closePocket();
+      $('#pocket').innerHTML = '';
+    }
+    check();
+  };
+
   const check = () => {
-    const address = input.value.trim();
+    const address = destination();
     problem.textContent = '';
     start.disabled = !state.payments || tooMany || !address || !$<HTMLInputElement>('#forever').checked;
     if (!address) return;
@@ -185,7 +230,16 @@ async function showOrder() {
   };
   input.oninput = check;
   $('#forever').onchange = check;
-  check();
+  for (const r of $$<HTMLInputElement>('[name=keep]')) {
+    r.onchange = () => {
+      // An address typed for one choice is not meant for the other.
+      if (typed() && (r.value === 'own' || r.value === 'other')) input.value = '';
+      keep = r.value as Keep;
+      keeper.set(keep);
+      choice();
+    };
+  }
+  choice();
   const wallets = findCoinWallets('litecoin');
   if (wallets.length) {
     $('#wallets').innerHTML = `<span class="dim">or fill it from </span>${wallets.map((w, i) => `<button class="btn btn--inline" data-w="${i}">${esc(w.name.toLowerCase())}</button>`).join('')}`;
@@ -213,7 +267,10 @@ async function showOrder() {
         edition: state.edition,
         articles: hold.articles.map((a) => ({ page: a.page, title: chosen.get(a.page)!.title, pieces: a.pieces })),
         by: signer.get(),
-        destination: input.value.trim(),
+        destination: destination(),
+        keep,
+        // Only the visitor's own address gets money back. Without one, the page asks when it is needed.
+        refund: keep === 'own' ? destination() : loadPocket()?.backedUp ? loadPocket()!.address : '',
         feeRate: conditions.feeRate,
         secret: secretHex({ secret: newSecret() }),
       };
@@ -242,13 +299,8 @@ async function showOrder() {
   };
 }
 
-function qr(text: string) {
-  const { data, size } = qrEncode(text, { ecc: 'M', border: 3 });
-  const path = data.flatMap((row, y) => row.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : []))).join('');
-  return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="qr code of the payment address"><rect class="qr-bg" width="${size}" height="${size}"/><path class="qr-fg" d="${path}"/></svg>`;
-}
-
 const POLL_MS = 8_000;
+const SAFE = 'to be safe, save the backup file before you pay. with it you can finish on any device, or get your money back.';
 
 async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet | null; safe: boolean }) {
   const here = stillHere();
@@ -274,6 +326,9 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   let trouble = '';
   let drawn = '';
   let asked = 0n;
+  /** Money back was asked for, and an address is needed first. */
+  let backTo = false;
+  let way: 'litecoin' | 'pocket' = job.pocketTx || job.keep === 'pocket' || loadPocket()?.backedUp ? 'pocket' : 'litecoin';
 
   const draw = () => {
     const view = progress.stage === 'waiting' ? 'waiting' : 'writing';
@@ -283,16 +338,19 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
       else drawWriting();
     }
     $('#trouble').textContent = trouble && `! ${trouble}`;
+    drawRest();
     if (view === 'waiting') {
       const part = progress.received > 0n && progress.missing > 0n;
       $('#state').textContent = part
         ? `${formatCoins(progress.received)} LTC arrived, ${formatCoins(progress.missing)} LTC are still missing.`
-        : 'waiting for your payment. this page notices it by itself.';
+        : job.pocketTx
+          ? `paid from your ${POCKET.name}. it arrives in a moment.`
+          : 'waiting for your payment. this page notices it by itself.';
       if (progress.missing > 0n && asked !== progress.missing) {
         asked = progress.missing;
         drawBox(asked);
       }
-      $('#send').textContent = part ? 'send the rest' : 'send exactly this amount';
+      $('#send').textContent = part ? 'send the rest, from any litecoin wallet or exchange.' : 'send exactly this amount, from any litecoin wallet or exchange.';
       $('#refund').hidden = progress.received === 0n;
       $('#cancel').hidden = progress.received > 0n;
     } else {
@@ -330,43 +388,104 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
     }
   }
 
+  /** Ask where money should go that is not needed. */
+  function drawRest() {
+    const el = $('#rest');
+    const wanted = progress.rest > 0n || backTo;
+    if (!wanted) return void (el.innerHTML = '');
+    if (el.firstChild) return;
+    el.innerHTML = `<form class="pocket-part"><p>${progress.rest > 0n && !backTo ? `<strong>${formatCoins(progress.rest)} LTC more than needed arrived.</strong> where should ${progress.stage === 'waiting' ? 'the rest go? we write your articles right after' : 'it go'}?` : '<strong>where should your money go?</strong>'}</p><label class="field"><span class="small">a litecoin address of your own</span><input type="text" id="rest-to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ltc1…"></label><button class="btn btn--solid go">send it there</button></form>`;
+    $('form', el).onsubmit = (e) => {
+      e.preventDefault();
+      try {
+        payment.sendBackTo($<HTMLInputElement>('#rest-to').value);
+      } catch (err) {
+        $('#trouble').textContent = `! ${(err as Error).message}`;
+        return;
+      }
+      trouble = '';
+      progress.rest = 0n;
+      const refund = backTo;
+      backTo = false;
+      draw();
+      if (refund) void giveBack();
+    };
+  }
+
+  async function giveBack() {
+    if (job.refund === '') {
+      backTo = true;
+      return draw();
+    }
+    stopped = true;
+    try {
+      const txid = await payment.refund();
+      if (!here()) return;
+      closePocket();
+      main.innerHTML = `${head(3)}<div class="pane"><p>[x] your money is on its way back to ${esc(job.refund ?? job.destination)}, minus the network fee.</p><p class="small addr">${esc(txid)}</p><a class="btn go" href="/perm">back to choosing</a></div>`;
+    } catch (err) {
+      trouble = (err as Error).message;
+      stopped = false;
+      draw();
+      void loop();
+    }
+  }
+
+  function drawWay() {
+    for (const b of $$('[data-way]')) b.setAttribute('aria-pressed', String(b.dataset.way === way));
+    $('#by-hand').hidden = way !== 'litecoin';
+    $('#pocket').hidden = way !== 'pocket';
+    // The pocket has a backup of its own; this one is only about the minutes until everything is written.
+    if (way === 'pocket' && !(ready && !ready.safe)) $('#safe').textContent = 'please keep this page open until it is done. to be able to finish on another device, save a backup file of this payment.';
+    else if (!(ready && !ready.safe)) $('#safe').textContent = SAFE;
+    if (way !== 'pocket') return closePocket();
+    openPocket($('#pocket'), {
+      pay: {
+        label: `pay from your ${POCKET.name}`,
+        amount: () => progress.missing,
+        paid: () => !!job.pocketTx,
+        run: async (pocket) => {
+          await payment.fromPocket(pocket);
+          if (here()) draw();
+        },
+      },
+    });
+  }
+
   function drawWaiting() {
-    main.innerHTML = `${head(3)}<div class="pane"><p><strong id="send"></strong> to make ${esc(titles)} permanent, from any litecoin wallet or exchange.</p>
-    <div class="pay-box" id="pay-box"></div>
+    main.innerHTML = `${head(3)}<div class="pane"><p>to make ${esc(titles)} permanent:</p>
+    <div class="ways ways--two" role="group" aria-label="how do you want to pay?"><button data-way="litecoin"><strong>i have litecoin</strong><span class="dim small">pay from any litecoin wallet or exchange.</span></button><button data-way="pocket"><strong>i have SOL or something else</strong><span class="dim small">fill a small litecoin ${POCKET.name} once, then pay with one click.</span></button></div>
+    <div id="by-hand"><p id="send"></p><div class="pay-box" id="pay-box"></div></div><div id="pocket"></div><div id="rest"></div>
     <p id="state" role="status"></p><p class="err small" id="trouble" role="alert"></p>
-    <p class="small">${ready && !ready.safe ? '<strong>your browser does not keep this payment. save the backup file before you pay.</strong>' : 'to be safe, save the backup file before you pay. with it you can finish on any device, or get your money back.'}</p>
+    <p class="small" id="safe">${ready && !ready.safe ? '<strong>your browser does not keep this payment. save the backup file before you pay.</strong>' : SAFE}</p>
     <div class="bar-row"><button class="btn" id="save">save the backup file</button><button class="btn" id="cancel">cancel</button><button class="btn" id="refund" hidden>send my money back</button></div></div>`;
     $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
+    for (const b of $$('[data-way]')) {
+      b.onclick = () => {
+        way = b.dataset.way as typeof way;
+        drawWay();
+      };
+    }
+    drawWay();
     $('#cancel').onclick = async () => {
       // Look once more, so a payment that just arrived is not forgotten.
       const paid = await api.payments(job.address).catch(() => null);
       if (!here()) return;
-      if (!paid || paid.length) {
-        trouble = paid ? '' : 'the network could not be asked whether you paid already. please try again.';
+      if (!paid || paid.length || job.pocketTx) {
+        trouble = paid?.length ? '' : paid ? `your ${POCKET.name} has paid already. wait until it arrives, then you can get it back.` : 'the network could not be asked whether you paid already. please try again.';
         return draw();
       }
       removeJob(job.address);
       void api.release(job.hold).catch(() => {});
       go('/perm');
     };
-    $('#refund').onclick = async () => {
-      stopped = true;
-      try {
-        const txid = await payment.refund();
-        if (!here()) return;
-        main.innerHTML = `${head(3)}<div class="pane"><p>[x] your money is on its way back to ${esc(job.destination)}, minus the network fee.</p><p class="small addr">${esc(txid)}</p><a class="btn go" href="/perm">back to choosing</a></div>`;
-      } catch (err) {
-        trouble = (err as Error).message;
-        stopped = false;
-        draw();
-        void loop();
-      }
-    };
+    $('#refund').onclick = giveBack;
   }
 
   function drawWriting() {
+    closePocket();
     const people = Array.from({ length: 12 }, () => '<pre class="person"> o \n/|\\\n/ \\</pre>').join('');
-    main.innerHTML = `${head(3)}<div class="pane"><div class="progress"><p class="progress-label">pieces written <strong id="share"></strong></p><div class="progress-people" aria-hidden="true">${people}</div></div><p id="state" role="status"></p><p class="err small" id="trouble" role="alert"></p><p class="dim small">please keep this page open. if you close it, come back later and it goes on where it stopped.</p><div class="bar-row"><button class="btn" id="save">save the backup file</button></div></div>`;
+    main.innerHTML = `${head(3)}<div class="pane"><div class="progress"><p class="progress-label">pieces written <strong id="share"></strong></p><div class="progress-people" aria-hidden="true">${people}</div></div><p id="state" role="status"></p><div id="rest"></div><p class="err small" id="trouble" role="alert"></p><p class="dim small">please keep this page open. if you close it, come back later and it goes on where it stopped.</p><div class="bar-row"><button class="btn" id="save">save the backup file</button></div></div>`;
     $('#save').onclick = () => download(backupName(job), new Blob([backupText(job)], { type: 'application/json' }));
   }
 
@@ -403,20 +522,23 @@ function showDone(job: Job, bytes: number) {
   const one = job.articles.length === 1;
   const first = job.articles[0]!;
   const name = job.by || ANONYMOUS;
+  /** Sent to a wallet of the visitor, not to somebody else's. */
+  const mine = job.keep !== 'other' && job.keep !== 'perm';
+  const where = { pocket: `kept in <a href="/pocket">your ${POCKET.name}</a>. you can move ${one ? 'it' : 'them'} to any wallet later.`, perm: "kept in PERM's wallet. thank you for sponsoring.", own: '', other: '' }[job.keep ?? 'own'];
   chosen.clear();
-  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p><p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
-  myWallet.set(job.destination);
+  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${job.articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p>${where ? `<p class="small">${where}</p>` : ''}<p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
+  if (mine) myWallet.set(job.destination);
   void watchBlock(job, here);
   // Loaded only now: most visitors never need the typeface and the drawing.
-  void Promise.all([import('./share'), api.wallet(job.destination).catch(() => null)])
+  void Promise.all([import('./share'), mine ? api.wallet(job.destination).catch(() => null) : null])
     .then(([{ shareCards }, wallet]) =>
       here()
         ? shareCards(
             $('#share-cards'),
-            { by: job.by, address: job.destination, articles: job.articles, bytes, txid: job.sent[0]!, wallet: wallet && summary(wallet) },
+            { by: job.by, address: mine ? job.destination : job.address, given: !mine, articles: job.articles, bytes, txid: job.sent[0]!, wallet: wallet && summary(wallet) },
             {
               title: 'show that you are part of it',
-              about: `choose a card and post it. the star on it is yours. you find your cards again in <a href="/wallet">my wallet</a>.`,
+              about: `choose a card and post it. the star on it is yours.${mine ? ' you find your cards again in <a href="/wallet">my wallet</a>.' : ''}`,
               justNow: true,
             },
           )

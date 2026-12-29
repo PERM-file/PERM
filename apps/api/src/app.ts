@@ -54,6 +54,8 @@ export interface AppOptions {
    * and paid from the visitor's own wallet. Off unless switched on.
    */
   inscriptions?: boolean;
+  /** Let visitors fill a Litecoin pocket in their browser and pay inscriptions from it. Off unless switched on. */
+  pocket?: boolean;
   /** Override the production rate limits (tests). */
   limits?: Partial<Record<keyof typeof LIMITS, Limit>>;
 }
@@ -128,6 +130,7 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
       arweaveStorage: opts.arweaveStorage === true,
       arweaveFreeBytes: ARWEAVE_FREE_BYTES,
       inscriptions: opts.inscriptions === true,
+      pocket: opts.inscriptions === true && opts.pocket === true,
     }),
   );
 

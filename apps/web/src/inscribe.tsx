@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { encode as qrEncode } from 'uqr';
 import { hex } from '@scure/base';
 import { sha256 } from '@noble/hashes/sha2.js';
 import type { JsonQuote } from './api';
 import { Spinner } from './ascii';
 import { BRAND } from './brand';
-import { findCoinWallets, declinedInWallet, type CoinWallet } from '@perm/inscribe';
 import { downloadBytes, formatUsd } from './format';
 import type { FileFacts } from './hash';
 import { backupFilename, backupJson, jobFromPlan, planFromJob, removeJob, saveJob, type Job } from './jobs';
@@ -15,19 +13,28 @@ import {
   buildReveal,
   CHAINS,
   checkAddress,
+  declinedInWallet,
   feeRate as liveFeeRate,
   fetchTxHex,
+  findCoinWallets,
   formatCoins,
   inscriptionId,
   isKnown,
   isTaproot,
+  loadPocket,
+  NeedsAddress,
   paymentsTo,
+  payOnce,
   planInscription,
+  POCKET,
   readInscription,
   type Chain,
+  type CoinWallet,
   type Plan,
+  type Pocket,
   type Utxo,
 } from '@perm/inscribe';
+import { PocketPanel, pocketNet, qrMarkup } from './pocket';
 
 export interface Inscribed {
   chain: Chain;
@@ -57,6 +64,7 @@ const usd = (v: bigint, rate?: number) => (rate ? ` (≈ ${formatUsd((Number(v) 
  */
 export function InscribeFlow({
   chain,
+  pocketOn,
   file,
   facts,
   quote,
@@ -66,6 +74,8 @@ export function InscribeFlow({
   onError,
 }: {
   chain: Chain;
+  /** Whether the visitor's pocket is offered. */
+  pocketOn: boolean;
   file: File;
   facts: FileFacts;
   quote: JsonQuote;
@@ -78,7 +88,10 @@ export function InscribeFlow({
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState<Uint8Array | null>(null);
   const [rate, setRate] = useState<number | null>(null);
-  const [destination, setDestination] = useState('');
+  const [typed, setTyped] = useState('');
+  const [keep, setKeep] = useState<Keep>('own');
+  const [pocket, setPocket] = useState<Pocket | null>(null);
+  const destination = keep === 'pocket' ? (pocket?.keep ?? '') : typed;
   const [wallet, setWallet] = useState<CoinWallet | null>(null);
   const [publicOk, setPublicOk] = useState(false);
   const [rightsOk, setRightsOk] = useState(false);
@@ -119,17 +132,21 @@ export function InscribeFlow({
   const plan: Plan | null = useMemo(() => {
     if (!body || !rate || !destination.trim() || addressError) return null;
     try {
-      return planInscription(chain, { contentType: contentTypeOf(facts), body, destination, feeRate: rate });
+      // Only the visitor's own address gets money back. Without one, the page asks when it is needed.
+      const mine = chain === 'litecoin' ? loadPocket() : null;
+      const refund = keep === 'own' ? destination.trim() : mine?.backedUp ? mine.address : '';
+      return planInscription(chain, { contentType: contentTypeOf(facts), body, destination, refund, feeRate: rate });
     } catch {
       return null;
     }
     // A new key per address or fee change: each plan is its own one-time address.
-  }, [body, rate, destination, addressError, chain, facts]);
+  }, [body, rate, destination, keep, addressError, chain, facts]);
 
   if (job) {
     return (
       <PayAndReveal
         job={job}
+        pocketOn={pocketOn}
         wallet={wallet}
         perCoin={perCoin}
         onBusy={onBusy}
@@ -164,7 +181,7 @@ export function InscribeFlow({
       const a = await w.addresses();
       const address = a.ordinals ?? a.payment;
       if (!address) throw new Error(`${w.name} did not share a ${info.name} address`);
-      setDestination(address);
+      setTyped(address);
       setWallet(w);
     } catch (err) {
       onError(declinedInWallet(err) ? 'you declined in your wallet. nothing was shared or paid.' : (err as Error).message);
@@ -183,20 +200,49 @@ export function InscribeFlow({
 
   return (
     <div className="confirm">
+      <fieldset className="keep">
+        <legend>who keeps the inscription?</legend>
+        {KEEPS.filter((k) => k.id !== 'pocket' || pocketOn).map((k) => (
+          <label key={k.id} className="check">
+            <input
+              type="radio"
+              name="keep"
+              checked={keep === k.id}
+              onChange={() => {
+                // An address typed for one choice is not meant for the other.
+                setTyped('');
+                setKeep(k.id);
+              }}
+            />
+            <span>
+              <strong>{k.label}</strong>
+              <br />
+              <span className="dim small">{k.note}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {keep === 'pocket' && <PocketPanel onlyOpen onPocket={setPocket} />}
+      {keep !== 'pocket' && (
       <label className="field">
-        <span className="small">your {info.name} address. the inscription is sent here.</span>
+        <span className="small">
+          {keep === 'own'
+            ? `your ${info.name} address. the inscription is sent here, and your money if you change your mind.`
+            : `the ${info.name} address that receives it. your money never goes there.`}
+        </span>
         <input
           type="text"
           inputMode="text"
           autoComplete="off"
           spellCheck={false}
           placeholder={`${info.network.bech32}1p…`}
-          value={destination}
-          onChange={(e) => setDestination(e.target.value)}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
           aria-invalid={!!addressError}
         />
       </label>
-      {wallets.length > 0 && (
+      )}
+      {keep === 'own' && wallets.length > 0 && (
         <p className="small wallets">
           {connecting ? (
             <>
@@ -228,8 +274,8 @@ export function InscribeFlow({
             {coins(chain, plan.revealFee)}
             {usd(plan.revealFee, perCoin)}
           </dd>
-          <dt>kept by you</dt>
-          <dd>{coins(chain, plan.amount - plan.revealFee)}, sent with your inscription</dd>
+          <dt>{keep === 'other' ? 'given away' : 'kept by you'}</dt>
+          <dd>{coins(chain, plan.amount - plan.revealFee)}, sent with the inscription</dd>
           <dt>you send</dt>
           <dd>
             <strong>{coins(chain, plan.amount)}</strong>
@@ -255,6 +301,19 @@ export function InscribeFlow({
   );
 }
 
+type Keep = 'own' | 'other' | 'pocket';
+
+/** PERM's own wallet is never offered here: PERM stays apart from files it doesn't know. */
+const KEEPS: { id: Keep; label: string; note: string }[] = [
+  { id: 'own', label: 'my own wallet', note: 'a wallet that shows inscriptions.' },
+  { id: 'other', label: 'another address', note: 'a gift, or a wallet you only want to send to.' },
+  {
+    id: 'pocket',
+    label: `my ${POCKET.name}`,
+    note: `no litecoin wallet? your ${POCKET.name} keeps it, and your solana wallet or a backup file opens it. you can move everything to a wallet later.`,
+  },
+];
+
 const contentTypeOf = (facts: FileFacts) => {
   const t = facts.mimeType || 'application/octet-stream';
   return t.startsWith('text/') && !/charset=/i.test(t) ? `${t};charset=utf-8` : t;
@@ -277,7 +336,8 @@ const POLL_MS = 8_000;
  * reveal. Works the same when resumed later from this browser or a backup.
  */
 export function PayAndReveal({
-  job,
+  job: started,
+  pocketOn,
   wallet: chosen,
   perCoin,
   onBusy,
@@ -286,6 +346,7 @@ export function PayAndReveal({
   onClose,
 }: {
   job: Job;
+  pocketOn: boolean;
   wallet?: CoinWallet | null;
   perCoin?: number;
   onBusy: (busy: boolean) => void;
@@ -293,9 +354,21 @@ export function PayAndReveal({
   onError: (msg: string) => void;
   onClose: () => void;
 }) {
-  const chain = job.chain;
+  const chain = started.chain;
   const info = CHAINS[chain];
-  const plan = useMemo(() => planFromJob(job), [job]);
+  // Changed in place: a new object would restart the watching below while it is writing.
+  const { job, plan } = useMemo(() => ({ job: { ...started }, plan: planFromJob(started) }), [started]);
+  const keepJob = () => void saveJob(job);
+  const [rest, setRest] = useState(0n);
+  const [way, setWay] = useState<'coins' | 'pocket'>(() =>
+    pocketOn && (started.pocketTx || loadPocket()?.backedUp) ? 'pocket' : 'coins',
+  );
+  const sendBackTo = (address: string) => {
+    checkAddress(chain, address);
+    job.refund = plan.refund = address.trim();
+    keepJob();
+    setRest(0n);
+  };
   const [phase, setPhase] = useState<Phase>({ kind: 'waiting', received: 0n });
   const [utxos, setUtxos] = useState<Utxo[]>([]);
   const [paying, setPaying] = useState<string | null>(null);
@@ -357,10 +430,16 @@ export function PayAndReveal({
             setPhase({ kind: 'waiting', received });
             return;
           }
+          if (err instanceof NeedsAddress) {
+            setPhase({ kind: 'waiting', received });
+            setRest(err.amount);
+            return;
+          }
           throw err;
         }
         setPhase({ kind: 'revealing' });
-        saveJob({ ...job, reveal: reveal.txid });
+        job.reveal = reveal.txid;
+        keepJob();
         await broadcast(chain, reveal.hex).catch((err: Error) => {
           // Sent before, from this page or another tab: same inputs, same txid.
           if (!alreadyBroadcast(err.message)) throw err;
@@ -415,7 +494,7 @@ export function PayAndReveal({
     setPhase({ kind: 'refunding' });
     try {
       const found = await paymentsTo(chain, job.address);
-      const tx = buildRefund(plan, found, job.destination, await liveFeeRate(chain));
+      const tx = buildRefund(plan, found, job.refund ?? job.destination, await liveFeeRate(chain));
       await broadcast(chain, tx.hex);
       removeJob(job.address);
       setPhase({ kind: 'refunded', txid: tx.txid });
@@ -454,20 +533,28 @@ export function PayAndReveal({
         <p className="small">
           {total > 0n ? (
             <>
-              send the {coins(chain, total)} at the inscription address back to <span className="addr">{job.destination}</span>,
-              minus the network fee? nothing gets inscribed.
+              send the {coins(chain, total)} at the inscription address back to{' '}
+              {job.refund === '' ? 'you' : <span className="addr">{job.refund ?? job.destination}</span>}, minus the network fee?
+              nothing gets inscribed.
             </>
           ) : (
+            job.pocketTx ? (
+            <>your {POCKET.name} has paid already. wait until it arrives, then you can send it back.</>
+          ) : (
             <>nothing has arrived at the inscription address. stop here?</>
+          )
           )}
         </p>
-        {total > 0n ? (
+        {total > 0n && job.refund === '' ? (
+          <RestForm symbol={info.symbol} chain={chain} onAddress={sendBackTo} />
+        ) : total > 0n ? (
           <button className="btn btn--solid option-cta" onClick={refund} disabled={phase.kind === 'refunding'}>
             {phase.kind === 'refunding' ? 'sending it back…' : 'send it back'}
           </button>
         ) : (
           <button
             className="btn btn--solid option-cta"
+            disabled={!!job.pocketTx}
             onClick={() => {
               removeJob(job.address);
               onClose();
@@ -484,10 +571,48 @@ export function PayAndReveal({
   }
 
   const received = phase.received;
-  const missing = plan.amount - received;
+  if (rest > 0n) {
+    return (
+      <div className="confirm">
+        <p>
+          <strong>{coins(chain, rest)} more than needed arrived.</strong> where should the rest go? your file is written right
+          after.
+        </p>
+        <RestForm symbol={info.symbol} chain={chain} onAddress={sendBackTo} />
+      </div>
+    );
+  }
+  const missing = plan.amount > received ? plan.amount - received : 0n;
   const uri = `${chain}:${job.address}?amount=${formatCoins(missing)}`;
   return (
     <div className="confirm pay">
+      {pocketOn && (
+        <div className="done-actions done-actions--tight" role="group" aria-label="how do you want to pay?">
+          <button className={way === 'coins' ? 'btn btn--solid' : 'btn'} aria-pressed={way === 'coins'} onClick={() => setWay('coins')}>
+            i have litecoin
+          </button>
+          <button className={way === 'pocket' ? 'btn btn--solid' : 'btn'} aria-pressed={way === 'pocket'} onClick={() => setWay('pocket')}>
+            i have SOL or something else
+          </button>
+        </div>
+      )}
+      {way === 'pocket' && (
+        <PocketPanel
+          usdPerCoin={perCoin}
+          pay={{
+            label: `pay ${coins(chain, missing)} from your ${POCKET.name}`,
+            amount: () => missing,
+            paid: () => !!job.pocketTx,
+            async run(p) {
+              if (missing === 0n) return;
+              sendBackTo(p.address);
+              await payOnce(pocketNet, p, job, missing, keepJob);
+            },
+          }}
+        />
+      )}
+      {way === 'coins' && (
+      <>
       <p className="price-line">
         {received > 0n ? (
           <>
@@ -502,7 +627,7 @@ export function PayAndReveal({
         )}
       </p>
       <div className="pay-box">
-        <Qr text={uri} />
+        <div className="qr-box" dangerouslySetInnerHTML={{ __html: qrMarkup(uri) }} />
         <div className="pay-fields">
           <p className="addr" aria-label="inscription address">
             {job.address}
@@ -529,6 +654,8 @@ export function PayAndReveal({
             </button>
           ))
         ))}
+      </>
+      )}
       <p className="status small" role="status">
         <Spinner /> waiting for your payment. it shows up here within a minute of sending.
       </p>
@@ -546,20 +673,29 @@ export function PayAndReveal({
   );
 }
 
-/** A QR code drawn as SVG squares: no image URL, no markup from strings. */
-function Qr({ text }: { text: string }) {
-  const { data, size } = useMemo(() => qrEncode(text, { ecc: 'M', border: 2 }), [text]);
-  const rects: string[] = [];
-  data.forEach((row, y) =>
-    row.forEach((on, x) => {
-      if (on) rects.push(`M${x} ${y}h1v1h-1z`);
-    }),
-  );
+/** An address of the visitor for money that is not needed. */
+function RestForm({ chain, symbol, onAddress }: { chain: Chain; symbol: string; onAddress: (address: string) => void }) {
+  const [address, setAddress] = useState('');
+  const [problem, setProblem] = useState('');
   return (
-    <svg className="qr" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="qr code of the payment">
-      <rect width={size} height={size} className="qr-bg" />
-      <path d={rects.join('')} className="qr-fg" />
-    </svg>
+    <form
+      className="pocket-part"
+      onSubmit={(e) => {
+        e.preventDefault();
+        try {
+          onAddress(address);
+        } catch (err) {
+          setProblem((err as Error).message);
+        }
+      }}
+    >
+      <label className="field">
+        <span className="small">a {symbol} address of your own</span>
+        <input type="text" autoComplete="off" spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)} />
+      </label>
+      {problem && <p className="small status--err">! {problem}</p>}
+      <button className="btn btn--solid option-cta">use this address</button>
+    </form>
   );
 }
 
@@ -672,8 +808,10 @@ export function InscribedDone({ r, onAgain }: { r: Inscribed; onAgain: () => voi
         <li>
           <span className="how-n">03</span>
           <span>
-            the inscription lives at <span className="addr">{r.destination}</span>. keep it in a wallet that shows
-            ordinals, so it is never spent by accident.
+            the inscription lives at <span className="addr">{r.destination}</span>.{' '}
+            {r.destination === loadPocket()?.keep
+              ? `your ${POCKET.name} keeps it, and you can move it to a wallet at any time.`
+              : 'keep it in a wallet that shows ordinals, so it is never spent by accident.'}
           </span>
         </li>
       </ol>
@@ -689,12 +827,14 @@ export function InscribedDone({ r, onAgain }: { r: Inscribed; onAgain: () => voi
 /** Unfinished inscriptions, from this browser or a backup file. */
 export function ResumeJob({
   job,
+  pocket,
   onBusy,
   onDone,
   onError,
   onClose,
 }: {
   job: Job;
+  pocket: boolean;
   onBusy: (busy: boolean) => void;
   onDone: (r: Inscribed) => void;
   onError: (msg: string) => void;
@@ -710,7 +850,7 @@ export function ResumeJob({
         <p className="dim small">
           started {new Date(job.createdAt).toLocaleString()} · fingerprint {job.sha256.slice(0, 12)}…
         </p>
-        <PayAndReveal job={job} onBusy={onBusy} onDone={onDone} onError={onError} onClose={onClose} />
+        <PayAndReveal job={job} pocketOn={pocket && job.chain === 'litecoin'} onBusy={onBusy} onDone={onDone} onError={onError} onClose={onClose} />
       </div>
     </section>
   );

@@ -20,6 +20,10 @@ export const QUESTIONS: { q: string; a: string }[] = [
     a: "your browser makes a one-time address that holds your file. you send the exact amount to it from your own wallet, and your browser then writes the file into the chain and sends the inscription to your address. the money goes to the network, not to us, and the key never leaves your device.",
   },
   {
+    q: 'what is the pocket?',
+    a: "a little litecoin in your browser that pays for many saves, for people without a litecoin wallet. your solana wallet opens it by signing a message, or you keep its key in a backup file. you fill it with litecoin, also through a swap service that turns other coins into litecoin. we never hold that money, and you can take it out at any time.",
+  },
+  {
     q: 'what if i close the page after paying?',
     a: 'nothing is lost. the inscription is saved in your browser and finishes when you come back. you can also save a backup file during payment and open it from the bottom of this page, on any device, to finish it or send the money back.',
   },

@@ -15,6 +15,10 @@ export interface Job {
   /** The file, base64: the reveal carries it, so finishing needs it. */
   body: string;
   destination: string;
+  /** Where money goes back to. Empty until somebody says so; left out in old jobs: to the destination. */
+  refund?: string;
+  /** The payment out of the visitor's pocket, if that is how it was paid. */
+  pocketTx?: { txid: string; hex: string };
   feeRate: number;
   /** One-time key, hex. */
   secret: string;
@@ -38,6 +42,7 @@ export function jobFromPlan(plan: Plan, file: { name: string; sha256: string }):
     contentType: plan.contentType,
     body: base64.encode(plan.body),
     destination: plan.destination,
+    refund: plan.refund,
     feeRate: plan.feeRate,
     secret: secretHex(plan),
     address: plan.address,
@@ -52,6 +57,7 @@ export function planFromJob(job: Job): Plan {
     contentType: job.contentType,
     body: base64.decode(job.body),
     destination: job.destination,
+    refund: job.refund,
     feeRate: job.feeRate,
     secret: secretFromHex(job.secret),
   });
@@ -125,6 +131,7 @@ function isJob(x: unknown): x is Job {
     typeof j.contentType === 'string' &&
     typeof j.body === 'string' &&
     typeof j.destination === 'string' &&
+    (j.refund === undefined || typeof j.refund === 'string') &&
     typeof j.feeRate === 'number' &&
     typeof j.secret === 'string' &&
     /^[0-9a-f]{64}$/.test(j.secret) &&

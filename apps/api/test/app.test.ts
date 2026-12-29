@@ -132,6 +132,7 @@ describe('config', () => {
       arweaveStorage: false,
       arweaveFreeBytes: 107_520,
       inscriptions: false,
+      pocket: false,
     });
     const on = createApp(
       { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) },
@@ -145,7 +146,7 @@ describe('config', () => {
       { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) },
       { inscriptions: true },
     );
-    expect((await (await on.request('/api/config')).json()).inscriptions).toBe(true);
+    expect(await (await on.request('/api/config')).json()).toMatchObject({ inscriptions: true, pocket: false });
     const csp = (await app.request('/api/health')).headers.get('content-security-policy') ?? '';
     expect(csp).toMatch(/connect-src [^;]*https:\/\/mempool\.space/);
     expect(csp).toMatch(/connect-src [^;]*https:\/\/litecoinspace\.org/);

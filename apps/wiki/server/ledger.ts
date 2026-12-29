@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decodeMetadata, landingAddress, landsAt, readInscription } from '@perm/inscribe';
+import { decodeMetadata, landingAddress, landsAt, paidFrom, readInscription } from '@perm/inscribe';
 import { PIECE_BYTES, PIECE_TYPE } from '../shared/format';
 import { ANONYMOUS, PROJECT, shownName } from '../shared/names';
 import { pieces, sha256 } from './article';
@@ -27,6 +27,8 @@ export interface Claim {
   confirmed: boolean;
   /** Address the inscription was sent to. Kept for the dashboard, not handed out with articles. */
   to?: string;
+  /** Transaction that paid for it: the same for everything in one payment. Not handed out either. */
+  from?: string;
 }
 
 /** An article a wallet helped to make permanent. */
@@ -80,6 +82,8 @@ export class Ledger {
     /** Names the operator does not show. What is on chain stays as it is. */
     private readonly hiddenNames: string[] = [],
     private readonly unpaidBytes = UNPAID_BYTES,
+    /** Address that keeps inscriptions for sponsors who don't want them. It belongs to nobody in particular. */
+    private readonly sponsorAddress?: string,
   ) {
     this.file = join(folder, 'ledger.jsonl');
     this.articles = join(folder, 'articles');
@@ -207,7 +211,7 @@ export class Ledger {
   claimsOf = (page: string): Claim[] =>
     [...(this.claims.get(page)?.values() ?? [])]
       .sort((a, b) => a.piece - b.piece)
-      .map(({ to: _, ...c }) => (this.hiddenNames.includes(c.by) ? { ...c, by: ANONYMOUS } : c));
+      .map(({ to: _, from: __, ...c }) => (this.hiddenNames.includes(c.by) ? { ...c, by: ANONYMOUS } : c));
 
   isPermanent(page: string): boolean {
     const have = this.claims.get(page)?.size ?? 0;
@@ -233,7 +237,9 @@ export class Ledger {
       .map((page) => {
         const all = this.claimsOf(page);
         const last = all.reduce((a, b) => (b.at > a.at ? b : a));
-        const to = this.claims.get(page)!.get(last.piece)!.to;
+        const claim = this.claims.get(page)!.get(last.piece)!;
+        // Sponsors share an address, so there the payment tells them apart.
+        const to = claim.to === this.sponsorAddress ? claim.from : claim.to;
         return { page, by: last.by, to, pieces: all.length, bytes: this.manifest(page)!.size, at: last.at, txid: all[0]!.txid };
       });
   }
@@ -245,7 +251,7 @@ export class Ledger {
     for (const [page, claims] of this.claims) {
       if (!this.isPermanent(page)) continue;
       const all = [...claims.values()];
-      for (const to of new Set(all.map((c) => c.to))) if (to) counts.set(to, (counts.get(to) ?? 0) + 1);
+      for (const to of new Set(all.map((c) => c.to))) if (to && to !== this.sponsorAddress) counts.set(to, (counts.get(to) ?? 0) + 1);
       const own = new Set(all.filter((c) => c.to === address).map((c) => c.piece));
       if (!own.size) continue;
       const mine = this.claimsOf(page).filter((c) => own.has(c.piece));
@@ -262,7 +268,7 @@ export class Ledger {
     const count = articles.length;
     return {
       articles: articles.sort((a, b) => (a.at < b.at ? 1 : -1)),
-      place: count ? 1 + [...counts.values()].filter((n) => n > count).length : 0,
+      place: count && address !== this.sponsorAddress ? 1 + [...counts.values()].filter((n) => n > count).length : 0,
       wallets: counts.size,
     };
   }
@@ -329,6 +335,7 @@ export class Ledger {
       at: new Date().toISOString(),
       confirmed: false,
       to: landingAddress('litecoin', txHex) ?? undefined,
+      from: paidFrom(txHex),
     };
     this.record({ type: 'claim', ...claim });
     return claim;

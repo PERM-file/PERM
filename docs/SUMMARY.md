@@ -12,6 +12,7 @@
 * [Get a free proof](guides/free-proof.md)
 * [Store a file on Arweave](guides/store-on-arweave.md)
 * [Inscribe on Bitcoin or Litecoin](guides/inscribe.md)
+* [Pay from a pocket](guides/pocket.md)
 * [View anything on chain](guides/view.md)
 * [Verify a file](guides/verify.md)
 * [FAQ](guides/faq.md)

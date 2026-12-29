@@ -152,8 +152,10 @@ export interface Plan {
   body: Uint8Array;
   /** CBOR shown next to the inscription, such as who made it. */
   metadata?: Uint8Array;
-  /** Where the inscription goes: the visitor's own address. */
+  /** Where the inscription goes. */
   destination: string;
+  /** Where money goes that is not needed. Left out: to the destination. Empty: nobody has said yet. */
+  refund?: string;
   /** Fee rate for the reveal, in sats (or litoshis) per vbyte. */
   feeRate: number;
   /** The commit address the visitor pays. */
@@ -169,6 +171,21 @@ export interface Utxo {
   txid: string;
   vout: number;
   value: bigint;
+  /** In a block. Left out where nobody asked. */
+  confirmed?: boolean;
+}
+
+/** More arrived than needed, and nobody has said yet where the rest should go. */
+export class NeedsAddress extends Error {
+  constructor(readonly amount: bigint) {
+    super('more arrived than needed. please say where the rest should go.');
+  }
+}
+
+/** The address for money that is not needed, for a transaction that is about to be signed. */
+export function restAddress(p: { destination: string; refund?: string }, amount: bigint): string {
+  if (p.refund === '') throw new NeedsAddress(amount);
+  return p.refund ?? p.destination;
 }
 
 export function newSecret(): Uint8Array {
@@ -208,6 +225,7 @@ export function planInscription(
     feeRate: number;
     secret?: Uint8Array;
     metadata?: Uint8Array;
+    refund?: string;
   },
 ): Plan {
   const info = CHAINS[chain];
@@ -216,6 +234,7 @@ export function planInscription(
   }
   const destination = input.destination.trim();
   checkAddress(chain, destination);
+  if (input.refund) checkAddress(chain, input.refund);
   const feeRate = Math.max(info.minFeeRate, input.feeRate);
   const secret = input.secret ?? newSecret();
   // Size the reveal for one payment and no change: an outpoint's length is fixed.
@@ -239,6 +258,7 @@ export function planInscription(
     body: input.body,
     metadata: input.metadata,
     destination,
+    refund: input.refund,
     feeRate,
     address: pay.address!,
     amount: revealFee + info.postage,
@@ -256,12 +276,13 @@ export interface SignedTx {
   fee: bigint;
 }
 
-type RevealInput = Pick<Plan, 'chain' | 'secret' | 'contentType' | 'body' | 'metadata' | 'destination' | 'feeRate'>;
+type RevealInput = Pick<Plan, 'chain' | 'secret' | 'contentType' | 'body' | 'metadata' | 'destination' | 'refund' | 'feeRate'>;
 
 /**
  * Build and sign the reveal. The first input carries the inscription through
  * the script path; any further payments to the same address are swept in with
- * key-path spends. Sats above postage and fee go back to the visitor as change.
+ * key-path spends. Sats above postage and fee go back to the visitor as change,
+ * which throws NeedsAddress while nobody has said where that is.
  */
 export function buildReveal(plan: RevealInput, utxos: Utxo[]): SignedTx {
   const info = CHAINS[plan.chain];
@@ -297,7 +318,11 @@ function revealTx(plan: RevealInput, utxos: Utxo[], change: bigint | null, sign:
     });
   }
   tx.addOutputAddress(plan.destination, info.postage, info.network);
-  if (change !== null) tx.addOutputAddress(plan.destination, change, info.network);
+  if (change !== null) {
+    // A draft is only there to be measured.
+    const to = sign ? restAddress(plan, change) : plan.refund || plan.destination;
+    tx.addOutputAddress(to, change, info.network);
+  }
 
   const prevScripts = sorted.map(() => pay.script);
   const amounts = sorted.map((u) => u.value);
@@ -425,6 +450,9 @@ export function landingAddress(chain: Chain, txHex: string): string | null {
   }
 }
 
+/** The transaction whose output a transaction spends first: the same for everything one payment was divided into. */
+export const paidFrom = (txHex: string): string => hex.encode(RawTx.decode(hex.decode(txHex)).inputs[0]!.txid);
+
 /** The reveal transaction as the network holds it. */
 export const fetchTxHex = (chain: Chain, txid: string) => apiText(chain, `/tx/${txid}/hex`);
 
@@ -455,21 +483,26 @@ export async function feeRate(chain: Chain): Promise<number> {
 
 /** Payments waiting at an address, confirmed or not. */
 export async function paymentsTo(chain: Chain, address: string): Promise<Utxo[]> {
-  const list = await apiJson<{ txid: string; vout: number; value: number }[]>(chain, `/address/${address}/utxo`);
-  return list.map((u) => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value) }));
+  type Found = { txid: string; vout: number; value: number; status?: { confirmed?: boolean } };
+  const list = await apiJson<Found[]>(chain, `/address/${address}/utxo`);
+  return list.map((u) => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value), confirmed: u.status?.confirmed === true }));
 }
 
 export async function broadcast(chain: Chain, txHex: string): Promise<string> {
   return apiText(chain, '/tx', { method: 'POST', body: txHex });
 }
 
+/**
+ * Whether the network has a transaction. Explorers answer "not confirmed" for
+ * the status of one they have never seen, so this asks for the transaction
+ * itself. Throws when nobody can be asked: that is not the same as a no.
+ */
 export async function isKnown(chain: Chain, txid: string): Promise<boolean> {
-  try {
-    await apiText(chain, `/tx/${txid}/status`);
-    return true;
-  } catch {
-    return false;
-  }
+  const url = `${CHAINS[chain].api}/api/tx/${txid}/hex`;
+  const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15_000) });
+  if (res.ok) return true;
+  if (res.status === 404) return false;
+  throw new Error(`${CHAINS[chain].name} network answered ${res.status}`);
 }
 
 // --- Amounts ------------------------------------------------------------------

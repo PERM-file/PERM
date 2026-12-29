@@ -18,6 +18,13 @@ export const HEROES = {
       'nothing runs until you choose to see it. no account, nothing to install.',
     ],
   },
+  pocket: {
+    title: 'fill it once. save with one click.',
+    lead: [
+      'a pocket is a little litecoin that lives in your browser. open it with your solana wallet, and fill it from any wallet, exchange or swap service.',
+      'only you have the key. no account, and you can take everything out at any time.',
+    ],
+  },
   verify: {
     title: 'proven once. checkable forever.',
     lead: [

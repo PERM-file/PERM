@@ -3,12 +3,14 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildReveal, buildSplit, encodeMetadata, planBatch, splitOutput } from '@perm/inscribe';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, type Options } from '../server/app';
 import { pieces, readText, sha256 } from '../server/article';
 import { Ledger, NoRoom } from '../server/ledger';
-import { NetworkError, type Litecoin } from '../server/litecoin';
+import { latest } from '../server/latest';
+import { litecoin, NetworkError, type Litecoin } from '../server/litecoin';
 import { localFiles } from '../server/local-files';
+import { sponsorAddress } from '../server/sponsor';
 import { Busy, Wiki } from '../server/wiki';
 import { GUIDE_STEP, openZim } from '../server/zim';
 import { PIECE_BYTES, PIECE_TYPE, splitFile, wikiPath } from '../shared/format';
@@ -61,7 +63,7 @@ beforeEach(() => {
 });
 
 /** What the browser sends for the pieces of an article. */
-async function inscribe(page: string, by: string, change: (body: Uint8Array) => Uint8Array = (b) => b) {
+async function inscribe(page: string, by: string, change: (body: Uint8Array) => Uint8Array = (b) => b, payment = 'ab') {
   const all = pieces((await wiki.file(page))!);
   const items = all.map((body, i) => ({
     contentType: PIECE_TYPE,
@@ -69,7 +71,7 @@ async function inscribe(page: string, by: string, change: (body: Uint8Array) => 
     metadata: encodeMetadata({ app: 'permwiki', edition: '2026-12', page, piece: i + 1, of: all.length, by }),
   }));
   const batch = planBatch('litecoin', { items, destination: DESTINATION, feeRate: 1, secret: new Uint8Array(32).fill(5) });
-  const split = buildSplit(batch, [{ txid: 'ab'.repeat(32), vout: 0, value: batch.amount }]);
+  const split = buildSplit(batch, [{ txid: payment.repeat(32), vout: 0, value: batch.amount }]);
   return items.map((_, i) => {
     const tx = buildReveal(batch.plans[i]!, [splitOutput(batch, split.txid, i)]);
     chain.txs.set(tx.txid, tx.hex);
@@ -255,6 +257,56 @@ describe('the ledger', () => {
     expect(ledger.manifest('Dog')!.pieces).toEqual([sha256(old)]);
     ledger.purge();
     expect(ledger.frozen('Dog')).not.toBeNull();
+  });
+});
+
+describe('sponsors', () => {
+  it('share an address, but stay apart in the news and out of the ranking', async () => {
+    const own = new Ledger(newFolder(), chain.net, [], [], undefined, DESTINATION);
+    for (const [page, payment] of [['Dog', 'aa'], ['Red_fox', 'bb']] as const) {
+      own.freeze(page, (await wiki.file(page))!);
+      for (const tx of await inscribe(page, '', undefined, payment)) {
+        await own.claim(tx);
+        chain.confirmed.add(tx);
+      }
+    }
+    await own.refresh();
+    expect(latest(own.settled(), []).filter((n) => n.kind === 'articles')).toHaveLength(2);
+    expect(own.wallet('ltc1qnobody').wallets).toBe(0);
+    expect(own.wallet(DESTINATION).place).toBe(0);
+    expect(JSON.stringify(own.claimsOf('Dog'))).not.toMatch(/"(to|from)"/);
+  });
+
+  it('need an address that is not the project\'s own', () => {
+    const taproot = 'ltc1p6ldp8takcwj3f4t0g429l2gtd8wr5fkvjgn34kt6f54gz8e8g3yspw7mj2';
+    expect(sponsorAddress(undefined, [])).toEqual({});
+    expect(sponsorAddress(` ${taproot} `, [])).toEqual({ address: taproot });
+    expect(sponsorAddress(taproot, [taproot.toUpperCase()]).problem).toContain('PERM_ADDRESSES');
+    expect(sponsorAddress('ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9', []).problem).toContain('taproot');
+    expect(sponsorAddress('hello', []).problem).toContain('not a litecoin address');
+  });
+});
+
+describe('the explorer', () => {
+  it('tells an unknown transaction from one that waits', async () => {
+    const answers: Record<string, [number, string]> = {
+      '/tx/a/status': [200, '{"confirmed":true}'],
+      '/tx/b/status': [200, '{"confirmed":false}'],
+      '/tx/b/hex': [200, ''],
+      // What litecoinspace.org says about a transaction it has never seen.
+      '/tx/c/status': [200, '{"confirmed":false}'],
+      '/tx/c/hex': [404, ''],
+      '/tx/d/status': [200, '{"confirmed":false}'],
+      '/tx/d/hex': [502, ''],
+    };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const [status, body] = answers[url.replace('http://x', '')]!;
+      return new Response(body, { status });
+    });
+    const net = litecoin('http://x');
+    expect([await net.confirmed('a'), await net.confirmed('b'), await net.confirmed('c')]).toEqual([true, false, null]);
+    await expect(net.confirmed('d')).rejects.toThrow('502');
+    vi.unstubAllGlobals();
   });
 });
 

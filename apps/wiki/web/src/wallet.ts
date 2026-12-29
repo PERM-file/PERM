@@ -1,11 +1,11 @@
-import { checkAddress, declinedInWallet, findCoinWallets } from '@perm/inscribe';
+import { checkAddress, declinedInWallet, findCoinWallets, loadPocket, POCKET } from '@perm/inscribe';
 import { wikiPath } from '../../shared/format';
 import { ANONYMOUS } from '../../shared/names';
 import { titleOf } from '../../shared/pages';
 import { api, type WalletFacts } from './api';
 import type { CardFacts } from './cards';
 import { $, $$, download, esc, heading, main, num, plural, rule, size, STAR, stillHere, store } from './dom';
-import { cardFace, knownArticle } from './state';
+import { cardFace, knownArticle, state } from './state';
 
 /**
  * The dashboard of a wallet. It only needs the address, which is public on the
@@ -47,11 +47,13 @@ export function showWallet() {
 
 function showConnect(problem = '') {
   const wallets = findCoinWallets('litecoin');
+  const pocket = loadPocket();
   main.innerHTML = `${heading('my wallet', 'see every article you PERM\'d, your numbers, your own star, and make cards to share.')}<div class="pane">
   ${wallets.length ? `<div class="acts2">${wallets.map((w, i) => `<button class="btn btn--solid go" data-w="${i}">connect ${esc(w.name)}</button>`).join('')}</div><p class="dim">or enter your address</p>` : ''}
   <form class="wallet-form"><label class="field"><span class="small">the litecoin address your inscriptions were sent to</span><input id="address" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ltc1p…"></label><button class="btn ${wallets.length ? '' : 'btn--solid '}go">open my dashboard</button></form>
+  ${pocket ? `<p><button class="btn go" id="pocket">what my ${POCKET.name} keeps</button></p>` : ''}
   <p class="err small" id="problem" role="alert">${esc(problem)}</p>
-  <p class="dim small">this only looks. you never sign or pay anything here, and your address is remembered in this browser only.</p></div>`;
+  <p class="dim small">this only looks. you never sign or pay anything here, and your address is remembered in this browser only.${state.payments || pocket ? ` looking for the money in your ${POCKET.name}? <a href="/pocket">open it here</a>.` : ''}</p></div>`;
   const open = (address: string) => {
     try {
       checkAddress('litecoin', address);
@@ -59,9 +61,14 @@ function showConnect(problem = '') {
       $('#problem').textContent = `! ${(err as Error).message}`;
       return;
     }
+    if (address.toLowerCase() === state.sponsor) {
+      $('#problem').textContent = "! this is PERM's wallet for sponsored articles, so its articles belong to many people. look for your name in the community instead.";
+      return;
+    }
     myWallet.set(address);
     void showDashboard(address);
   };
+  if (pocket) $('#pocket').onclick = () => open(pocket.keep);
   $('form.wallet-form').onsubmit = (e) => {
     e.preventDefault();
     open($<HTMLInputElement>('#address').value.trim());

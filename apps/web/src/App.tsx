@@ -23,9 +23,10 @@ const InscribeFlow = lazy(() => import('./inscribe').then((m) => ({ default: m.I
 const ResumeJob = lazy(() => import('./inscribe').then((m) => ({ default: m.ResumeJob })));
 const InscribedDone = lazy(() => import('./inscribe').then((m) => ({ default: m.InscribedDone })));
 const View = lazy(() => import('./view').then((m) => ({ default: m.View })));
+const PocketPage = lazy(() => import('./pocket').then((m) => ({ default: m.PocketPage })));
 const Verify = lazy(() => import('./verify').then((m) => ({ default: m.Verify })));
 
-type Tool = 'upload' | 'view' | 'verify';
+type Tool = 'upload' | 'view' | 'verify' | 'pocket';
 type Route = { tool: Tool; id: string | null };
 
 /** The page's address as a tool: / uploads, /view and /i/<id> view, /verify checks a file. */
@@ -41,6 +42,7 @@ function routeOf(path: string): Route {
     return { tool: 'view', id };
   }
   if (path === '/verify' || path === '/verify/') return { tool: 'verify', id: null };
+  if (path === '/pocket' || path === '/pocket/') return { tool: 'pocket', id: null };
   return { tool: 'upload', id: null };
 }
 
@@ -48,6 +50,7 @@ const TOOLS: { tool: Tool; path: string; label: string }[] = [
   { tool: 'upload', path: '/', label: 'upload' },
   { tool: 'view', path: '/view', label: 'view' },
   { tool: 'verify', path: '/verify', label: 'verify' },
+  { tool: 'pocket', path: '/pocket', label: 'pocket' },
 ];
 
 const Loading = () => (
@@ -76,7 +79,7 @@ export function App() {
   const [working, setWorking] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [storing, setStoring] = useState(false);
-  const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false });
+  const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false, pocket: false });
   const [pending, setPending] = useState<Job[]>(() => loadJobs());
   const [resume, setResume] = useState<Job | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -262,7 +265,7 @@ export function App() {
       )}
 
       <nav className="tools" aria-label="tools">
-        {TOOLS.map((t) => (
+        {TOOLS.filter((t) => t.tool !== 'pocket' || config.pocket || route.tool === 'pocket').map((t) => (
           <a
             key={t.tool}
             href={t.path}
@@ -280,7 +283,7 @@ export function App() {
 
       {route.tool !== 'upload' && (
         <Suspense fallback={<Loading />}>
-          {route.tool === 'view' ? <View id={route.id} go={go} /> : <Verify go={go} />}
+          {route.tool === 'view' ? <View id={route.id} go={go} /> : route.tool === 'pocket' ? <PocketPage open={config.pocket} /> : <Verify go={go} />}
         </Suspense>
       )}
 
@@ -303,7 +306,7 @@ export function App() {
         {resume && !result && (
           <>
             <Suspense fallback={<Loading />}>
-              <ResumeJob job={resume} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
+              <ResumeJob job={resume} pocket={config.pocket} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
             </Suspense>
             {error && <p className="status status--err">! {error}</p>}
           </>
@@ -340,6 +343,7 @@ export function App() {
                         <OptionCard
                           key={o.key}
                           o={o}
+                          pocket={config.pocket}
                           file={file}
                           facts={facts}
                           onProof={getProof}
@@ -686,6 +690,7 @@ function FileCard({
 
 function OptionCard({
   o,
+  pocket,
   file,
   facts,
   onProof,
@@ -698,6 +703,7 @@ function OptionCard({
   held,
 }: {
   o: KeepOption;
+  pocket: boolean;
   file: File;
   facts: FileFacts;
   onProof: () => void;
@@ -739,6 +745,7 @@ function OptionCard({
         <Suspense fallback={<Loading />}>
           <InscribeFlow
             chain={o.key}
+            pocketOn={pocket && o.key === 'litecoin'}
             file={file}
             facts={facts}
             quote={o.quote}

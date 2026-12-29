@@ -21,7 +21,7 @@ Any wallet can pay. Only the receiving address matters for keeping the inscripti
 ![A Litecoin inscription waiting for payment: the exact amount, a QR code and a one-time address](../screenshots/inscribe-day.png)
 
 1. **Choose the route.** Drop your file, then click **inscribe on bitcoin** or **inscribe on litecoin**. PERM fetches today's network fee.
-2. **Enter your address.** Paste the address that should hold the inscription, or fill it from your wallet with one click. PERM warns you if it is not a taproot address (it starts with `bc1p` on Bitcoin, `ltc1p` on Litecoin), because a wallet without ordinals support may spend the inscription by mistake.
+2. **Choose who keeps it, and enter the address.** It can be your own wallet or somebody else's; where the [pocket](pocket.md) is offered, that can keep it too. Paste the address that should hold the inscription, or fill it from your wallet with one click. PERM warns you if it is not a taproot address (it starts with `bc1p` on Bitcoin, `ltc1p` on Litecoin), because a wallet without ordinals support may spend the inscription by mistake.
 3. **Check the amount.** PERM shows:
    * **network fee**: what the network charges to write your file;
    * **kept by you**: a small amount sent along with your inscription, which stays yours;
@@ -30,7 +30,7 @@ Any wallet can pay. Only the receiving address matters for keeping the inscripti
 5. **Pay.** Send the exact amount to the one-time address shown: scan the QR code, use **copy address** and **copy amount**, or pay in one click from a connected wallet.
 6. **Wait.** Your payment shows up within a minute of sending. PERM then writes your file into the chain, sends the inscription to your address and reads it back to check every byte.
 
-If you send too little, PERM shows what arrived and asks for the rest. Anything above the price comes back to you as change.
+If you send too little, PERM shows what arrived and asks for the rest. Anything above the price comes back to you as change. If the inscription goes to somebody else, PERM asks for an address of your own first.
 
 ## If something goes wrong
 
