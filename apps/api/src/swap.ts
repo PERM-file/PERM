@@ -115,7 +115,7 @@ export function sideshift(account: string, secret: string, ask: typeof fetch = f
     async offer(ip) {
       const { createShift } = await call('GET', '/permissions', ip);
       if (createShift !== true) return null;
-      const pair = await call('GET', `/pair/sol-solana/ltc-litecoin?affiliateId=${encodeURIComponent(account)}`, ip);
+      const pair = await call('GET', `/pair/sol-solana/ltc-litecoin?affiliateId=${encodeURIComponent(account)}&commissionRate=0`, ip);
       const rate = Number(pair.rate);
       if (!(rate > 0) || !Number.isFinite(rate)) throw new SwapError(`${name} has no price right now. please try again later.`);
       return { rate, min: lamports(pair.min).toString(), max: lamports(pair.max).toString() };
@@ -129,6 +129,8 @@ export function sideshift(account: string, secret: string, ask: typeof fetch = f
         settleCoin: 'LTC',
         settleNetwork: 'litecoin',
         affiliateId: account,
+        // PERM earns nothing from a swap.
+        commissionRate: '0',
       });
       const { id, depositAddress, settleAddress, depositCoin, settleCoin, expiresAt } = made;
       // Somebody is about to pay this: it has to be exactly what was asked for.

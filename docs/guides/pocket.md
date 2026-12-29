@@ -18,7 +18,7 @@ Send Litecoin to the address shown, from any wallet or exchange. $3 to $5 is eno
 
 **With SOL.** Where it is offered, enter an amount in dollars and choose your Solana wallet. The page shows how much SOL that is and about how much Litecoin arrives. Your wallet pays [SideShift](https://sideshift.ai) directly, and SideShift sends Litecoin to your pocket, usually within a few minutes. You can close the page meanwhile.
 
-* The smallest amount is about $3. The rate is set when your SOL arrives, so it can move a little.
+* PERM takes no share of the swap. The smallest amount is about $3. The rate is set when your SOL arrives, so it can move a little.
 * SideShift is a separate company with its own [terms](https://sideshift.ai/legal). It does not serve some countries, such as the United States. It sees your Solana address, your pocket's address and your IP address.
 * If a swap can't be done, the SOL goes back to the wallet that paid. The page links to your order, where SideShift also offers help.
 

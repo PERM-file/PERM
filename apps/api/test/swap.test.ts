@@ -60,6 +60,7 @@ describe('swapping SOL for litecoin', () => {
     const app = swapRoutes({ service, solana: chain(), trustedProxies: 1 });
     const res = await app.request('/offer', { headers: { 'x-forwarded-for': '6.6.6.6, 1.2.3.4' } });
     expect(await res.json()).toEqual({ rate: 1.61, min: '25100000', max: '40000000000', service: 'SideShift', terms: 'https://sideshift.ai/legal' });
+    expect(seen[1]!.path).toContain('commissionRate=0');
     expect(seen.map((s) => s.ip)).toEqual(['1.2.3.4', '1.2.3.4']);
   });
 
@@ -74,7 +75,7 @@ describe('swapping SOL for litecoin', () => {
     const res = await post(swapRoutes({ service, solana: chain() }), '/order', ask);
     expect(await res.json()).toMatchObject({ id: order.id, deposit: DEPOSIT, min: '25100000', blockhash: HASH, page: 'https://sideshift.ai/orders/abc123def456' });
     expect(JSON.parse(seen[0]!.body)).toEqual({
-      settleAddress: POCKET, refundAddress: PAYER, depositCoin: 'SOL', depositNetwork: 'solana', settleCoin: 'LTC', settleNetwork: 'litecoin', affiliateId: 'acc',
+      settleAddress: POCKET, refundAddress: PAYER, depositCoin: 'SOL', depositNetwork: 'solana', settleCoin: 'LTC', settleNetwork: 'litecoin', affiliateId: 'acc', commissionRate: '0',
     });
   });
 
