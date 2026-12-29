@@ -323,3 +323,5 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 .pane .ways{margin:0}.ways--two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #by-hand{display:grid;gap:14px}
 @media(max-width:720px){.ways--two{grid-template-columns:1fr}}
+/* choosing a whole topic or map page */
+.all-line{margin:12px 0}

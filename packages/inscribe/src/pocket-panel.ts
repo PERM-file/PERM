@@ -205,8 +205,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     }
     el.innerHTML = `<div class="pocket"><p>in your ${NAME}: <strong data-p="ready">looking…</strong></p>
     <p class="small" data-p="arriving" hidden></p><p class="small warn" data-p="much" hidden>! this is a ${NAME}, not a wallet. please keep no more than about $${MOST} in it.</p>${loose ? LOOSE : ''}
-    ${o.pay ? `<button class="btn btn--solid" data-p="pay" disabled></button>` : ''}
-    <div class="pocket-fill" data-p="fill"><p>to fill it, send litecoin to this address, from any wallet or exchange. $${FILL[0]} to $${FILL[1]} is enough for many saves.</p>
+    ${o.pay ? `<button class="btn btn--solid" data-p="pay" disabled>one moment…</button>` : ''}
+    <div class="pocket-fill" data-p="fill"><p>to fill it, send litecoin to this address, from any wallet or exchange.<span data-p="enough"> $${FILL[0]} to $${FILL[1]} is enough for many saves.</span></p>
     <div class="pay-box">${o.qr(`litecoin:${p.address}`)}<div class="pay-fields"><p class="addr">${p.address}</p><p><button class="btn" data-p="copy">copy address</button></p></div></div>
     <p class="small"><strong>paying in SOL or another coin?</strong> use a swap service you trust that sends litecoin, and enter this address as the receiver. most need at least a few dollars, and their own terms apply.</p>
     <p class="dim small">only send litecoin here, no inscriptions. everything paid from one ${NAME} can be linked by anyone who looks at the chain.</p></div>
@@ -254,7 +254,10 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     show('arriving', arriving > 0n);
     text('arriving', `${amount(arriving)} on the way. it can be used after the next block, usually within a few minutes.`);
     const usd = o.usd(ready + arriving);
-    show('much', usd !== null && usd > MOST);
+    show('enough', !o.pay || (o.usd(o.pay.amount()) ?? 0) < FILL[1]);
+    // A large order needs more for a while, and says so itself.
+    const wanted = o.pay && !o.pay.paid() ? (o.usd(o.pay.amount()) ?? 0) * 1.25 : 0;
+    show('much', usd !== null && usd > Math.max(MOST, wanted));
     const pay = $<HTMLButtonElement>('pay');
     if (pay && o.pay) {
       const enough = ready > o.pay.amount();

@@ -219,6 +219,8 @@ export function startPayment(job: Job, batch: Batch, changed: () => void = () =>
       }
       if (taken === null || taken === undefined) throw err;
     }
+    // The articles are free again at once, for others or for a new try.
+    await api.release(job.hold).catch(() => {});
     return { txid: tx.txid, pieces: open.length };
   }
 

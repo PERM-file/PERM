@@ -12,6 +12,7 @@ import { showHome } from './home';
 import { showLatest } from './latest';
 import { showMap } from './map';
 import { settleAll } from './jobs';
+import { countRounds } from './order';
 import { closePocket, showPocket } from './pocket';
 import { resumeLine, showChoose, showName, showPay } from './perm';
 import { go, startRouter } from './router';
@@ -86,6 +87,8 @@ bindArticle();
 refresh()
   .then(() => {
     startRouter(show);
+    // Before finished payments are forgotten.
+    countRounds();
     settleAll().catch(() => {
       // Looked at again on the next visit.
     });

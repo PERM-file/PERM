@@ -1,7 +1,7 @@
 import { wikiPath } from '../../shared/format';
 import { api, type Hit } from './api';
 import { $, $$, esc, heading, main, stillHere, TAP } from './dom';
-import { about, cardFace, choiceBar, choose, chosen, dropPermanent, feeOf, isPermanent, knownArticle, measure, topics } from './state';
+import { about, cardFace, choiceBar, choose, chooseAll, chosen, dropPermanent, feeOf, isPermanent, knownArticle, measure, topics } from './state';
 
 /**
  * Articles as cards: by topic, or found by search over the whole edition.
@@ -12,10 +12,12 @@ export function gallery(el: HTMLElement, topic: string | undefined, choosing: bo
   let current = topic ?? topics[0]!.slug;
   let found: Hit[] | null = null;
   let timer = 0;
-  el.innerHTML = `<div class="find"><input type="search" autocomplete="off" placeholder="lion, london, jazz…" aria-label="search all articles"></div><div class="chips" role="group" aria-label="topics">${topics.map((t) => `<button data-topic="${t.slug}">${t.name}</button>`).join('')}</div><div class="cards"></div>${choosing ? '<div class="pick" role="status"></div>' : ''}`;
+  el.innerHTML = `<div class="find"><input type="search" autocomplete="off" placeholder="lion, london, jazz…" aria-label="search all articles"></div><div class="chips" role="group" aria-label="topics">${topics.map((t) => `<button data-topic="${t.slug}">${t.name}</button>`).join('')}</div>${choosing ? '<p class="small all-line"><button class="link" data-all></button></p>' : ''}<div class="cards"></div>${choosing ? '<div class="pick" role="status"></div>' : ''}`;
   const input = $<HTMLInputElement>('input', el);
   const cards = $('.cards', el);
   const pick = $('.pick', el);
+
+  const ofTopic = () => topics.find((t) => t.slug === current)!.articles.filter((a) => !isPermanent(a.page));
 
   const sync = () => {
     for (const c of $$('button[data-page]', cards)) {
@@ -24,6 +26,12 @@ export function gallery(el: HTMLElement, topic: string | undefined, choosing: bo
       const bytes = chosen.get(page)?.size ?? knownArticle(page)?.size;
       c.setAttribute('aria-pressed', String(on));
       $('.state', c).textContent = on ? '[x] chosen' : `[ ] choose${bytes ? `, ${about(feeOf([bytes]))}` : ''}`;
+    }
+    const all = $('[data-all]', el);
+    if (all) {
+      const open = found ? [] : ofTopic();
+      all.hidden = !open.length;
+      all.textContent = `choose all ${open.length} open articles of this topic, ${about(feeOf(open.map((a) => a.size)))}`;
     }
     if (pick) pick.innerHTML = choiceBar(`${TAP} the articles you like. nothing chosen yet.`);
   };
@@ -73,6 +81,10 @@ export function gallery(el: HTMLElement, topic: string | undefined, choosing: bo
     draw();
   };
   if (choosing) {
+    $('[data-all]', el).onclick = () => {
+      chooseAll(ofTopic().map((a) => a.page));
+      sync();
+    };
     cards.onclick = async (e) => {
       const page = (e.target as Element).closest<HTMLElement>('button[data-page]')?.dataset.page;
       if (!page) return;

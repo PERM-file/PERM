@@ -2,7 +2,7 @@ import { hex } from '@scure/base';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { CHAINS, encodeMetadata, planBatch, secretFromHex, type Batch } from '@perm/inscribe';
 import { PIECE_BYTES, PIECE_TYPE } from '../../shared/format';
-import { api } from './api';
+import { api, ApiError, type Hold } from './api';
 import { store } from './dom';
 
 /** Who keeps the inscriptions. */
@@ -49,6 +49,8 @@ export interface Job {
   recorded: boolean[];
   /** Everything is written; kept until every piece is in a block. */
   done?: boolean;
+  /** The large order that this payment is one round of. */
+  order?: string;
   /** How many inscriptions are known to be in a block, counted from the first. */
   confirmed?: number;
 }
@@ -109,6 +111,41 @@ export async function settle(job: Job): Promise<boolean> {
 
 export async function settleAll() {
   for (const job of loadJobs()) if (job.done) await settle(job);
+}
+
+const AT_ONCE = 10;
+
+/**
+ * Reserve articles, a few at a time: the server has to put each one together
+ * first, and one request for all of them could take longer than a connection
+ * lasts. When one is taken, none stays reserved, unless `without` goes on
+ * without it. Then there may be none left: null.
+ */
+export async function reserve(pages: string[], reserved: (n: number) => void, without?: (taken: ApiError['taken']) => void): Promise<Hold | null> {
+  let hold = null as Hold | null;
+  const part = async (some: string[]): Promise<Hold | null> => {
+    if (!some.length) return null;
+    try {
+      return await api.hold(some, hold?.token);
+    } catch (err) {
+      if (!without || !(err instanceof ApiError) || err.status !== 409) throw err;
+      const gone = new Set([...err.taken.permanent, ...err.taken.held]);
+      if (!some.some((page) => gone.has(page))) throw err;
+      without(err.taken);
+      return part(some.filter((page) => !gone.has(page)));
+    }
+  };
+  try {
+    for (let i = 0; i < pages.length; i += AT_ONCE) {
+      const next = await part(pages.slice(i, i + AT_ONCE));
+      if (next) hold = { ...next, articles: [...(hold?.articles ?? []), ...next.articles] };
+      reserved(Math.min(i + AT_ONCE, pages.length));
+    }
+  } catch (err) {
+    if (hold) void api.release(hold.token).catch(() => {});
+    throw err;
+  }
+  return hold;
 }
 
 /** Fetch the articles and work out every transaction. Refuses anything that does not match. */

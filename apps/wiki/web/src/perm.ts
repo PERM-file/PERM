@@ -14,16 +14,19 @@ import {
 } from '@perm/inscribe';
 import { pieceCount, wikiPath } from '../../shared/format';
 import { ANONYMOUS, MAX_NAME, nameProblem, tidyName } from '../../shared/names';
-import { MAX_ARTICLES, MAX_PIECES } from '../../shared/pages';
-import { troubleOf, type Trouble } from '../../shared/trouble';
+import { MAX_ARTICLES, MAX_ORDER_ARTICLES, MAX_ORDER_PIECES, MAX_PIECES } from '../../shared/pages';
+import { troubleOf } from '../../shared/trouble';
 import { api, ApiError } from './api';
 import { gallery } from './browse';
 import { circle } from './community';
-import { $, $$, download, esc, heading, main, plural, STAR, stillHere, store } from './dom';
-import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, saveJob, settle, writtenArticles, type Job, type Keep } from './jobs';
+import { $, $$, download, esc, heading, main, num, plural, STAR, stillHere, store } from './dom';
+import { backupName, backupText, batchOf, openJob, parseBackup, removeJob, reserve, saveJob, settle, writtenArticles, type Job, type Keep } from './jobs';
+import { costOf, loadOrder, minutesOf, newOrder, roundsOf, saveOrder } from './order';
+import { showRounds } from './order-page';
 import { startPayment } from './payment';
 import { closePocket, openPocket, qr } from './pocket';
 import { go } from './router';
+import { drawStopper as showStopper, type Stopper } from './stopper';
 import { myWallet, summary } from './wallet';
 import { about, choiceBar, choose, chosen, chosenPrice, dropPermanent, feeOf, isPermanent, ltc, measure, money, personPath, postageOf, refresh, state, topics } from './state';
 
@@ -34,7 +37,7 @@ const keeper = store<Keep>('permwiki.keep', 'own');
 let justHelp = false;
 
 const STEPS = ['choose articles', 'your name', 'PERM', 'done'];
-const head = (step: number) =>
+export const head = (step: number) =>
   heading('PERM an article', 'to PERM means to make permanent. choose articles, add your name, pay the network directly.') +
   `<ol class="steps">${STEPS.map((label, i) => `<li class="${step === i + 1 ? 'on' : step > i + 1 ? 'past' : ''}">${i ? '<span aria-hidden="true">--</span>' : ''}<span class="steps-item">[${step > i + 1 ? 'x' : i + 1}] ${label}</span></li>`).join('')}</ol>`;
 /** Said before anybody pays. PERM holds no money, so it can't give any back. */
@@ -42,7 +45,7 @@ const RISKS = `<div class="risks"><p><strong>before you pay</strong></p><ul clas
 const closed = () => (state.payments ? '' : '<p class="notice">PERM opens soon. you can already look around and choose, but nothing can be paid yet.</p>');
 
 /** The first few titles, and how many more there are. */
-const listed = (articles: { title: string }[], most = 3) =>
+export const listed = (articles: { title: string }[], most = 3) =>
   articles.slice(0, most).map((a) => a.title).join(', ') + (articles.length > most ? ` and ${articles.length - most} more` : '');
 
 // --- 1: choose -----------------------------------------------------------------------------
@@ -86,8 +89,8 @@ export function showChoose(topic?: string) {
 
 function help(el: HTMLElement) {
   const list = wanted();
-  const fits = (n: number) => n <= list.length && list.slice(0, n).reduce((sum, a) => sum + pieceCount(a.size), 0) <= MAX_PIECES;
-  const amounts = [1, 5, 10, 25, 50, 100].filter(fits);
+  const fits = (n: number) => n <= list.length && list.slice(0, n).reduce((sum, a) => sum + pieceCount(a.size), 0) <= MAX_ORDER_PIECES;
+  const amounts = [1, 5, 10, 25, 50, 100, 250, 500, 1_000].filter(fits);
   el.innerHTML = `<p class="ask">how many articles do you want to PERM?</p><div class="amounts">${amounts.map((n) => `<button data-n="${n}"><strong>${n}</strong><span class="dim small">${about(feeOf(list.slice(0, n).map((a) => a.size)))}</span></button>`).join('')}</div><p class="dim small ask">we pick well-known articles from every topic that nobody has PERM'd yet.</p><div class="pick" role="status"></div>`;
   const sync = () => {
     for (const b of $$('.amounts button', el)) {
@@ -110,6 +113,9 @@ function help(el: HTMLElement) {
   };
   sync();
 }
+
+/** "about 40 minutes", "about 3 hours" */
+export const duration = (minutes: number) => (minutes < 90 ? `about ${Math.ceil(minutes / 5) * 5} minutes` : `about ${Math.round(minutes / 60)} hours`);
 
 // --- 2: name ---------------------------------------------------------------------------------
 
@@ -140,6 +146,8 @@ export function showName() {
 // --- 3: pay -------------------------------------------------------------------------------------
 
 export function showPay() {
+  const order = loadOrder();
+  if (order) return showRounds(order);
   const job = openJob();
   if (job) return void showPayment(job);
   if (!chosen.size) return go('/perm', true);
@@ -161,7 +169,9 @@ async function showOrder() {
   const pieces = [...chosen.values()].reduce((n, c) => n + pieceCount(c.size!), 0);
   const kept = postageOf(pieces);
   const name = signer.get() || ANONYMOUS;
-  const tooMany = chosen.size > MAX_ARTICLES || pieces > MAX_PIECES;
+  const tooMany = chosen.size > MAX_ORDER_ARTICLES || pieces > MAX_ORDER_PIECES;
+  const large = !tooMany && (chosen.size > MAX_ARTICLES || pieces > MAX_PIECES);
+  const items = [...chosen].map(([page, c]) => ({ page, title: c.title, size: c.size! }));
   const them = chosen.size === 1 ? 'it' : 'them';
   const keeps: [Keep, string, string][] = [
     ['own', 'my own wallet', 'a litecoin wallet that shows inscriptions.'],
@@ -169,8 +179,8 @@ async function showOrder() {
     ['pocket', `my ${POCKET.name}`, `no litecoin wallet? your ${POCKET.name} keeps it, and your solana wallet or a backup file opens it. you can move everything to a wallet later.`],
     ...(state.sponsor ? [['perm', 'PERM keeps it, i just sponsor', "the inscription goes to PERM's wallet. your name still stands under the article."] satisfies [Keep, string, string]] : []),
   ];
-  main.innerHTML = `${head(3)}${closed()}<div class="pane"><dl class="kv"><dt>you PERM</dt><dd>${esc(listed([...chosen.values()], 25))}</dd><dt>your name</dt><dd><strong>${esc(name)}</strong></dd><dt>pieces</dt><dd>${pieces}. ${pieces > chosen.size ? 'long articles are split into pieces. ' : ''}each piece is one inscription, a file written into the blockchain.</dd><dt>network fee</dt><dd>${ltc(fee)}, ${about(fee)}</dd><dt id="kept-label"></dt><dd id="kept"></dd><dt>PERM fee</dt><dd>none</dd></dl>
-  ${tooMany ? `<p class="err">! this is too much for one payment: at most ${MAX_ARTICLES} articles or ${MAX_PIECES} pieces at once, you have ${chosen.size} and ${pieces}.</p>` : ''}
+  main.innerHTML = `${head(3)}${closed()}<div class="pane"><dl class="kv"><dt>you PERM</dt><dd>${esc(listed([...chosen.values()], 25))}</dd><dt>your name</dt><dd><strong>${esc(name)}</strong></dd><dt>pieces</dt><dd>${pieces}. ${pieces > chosen.size ? 'long articles are split into pieces. ' : ''}each piece is one inscription, a file written into the blockchain.</dd><dt>network fee</dt><dd>${ltc(fee)}, ${about(fee)}</dd><dt id="kept-label"></dt><dd id="kept"></dd><dt>PERM fee</dt><dd>none</dd>${large ? `<dt>how it runs</dt><dd>this is a large order, so it is written in ${roundsOf(items).length} rounds, one after the other. you pay from your ${POCKET.name}: fill it once, then every round pays itself. it takes ${duration(minutesOf(items))} or longer, and you can pause at any time.</dd>` : ''}</dl>
+  ${tooMany ? `<p class="err">! this is too much for one order: at most ${num(MAX_ORDER_ARTICLES)} articles or ${num(MAX_ORDER_PIECES)} pieces, you have ${num(chosen.size)} and ${num(pieces)}. please go back and choose fewer.</p>` : ''}
   <fieldset class="keep"><legend>who keeps the ${pieces === 1 ? 'inscription' : 'inscriptions'}?</legend>${keeps.map(([id, label, note]) => `<label class="check"><input type="radio" name="keep" value="${id}"><span><strong>${label}</strong><br><span class="dim small">${note}</span></span></label>`).join('')}</fieldset>
   <div id="enter"><label class="field"><span class="small" id="address-label"></span><input id="address" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ltc1p…"></label><p class="small wallets" id="wallets"></p></div><div id="pocket"></div><p class="small err" id="problem" role="alert"></p>
   ${RISKS}
@@ -180,6 +190,7 @@ async function showOrder() {
   const input = $<HTMLInputElement>('#address');
   const start = $<HTMLButtonElement>('#start');
   const problem = $('#problem');
+  if (large) start.textContent = `next: fill your ${POCKET.name}`;
   if (!state.payments) start.textContent = 'opens soon';
   let wallet: CoinWallet | null = null;
 
@@ -191,7 +202,7 @@ async function showOrder() {
   const choice = () => {
     for (const r of $$<HTMLInputElement>('[name=keep]')) r.checked = r.value === keep;
     $('#enter').hidden = !typed();
-    $('#address-label').textContent = keep === 'own' ? `your litecoin address. ${its === 'it' ? 'the inscription is' : 'the inscriptions are'} sent here, and your money if you change your mind.` : `the litecoin address that receives ${its}. your money never goes there.`;
+    $('#address-label').textContent = keep === 'own' ? `your litecoin address. ${its === 'it' ? 'the inscription is' : 'the inscriptions are'} sent here${large ? '' : ', and your money if you change your mind'}.` : `the litecoin address that receives ${its}. your money never goes there.`;
     $('#wallets').hidden = keep !== 'own';
     const [label, where] = {
       own: ['stays yours', `sent to your own address with your ${plural(pieces, 'inscription')}`],
@@ -261,14 +272,29 @@ async function showOrder() {
   }
   start.onclick = async () => {
     start.disabled = true;
-    start.textContent = chosen.size > 10 ? `preparing ${chosen.size} articles, this can take a minute` : 'preparing your payment';
+    if (large) {
+      try {
+        const { feeRate } = await api.conditions();
+        if (!here()) return;
+        const order = newOrder({ edition: state.edition, by: signer.get(), destination: destination(), keep, feeRate, items });
+        if (!saveOrder(order)) throw new Error('your browser does not keep this order. free some space or leave private browsing, then try again.');
+        return showRounds(order);
+      } catch (err) {
+        if (!here()) return;
+        check();
+        return void (problem.textContent = `! ${(err as Error).message}`);
+      }
+    }
+    start.textContent = chosen.size > 10 ? 'preparing your articles' : 'preparing your payment';
     let token: string | undefined;
     try {
-      const [hold, conditions] = await Promise.all([api.hold([...chosen.keys()]), api.conditions()]);
-      token = hold.token;
+      const [hold, conditions] = await Promise.all([reserve([...chosen.keys()], (n) => {
+        if (chosen.size > 10 && here()) start.textContent = `preparing your articles, ${n} of ${chosen.size}`;
+      }), api.conditions()]);
+      token = hold!.token;
       const draft = {
         edition: state.edition,
-        articles: hold.articles.map((a) => ({ page: a.page, title: chosen.get(a.page)!.title, pieces: a.pieces })),
+        articles: hold!.articles.map((a) => ({ page: a.page, title: chosen.get(a.page)!.title, pieces: a.pieces })),
         by: signer.get(),
         destination: destination(),
         keep,
@@ -285,7 +311,7 @@ async function showOrder() {
         ...draft,
         address: batch.address,
         amount: batch.amount.toString(),
-        hold: hold.token,
+        hold: hold!.token,
         createdAt: new Date().toISOString(),
         sent: Array<null>(count).fill(null),
         recorded: Array<boolean>(count).fill(false),
@@ -331,7 +357,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   /** Something to say about a button that was pressed. */
   let trouble = '';
   /** What stops the order right now, and for how many rounds. */
-  let stopper: { trouble: Trouble; raw: string; since: string } | null = null;
+  let stopper: Stopper | null = null;
   let failed = 0;
   let drawn = '';
   let asked = 0n;
@@ -405,26 +431,13 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
 
   /** What went wrong, where the money is and what to do, with a code that is also in the server's log. */
   function drawStopper() {
-    const el = $('#stopper');
-    if (!stopper) return void (el.innerHTML = '');
-    const { code, what, next } = stopper.trouble;
     const writing = progress.stage === 'writing';
     const safe = writing
       ? 'what is written stays yours. the rest is safe: only you can move it.'
       : progress.received > 0n
         ? 'it is at your payment address. only you can move it.'
         : 'nothing was paid yet.';
-    const text = `${what}|${safe}|${next}`;
-    if (el.dataset.text === text && el.firstChild) return;
-    el.dataset.text = text;
-    el.innerHTML = `<div class="stopper"><p><strong>! ${esc(what)}</strong></p><dl class="kv"><dt>your money</dt><dd>${safe}</dd><dt>what to do</dt><dd>${esc(next)}</dd><dt>code</dt><dd>${code} <button class="link small" id="details">copy the details</button></dd></dl></div>`;
-    $('#details').onclick = async () => {
-      const button = $('#details');
-      await navigator.clipboard.writeText(details()).then(
-        () => (button.textContent = 'copied. it holds no key.'),
-        () => (el.append(Object.assign(document.createElement('pre'), { className: 'small addr', textContent: details() }))),
-      );
-    };
+    showStopper($('#stopper'), stopper, safe, details);
   }
 
   /** For the project, to find out what happened. Never the key or the backup. */
@@ -560,7 +573,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
         failed = 0;
         if (done) {
           await refresh().catch(() => {});
-          if (here()) showDone(job, batch.plans.reduce((n, p, i) => n + (job.sent[i] ? p.body.length : 0), 0));
+          if (here()) jobDone(job, batch.plans.reduce((n, p, i) => n + (job.sent[i] ? p.body.length : 0), 0));
           return;
         }
       } catch (err) {
@@ -584,27 +597,62 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
 
 // --- 4: done -----------------------------------------------------------------------------------------
 
-function showDone(job: Job, bytes: number) {
-  const here = stillHere();
+export interface Result {
+  by: string;
+  keep: Keep;
+  /** Where the inscriptions went. */
+  destination: string;
+  /** A payment address: gives the star to people without a name who gave everything away. */
+  address: string;
+  articles: { page: string; title: string }[];
+  bytes: number;
+  txid: string;
+  /** Anything else to say, as text. */
+  note: string;
+  /** One look at the network. */
+  settle: () => Promise<'settled' | 'waiting' | 'lost'>;
+}
+
+function jobDone(job: Job, bytes: number) {
   const articles = writtenArticles(job);
   if (!articles.length) return showStopped(job);
+  showDone({
+    by: job.by,
+    keep: job.keep ?? 'own',
+    destination: job.destination,
+    address: job.address,
+    articles,
+    bytes,
+    txid: job.sent.find((t) => t !== null)!,
+    note: job.back ? `you stopped this order early. the money for ${plural(job.returned!.length, 'piece')} went back to ${job.refund || job.destination}: ${job.back.txid}` : '',
+    settle: async () => {
+      const settled = await settle(job).catch(() => false);
+      return settled ? 'settled' : job.done ? 'waiting' : 'lost';
+    },
+  });
+}
+
+export function showDone(r: Result) {
+  const here = stillHere();
+  const { articles, bytes } = r;
   const one = articles.length === 1;
   const first = articles[0]!;
-  const name = job.by || ANONYMOUS;
+  const name = r.by || ANONYMOUS;
   /** Sent to a wallet of the visitor, not to somebody else's. */
-  const mine = job.keep !== 'other' && job.keep !== 'perm';
-  const where = { pocket: `kept in <a href="/pocket">your ${POCKET.name}</a>. you can move ${one ? 'it' : 'them'} to any wallet later.`, perm: "kept in PERM's wallet. thank you for sponsoring.", own: '', other: '' }[job.keep ?? 'own'];
+  const mine = r.keep !== 'other' && r.keep !== 'perm';
+  const where = { pocket: `kept in <a href="/pocket">your ${POCKET.name}</a>. you can move ${one ? 'it' : 'them'} to any wallet later.`, perm: "kept in PERM's wallet. thank you for sponsoring.", own: '', other: '' }[r.keep];
+  const shown = articles.slice(0, 30);
   chosen.clear();
-  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${articles.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p>${job.back ? `<p class="small">you stopped this order early. the money for ${plural(job.returned!.length, 'piece')} went back to ${esc(job.refund || job.destination)}: <span class="addr">${esc(job.back.txid)}</span></p>` : ''}${where ? `<p class="small">${where}</p>` : ''}<p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
-  if (mine) myWallet.set(job.destination);
-  void watchBlock(job, here);
+  main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${shown.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}${articles.length > shown.length ? ` and ${num(articles.length - shown.length)} more` : ''}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p>${r.note ? `<p class="small addr">${esc(r.note)}</p>` : ''}${where ? `<p class="small">${where}</p>` : ''}<p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
+  if (mine) myWallet.set(r.destination);
+  void watchBlock(r.settle, here);
   // Loaded only now: most visitors never need the typeface and the drawing.
-  void Promise.all([import('./share'), mine ? api.wallet(job.destination).catch(() => null) : null])
+  void Promise.all([import('./share'), mine ? api.wallet(r.destination).catch(() => null) : null])
     .then(([{ shareCards }, wallet]) =>
       here()
         ? shareCards(
             $('#share-cards'),
-            { by: job.by, address: mine ? job.destination : job.address, given: !mine, articles, bytes, txid: job.sent.find(Boolean)!, wallet: wallet && summary(wallet) },
+            { by: r.by, address: mine ? r.destination : r.address, given: !mine, articles, bytes, txid: r.txid, wallet: wallet && summary(wallet) },
             {
               title: 'show that you are part of it',
               about: `choose a card and post it. the star on it is yours.${mine ? ' you find your cards again in <a href="/wallet">my wallet</a>.' : ''}`,
@@ -622,13 +670,13 @@ function showStopped(job: Job) {
   main.innerHTML = `${head(3)}<div class="pane"><p>[x] this order was stopped. the money for ${plural(job.returned!.length, 'piece')} is on its way back to ${esc(job.refund || job.destination)}, minus the network fee.</p><p class="small addr">${esc(job.back!.txid)}</p><p class="small">${plural(job.sent.filter(Boolean).length, 'piece')} had been written and stay on the blockchain. no article is complete yet; anyone can finish it.</p><a class="btn go" href="/perm">back to choosing</a></div>`;
 }
 
-async function watchBlock(job: Job, here: () => boolean) {
+async function watchBlock(look: Result['settle'], here: () => boolean) {
   while (here()) {
-    const settled = await settle(job).catch(() => false);
+    const found = await look();
     if (!here()) return;
-    if (settled) $('#settled').textContent = '[x] in the blockchain, confirmed by the network.';
-    else if (!job.done) $('#settled').innerHTML = 'the network lost a piece. <a href="/perm/pay">write it again</a>, it costs nothing.';
-    if (settled || !job.done) return;
+    if (found === 'settled') $('#settled').textContent = '[x] in the blockchain, confirmed by the network.';
+    if (found === 'lost') $('#settled').innerHTML = 'the network lost a piece. <a href="/perm/pay">write it again</a>, it costs nothing.';
+    if (found !== 'waiting') return;
     await new Promise((r) => setTimeout(r, POLL_MS));
   }
 }
@@ -636,7 +684,9 @@ async function watchBlock(job: Job, here: () => boolean) {
 /** A line on every page while a payment is not finished. */
 export function resumeLine(path: string) {
   const line = $('#resume');
+  const order = loadOrder();
   const job = openJob();
-  line.hidden = !job || path === '/perm/pay';
+  line.hidden = !(order || job) || path === '/perm/pay';
+  if (order) return void (line.innerHTML = `your order of ${plural(order.items.length, 'article')} is not finished${order.started ? ', and goes on only while its page is open' : ''}. <a href="/perm/pay">continue</a>`);
   if (job) line.innerHTML = `your payment for ${esc(listed(job.articles))} is not finished. <a href="/perm/pay">continue</a>`;
 }
