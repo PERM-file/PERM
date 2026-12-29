@@ -63,7 +63,8 @@ export const forgetOrder = () => saved.set(null);
 
 export const newOrder = (from: Pick<Order, 'edition' | 'by' | 'destination' | 'keep' | 'feeRate' | 'items'>): Order => ({
   v: 1,
-  id: secretHex({ secret: newSecret() }).slice(0, 16),
+  // Only tells orders apart. It is no key.
+  id: Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join(''),
   createdAt: new Date().toISOString(),
   ...from,
   started: false,
