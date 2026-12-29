@@ -133,6 +133,7 @@ describe('config', () => {
       arweaveFreeBytes: 107_520,
       inscriptions: false,
       pocket: false,
+      swap: false,
     });
     const on = createApp(
       { conditions: async () => snapshot, submit: async () => ({ calendar: 'x', timestamp: Uint8Array.of(0) }) },

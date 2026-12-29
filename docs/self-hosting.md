@@ -41,6 +41,8 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `ARWEAVE_STORAGE` | off | Set to `on` to offer Arweave storage. Read [Arweave storage](arweave.md) first |
 | `INSCRIPTIONS` | off | Set to `on` to offer Bitcoin and Litecoin inscriptions. Read [Bitcoin and Litecoin inscriptions](inscriptions.md) first |
 | `POCKET` | off | Set to `on`, together with `INSCRIPTIONS`, to offer the [pocket](guides/pocket.md) for Litecoin |
+| `SIDESHIFT_ACCOUNT`, `SIDESHIFT_KEY` | off | Offer to fill the pocket with SOL through SideShift. The account's id, and its secret Ed25519 key as 64 hex characters. The key only signs requests and holds no money; keep it secret. Read SideShift's terms first, and set the account's commission to 0 unless you want one: it comes out of what visitors get |
+| `SOLANA_RPC` | `https://api.mainnet-beta.solana.com` | Solana JSON-RPC used to prepare a swap |
 
 There is no `railway.json`: Railway has deprecated config-as-code files, so these settings live in the dashboard.
 

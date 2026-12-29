@@ -59,6 +59,8 @@ export interface AppConfig {
   inscriptions: boolean;
   /** Whether visitors can fill a pocket and pay Litecoin inscriptions from it. */
   pocket: boolean;
+  /** Whether the pocket can be filled with SOL. */
+  swap?: boolean;
 }
 
 export async function getConfig(): Promise<AppConfig> {

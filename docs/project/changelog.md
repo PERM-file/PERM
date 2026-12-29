@@ -5,6 +5,7 @@ Notable changes to PERM, newest first. Every pull request that changes what visi
 ## 2026-12-29
 
 * **Pocket.** A small amount of Litecoin in the visitor's browser that pays for many inscriptions, opened by a Solana wallet or a backup file. Off until `POCKET` is switched on.
+* **Fill it with SOL.** A Solana wallet pays a swap service, which sends Litecoin to the pocket. Off until the service's account is set. New endpoints under `/api/swap`.
 * **Who keeps it.** An inscription can go to the visitor's own wallet, another address or the pocket. Money that is not needed never goes to somebody else's address.
 * **Before you pay.** Inscriptions list what can and can't be taken back, above the button.
 * **Fix.** An explorer's "not confirmed" was read as "known" for a transaction it had never seen, so an unfinished inscription could look finished after a reload.

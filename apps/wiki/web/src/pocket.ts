@@ -1,5 +1,5 @@
 import { encode as qrEncode } from 'uqr';
-import { loadPocket, mountPocket, POCKET, pocketFile, pocketFileName, type PanelOptions, type PocketNet } from '@perm/inscribe';
+import { swapNet, loadPocket, mountPocket, POCKET, pocketFile, pocketFileName, type PanelOptions, type PocketNet } from '@perm/inscribe';
 import { api } from './api';
 import { $, download, heading, main } from './dom';
 import { state } from './state';
@@ -19,6 +19,7 @@ export function qr(text: string) {
   return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="qr code of the payment address"><rect class="qr-bg" width="${size}" height="${size}"/><path class="qr-fg" d="${path}"/></svg>`;
 }
 
+const swaps = swapNet();
 let stop: (() => void) | null = null;
 
 /** Called with every page change: a pocket that is not shown asks nobody anything. */
@@ -29,7 +30,7 @@ export function closePocket() {
 
 export function openPocket(el: HTMLElement, options: Pick<PanelOptions, 'pay' | 'onlyOpen' | 'onPocket'> = {}) {
   closePocket();
-  stop = mountPocket(el, { ...options, net: pocketNet, qr, usd: (v) => (state.usd ? (Number(v) / 1e8) * state.usd : null) });
+  stop = mountPocket(el, { ...options, net: pocketNet, qr, ...(state.swap ? { swap: swaps } : {}), usd: (v) => (state.usd ? (Number(v) / 1e8) * state.usd : null) });
 }
 
 export function showPocket() {

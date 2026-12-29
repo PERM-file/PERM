@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAdaptorServer } from '@hono/node-server';
 import { createApp } from './app.js';
+import { solana, swapFromSettings } from './swap.js';
 
 // Railway injects PORT. Listen on every interface: IPv6 first (it also takes
 // IPv4 on dual-stack hosts, and Railway's private network uses it), falling
@@ -19,6 +20,8 @@ if (!hasSite) console.warn(`No web build at ${staticDir}; serving the API only.`
 
 // Railway's edge proxy adds the visitor's address to X-Forwarded-For.
 const trustedProxies = Number(process.env.TRUSTED_PROXIES ?? (process.env.RAILWAY_ENVIRONMENT ? 1 : 0));
+const { service: swapService, problem: swapProblem } = swapFromSettings(process.env);
+if (swapProblem) console.warn(`Swapping is off: ${swapProblem}`);
 const app = createApp(undefined, {
   staticDir: hasSite ? staticDir : undefined,
   publicUrl: process.env.PUBLIC_URL || undefined,
@@ -26,6 +29,7 @@ const app = createApp(undefined, {
   arweaveStorage: process.env.ARWEAVE_STORAGE === 'on',
   inscriptions: process.env.INSCRIPTIONS === 'on',
   pocket: process.env.POCKET === 'on',
+  swap: swapService ? { service: swapService, solana: solana(process.env.SOLANA_RPC || undefined) } : undefined,
 });
 const server = createAdaptorServer({ fetch: app.fetch });
 

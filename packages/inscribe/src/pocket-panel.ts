@@ -18,6 +18,7 @@ import {
 } from './pocket';
 import { declinedInWallet } from './coinwallet';
 import { formatCoins, type Utxo } from './ordinals';
+import { forgetSwap, formatSol, lamportsFor, litoshisFor, loadSwap, lookAtSwap, startSwap, swapEnded, type Swap, type SwapNet, type SwapOffer } from './swap';
 import { findSolanaWallets, keyFromWallet, watchSolanaWallets, type SolanaWallet } from './solana';
 
 /**
@@ -34,6 +35,8 @@ export interface PanelOptions {
   qr: (text: string) => string;
   /** Something to pay right now. Leaves out everything else that a pocket can do. */
   pay?: { label: string; amount: () => bigint; run: (p: Pocket) => Promise<void>; paid: () => boolean };
+  /** Offers to fill it with SOL. Left out where the site has no swap service. */
+  swap?: SwapNet;
   /** Only make or open a pocket: used where somebody chooses to keep an inscription in it. */
   onlyOpen?: boolean;
   /** Called whenever there is a pocket that is backed up, and when it goes away. */
@@ -41,6 +44,10 @@ export interface PanelOptions {
 }
 
 const POLL_MS = 10_000;
+/** The service's rate moves, so it is asked again after a minute. */
+const OFFER_MS = 60_000;
+/** After this long, a payment that nobody saw needs a look into the wallet. */
+const UNSEEN_MS = 5 * 60_000;
 const { name: NAME, fill: FILL, most: MOST } = POCKET;
 
 function download(name: string, text: string) {
@@ -65,6 +72,11 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
   let busy = false;
   /** What drawNone last showed, so that a wallet loading late can join it. */
   let offered = '';
+  let swap: Swap | null = null;
+  let offer: SwapOffer | null = null;
+  let offerAt = 0;
+  /** What the part about SOL shows now, so that typing in it is not disturbed. */
+  let swapShown = '';
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => el.querySelector<T>(`[data-p="${name}"]`);
@@ -206,9 +218,10 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     el.innerHTML = `<div class="pocket"><p>in your ${NAME}: <strong data-p="ready">looking…</strong></p>
     <p class="small" data-p="arriving" hidden></p><p class="small warn" data-p="much" hidden>! this is a ${NAME}, not a wallet. please keep no more than about $${MOST} in it.</p>${loose ? LOOSE : ''}
     ${o.pay ? `<button class="btn btn--solid" data-p="pay" disabled></button>` : ''}
-    <div class="pocket-fill" data-p="fill"><p>to fill it, send litecoin to this address, from any wallet or exchange. $${FILL[0]} to $${FILL[1]} is enough for many saves.</p>
+    ${o.swap ? '<div class="pocket-part" data-p="swap"></div>' : ''}
+    <div class="pocket-fill" data-p="fill"><p>${o.swap ? '<strong>or fill it with litecoin.</strong> send it to this address' : 'to fill it, send litecoin to this address'}, from any wallet or exchange. $${FILL[0]} to $${FILL[1]} is enough for many saves.</p>
     <div class="pay-box">${o.qr(`litecoin:${p.address}`)}<div class="pay-fields"><p class="addr">${p.address}</p><p><button class="btn" data-p="copy">copy address</button></p></div></div>
-    <p class="small"><strong>paying in SOL or another coin?</strong> use a swap service you trust that sends litecoin, and enter this address as the receiver. most need at least a few dollars, and their own terms apply.</p>
+    <p class="small"><strong>paying in ${o.swap ? 'another coin' : 'SOL or another coin'}?</strong> use a swap service you trust that sends litecoin, and enter this address as the receiver. most need at least a few dollars, and their own terms apply.</p>
     <p class="dim small">only send litecoin here, no inscriptions. everything paid from one ${NAME} can be linked by anyone who looks at the chain.</p></div>
     ${o.pay ? '' : REST}
     <p class="small" data-p="said" role="status"></p><p class="small status--err" data-p="problem" role="alert"></p>
@@ -221,6 +234,9 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       );
       setTimeout(() => text('copy', 'copy address'), 2_000);
     });
+    swap = o.swap ? loadSwap(p.address) : null;
+    swapShown = '';
+    drawSwap();
     on('save', saveFile);
     on('pay', () => act(() => o.pay!.run(p)));
     const send = (field: string, build: (to: string, rate: number) => { hex: string; txid: string }, said: string) =>
@@ -240,11 +256,138 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         // Look once more: something may have arrived a moment ago. A wallet opens it again, whatever is inside.
         const all = p.wallet ? [] : await Promise.all([o.net.payments(p.address), o.net.payments(p.keep)]);
         if (all.flat().length) throw new Error(`something arrived in your ${NAME}. it stays here.`);
+        if (!p.wallet && swap && !swapEnded(swap)) throw new Error('litecoin from your swap is still on its way here.');
         forgetPocket();
         pocket = null;
         draw();
       }),
     );
+  }
+
+  // --- Filling it with SOL ------------------------------------------------------------------
+
+  const dollars = (lamports: bigint) => (offer && o.usd(litoshisFor(lamports, offer))) ?? null;
+  const priceOfOne = () => o.usd(100_000_000n);
+
+  /** What is typed as lamports, or why it can't be swapped. */
+  function wanted(): bigint | string {
+    const price = priceOfOne();
+    if (!offer || !price) return 'there is no price right now. trying again.';
+    const typed = Number($<HTMLInputElement>('dollars')!.value.replace(',', '.'));
+    if (!(typed > 0) || typed > 1e6) return 'please enter an amount in dollars.';
+    const v = lamportsFor(typed, offer, price);
+    if (v < BigInt(offer.min)) return `${offer.service} takes at least $${Math.ceil(dollars(BigInt(offer.min))! * 100) / 100}.`;
+    if (v > BigInt(offer.max)) return `${offer.service} takes at most $${Math.floor(dollars(BigInt(offer.max))!)}.`;
+    return v;
+  }
+
+  function showAmount() {
+    if (!$('dollars')) return;
+    const v = wanted();
+    text('gets', typeof v === 'string' ? v : `${formatSol(v)} SOL becomes about ${formatCoins(litoshisFor(v, offer!))} LTC, less the network fee.`);
+    el.querySelectorAll<HTMLButtonElement>('[data-p="payers"] button').forEach((b) => (b.disabled = busy || typeof v === 'string'));
+  }
+
+  /** Enough for what is being paid, and never less than the service takes. */
+  function suggested(): number {
+    const missing = o.pay ? o.pay.amount() - balanceOf(coins).ready : 0n;
+    return Math.max(FILL[1], Math.ceil((dollars(BigInt(offer!.min)) ?? 0) * 1.1), Math.ceil((o.usd(missing > 0n ? missing : 0n) ?? 0) * 1.1 + 0.5));
+  }
+
+  function drawSwap() {
+    const at = $('swap');
+    if (!at || !pocket) return;
+    const wallets = findSolanaWallets().filter((w) => w.pays);
+    const now = swap ? `${swap.id} ${swap.state} ${!!swap.signature} ${unseen(swap)}` : offer && priceOfOne() ? `form ${wallets.map((w) => w.name).join()}` : 'none';
+    if (now === swapShown) return showAmount();
+    swapShown = now;
+    if (swap) {
+      const s = swap;
+      const sum = `${formatSol(BigInt(s.lamports))} SOL`;
+      at.innerHTML = `<p data-p="swapnow" role="status"></p><p class="small"><a data-p="order" target="_blank" rel="noopener noreferrer"></a></p><button class="btn" data-p="swapend" hidden></button>`;
+      text('swapnow', {
+        waiting: !s.signature
+          ? `your wallet was asked to pay ${sum}, but did not say whether it did. please look there first. if it was paid, wait here: it arrives by itself. if not, start again.`
+          : unseen(s)
+            ? `${s.service} has not seen your ${sum} yet. please look in your wallet. if the payment went through, wait here. if it failed, start again.`
+            : `your ${sum} is on its way to ${s.service}.`,
+        working: `${s.service} has your ${sum} and sends you litecoin. this usually takes a few minutes. you can close this page.`,
+        done: `[x] ${s.service} sent your litecoin. it can be used after the next block.`,
+        refund: `${s.service} could not swap your ${sum} and is sending it back to your wallet.`,
+        refunded: `${s.service} sent your ${sum} back to your wallet.`,
+        expired: `no payment reached ${s.service}, so nothing was swapped.`,
+      }[s.state]);
+      const link = $<HTMLAnchorElement>('order')!;
+      if (s.page.startsWith('https://')) link.href = s.page;
+      link.textContent = `your order at ${s.service}`;
+      text('swapend', swapEnded(s) ? 'ok' : 'it was not paid, start again');
+      show('swapend', swapEnded(s) || (s.state === 'waiting' && (!s.signature || unseen(s))));
+      on('swapend', () => {
+        forgetSwap();
+        swap = null;
+        drawSwap();
+        update();
+      });
+      return;
+    }
+    if (now === 'none') {
+      at.innerHTML = `<p><strong>fill it with SOL</strong></p><p class="small" data-p="gets">asking for the price…</p>`;
+      return;
+    }
+    at.innerHTML = `<p><strong>fill it with SOL</strong></p>
+    <label class="field"><span class="small">how much, in dollars</span><input type="text" inputmode="decimal" data-p="dollars" autocomplete="off"></label><p class="small" data-p="gets" role="status"></p>
+    <div class="pocket-acts" data-p="payers"></div>
+    <p class="dim small">the swap is done by <span data-p="service"></span>, not by PERM, and <a data-p="terms" target="_blank" rel="noopener noreferrer">its terms</a> apply. it is not for people in some countries, such as the united states. it sees your solana address, your ${NAME}'s address and your ip address. if it can't swap, your SOL goes back to your wallet.</p>`;
+    text('service', offer!.service);
+    const terms = $<HTMLAnchorElement>('terms')!;
+    if (offer!.terms.startsWith('https://')) terms.href = offer!.terms;
+    const field = $<HTMLInputElement>('dollars')!;
+    field.value = String(suggested());
+    field.oninput = showAmount;
+    if (!wallets.length) $('payers')!.innerHTML = '<p class="small">open this page in the browser that has your solana wallet, or inside the wallet\'s app.</p>';
+    for (const w of wallets) {
+      const b = document.createElement('button');
+      b.className = 'btn btn--solid';
+      b.textContent = `swap with ${w.name}`;
+      b.onclick = () => void payWith(w);
+      $('payers')!.append(b);
+    }
+    showAmount();
+  }
+
+  const unseen = (s: Swap) => s.state === 'waiting' && Date.now() - Date.parse(s.startedAt) > UNSEEN_MS;
+
+  const payWith = (w: SolanaWallet) =>
+    act(async () => {
+      const v = wanted();
+      if (typeof v === 'string') throw new Error(v);
+      text('said', `please look at ${w.name}…`);
+      try {
+        swap = await startSwap(o.swap!, w, pocket!.address, v, offer!.service);
+      } catch (err) {
+        swap = loadSwap(pocket!.address);
+        throw err;
+      } finally {
+        text('said', '');
+        drawSwap();
+      }
+    });
+
+  /** The price while nothing is swapped, or how far the swap is. Trouble here never stops the rest. */
+  async function lookSwap(p: Pocket) {
+    if (!o.swap) return;
+    try {
+      if (swap && !swapEnded(swap)) {
+        const next = await lookAtSwap(o.swap, swap);
+        if (pocket === p && swap?.id === next.id) swap = next;
+      } else if (!swap && Date.now() - offerAt > OFFER_MS) {
+        offer = await o.swap.offer();
+        offerAt = Date.now();
+      }
+      if (!stopped && pocket === p) drawSwap();
+    } catch (err) {
+      if (!stopped && pocket === p && !swap && !offer) text('gets', (err as Error).message);
+    }
   }
 
   function update() {
@@ -263,7 +406,9 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       pay.hidden = paid;
       pay.textContent = busy ? 'paying…' : enough ? o.pay.label : `not enough in your ${NAME} yet`;
       show('fill', !enough && !paid);
+      show('swap', !!swap || (!enough && !paid));
     }
+    showAmount();
     for (const name of ['empty', 'move', 'remove']) {
       const b = $<HTMLButtonElement>(name);
       if (b) b.disabled = busy;
@@ -304,12 +449,14 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         if (!looked) text('ready', 'the network does not answer. trying again.');
       }
     }
+    if (!document.hidden && !busy) await lookSwap(p);
     clearTimeout(timer);
     if (!stopped) timer = setTimeout(look, POLL_MS);
   }
 
   draw();
   const unwatch = watchSolanaWallets(() => {
+    if (!stopped && pocket?.backedUp && !busy) drawSwap();
     if (!stopped && !pocket && !busy && findSolanaWallets().map((w) => w.name).join() !== offered) drawNone();
   });
   return () => {

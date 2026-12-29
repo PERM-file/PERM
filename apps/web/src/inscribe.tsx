@@ -65,6 +65,7 @@ const usd = (v: bigint, rate?: number) => (rate ? ` (≈ ${formatUsd((Number(v) 
 export function InscribeFlow({
   chain,
   pocketOn,
+  swap,
   file,
   facts,
   quote,
@@ -76,6 +77,8 @@ export function InscribeFlow({
   chain: Chain;
   /** Whether the visitor's pocket is offered. */
   pocketOn: boolean;
+  /** Whether the pocket can be filled with SOL. */
+  swap?: boolean;
   file: File;
   facts: FileFacts;
   quote: JsonQuote;
@@ -147,6 +150,7 @@ export function InscribeFlow({
       <PayAndReveal
         job={job}
         pocketOn={pocketOn}
+        swap={swap}
         wallet={wallet}
         perCoin={perCoin}
         onBusy={onBusy}
@@ -347,6 +351,7 @@ const POLL_MS = 8_000;
 export function PayAndReveal({
   job: started,
   pocketOn,
+  swap,
   wallet: chosen,
   perCoin,
   onBusy,
@@ -356,6 +361,7 @@ export function PayAndReveal({
 }: {
   job: Job;
   pocketOn: boolean;
+  swap?: boolean;
   wallet?: CoinWallet | null;
   perCoin?: number;
   onBusy: (busy: boolean) => void;
@@ -608,6 +614,7 @@ export function PayAndReveal({
       {way === 'pocket' && (
         <PocketPanel
           usdPerCoin={perCoin}
+          swap={swap}
           pay={{
             label: `pay ${coins(chain, missing)} from your ${POCKET.name}`,
             amount: () => missing,
@@ -837,6 +844,7 @@ export function InscribedDone({ r, onAgain }: { r: Inscribed; onAgain: () => voi
 export function ResumeJob({
   job,
   pocket,
+  swap,
   onBusy,
   onDone,
   onError,
@@ -844,6 +852,7 @@ export function ResumeJob({
 }: {
   job: Job;
   pocket: boolean;
+  swap?: boolean;
   onBusy: (busy: boolean) => void;
   onDone: (r: Inscribed) => void;
   onError: (msg: string) => void;
@@ -859,7 +868,7 @@ export function ResumeJob({
         <p className="dim small">
           started {new Date(job.createdAt).toLocaleString()} · fingerprint {job.sha256.slice(0, 12)}…
         </p>
-        <PayAndReveal job={job} pocketOn={pocket && job.chain === 'litecoin'} onBusy={onBusy} onDone={onDone} onError={onError} onClose={onClose} />
+        <PayAndReveal job={job} pocketOn={pocket && job.chain === 'litecoin'} swap={swap} onBusy={onBusy} onDone={onDone} onError={onError} onClose={onClose} />
       </div>
     </section>
   );
