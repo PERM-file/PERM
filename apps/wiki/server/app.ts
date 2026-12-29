@@ -5,6 +5,7 @@ import { clientIp, RateLimiter, rateLimit, tooMany, type Limit } from '../../api
 import topicsFile from '../edition/topics.json';
 import { staticSite } from '../../api/src/static';
 import { MAX_ARTICLES, MAX_PIECES } from '../shared/pages';
+import { troubleOf } from '../shared/trouble';
 import { ClaimError, NoRoom, type Ledger } from './ledger';
 import { latest } from './latest';
 import { ADDRESS, NetworkError, TXID, type Litecoin } from './litecoin';
@@ -66,14 +67,33 @@ export function createApp(opts: Options): Hono {
 
   // One request can name many articles, so these count articles, not requests.
   const measured = new RateLimiter({ max: 600, windowMs: 10 * MINUTE });
-  const reserved = new RateLimiter({ max: 150, windowMs: HOUR });
+  const reserved = new RateLimiter({ max: 250, windowMs: HOUR });
   const spend = (c: Context, limiter: RateLimiter, articles: number) => {
     if (!articles) return;
     const verdict = limiter.take(clientIp(c, trusted), articles);
     if (!verdict.ok) throw new TooMany(verdict.retryAfterSeconds);
   };
 
+  /**
+   * One line for the project's log whenever an order can't go on. The code is
+   * the one the visitor sees. It holds no address, no name and no visitor.
+   */
+  const quiet = new Map<string, { until: number; skipped: number }>();
+  const report = (c: Context, message: string, status: number) => {
+    // Only the kind of request: what follows can be an address.
+    const step = c.req.path.split('/').slice(1, c.req.path.startsWith('/api/ltc/') ? 4 : 3).join('/');
+    const { code } = troubleOf(message, status);
+    const key = `${step} ${code}`;
+    const last = quiet.get(key);
+    if (last && Date.now() < last.until) return void last.skipped++;
+    quiet.set(key, { until: Date.now() + MINUTE, skipped: 0 });
+    console.warn(JSON.stringify({ trouble: code, step, answer: message.slice(0, 200), ...(last?.skipped ? { alsoSince: last.skipped } : {}) }));
+  };
+
   app.onError((err, c) => {
+    // A transaction the network does not know yet is no trouble.
+    if (err instanceof NetworkError && err.status !== 404) report(c, err.message, err.status === 400 ? 400 : 502);
+    if (err instanceof NoRoom) report(c, err.message, 503);
     if (err instanceof TooMany) {
       c.header('Retry-After', String(err.seconds));
       return c.json({ error: err.message }, 429);

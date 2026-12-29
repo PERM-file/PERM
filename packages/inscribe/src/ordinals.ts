@@ -205,7 +205,7 @@ export function checkAddress(chain: Chain, address: string): void {
 export const isTaproot = (chain: Chain, address: string) =>
   address.trim().toLowerCase().startsWith(`${CHAINS[chain].network.bech32}1p`);
 
-function commitment({ chain, secret, contentType, body, metadata }: Omit<RevealInput, 'destination' | 'feeRate'>) {
+export function commitment({ chain, secret, contentType, body, metadata }: Omit<RevealInput, 'destination' | 'feeRate'>) {
   const pubkey = schnorr.getPublicKey(secret);
   const script = inscriptionScript(pubkey, contentType, body, metadata);
   // The one-time key doubles as the internal key, so a key-path refund is always possible.

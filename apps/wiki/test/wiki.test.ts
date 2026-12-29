@@ -402,14 +402,26 @@ describe('the server', () => {
 
   it('limits how many articles one visitor can reserve, but not renewing', async () => {
     const a = app({ payments: true });
-    const pages = (from: number) => Array.from({ length: 25 }, (_, i) => `Number_${String(from + i).padStart(4, '0')}`);
+    const pages = (from: number) => Array.from({ length: 50 }, (_, i) => `Number_${String(from + i).padStart(4, '0')}`);
     const first = await a.request('/api/hold', post({ pages: pages(0) }));
     const { token } = (await first.json()) as { token: string };
-    for (let i = 1; i < 6; i++) expect((await a.request('/api/hold', post({ pages: pages(i * 25) }))).status).toBe(200);
+    for (let i = 1; i < 5; i++) expect((await a.request('/api/hold', post({ pages: pages(i * 50) }))).status).toBe(200);
     const over = await a.request('/api/hold', post({ pages: ['Dog'] }));
     expect(over.status).toBe(429);
     expect(Number(over.headers.get('retry-after'))).toBeGreaterThan(0);
     expect((await a.request('/api/hold', post({ pages: pages(0), token }))).status).toBe(200);
+  });
+
+  it('logs why an order can not go on, without the address', async () => {
+    const lines: string[] = [];
+    const warn = vi.spyOn(console, 'warn').mockImplementation((line: string) => void lines.push(line));
+    chain.net.payments = async () => {
+      throw new NetworkError('gateway timeout', 504);
+    };
+    const a = app({ payments: true });
+    for (let i = 0; i < 3; i++) expect((await a.request(`/api/ltc/payments/${DESTINATION}`)).status).toBe(502);
+    warn.mockRestore();
+    expect(lines.map((l) => JSON.parse(l))).toEqual([{ trouble: 'EXPLORER', step: 'api/ltc/payments', answer: 'gateway timeout' }]);
   });
 
   it('accepts only its own kind of reservation token', async () => {

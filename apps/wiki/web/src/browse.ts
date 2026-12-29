@@ -12,7 +12,7 @@ export function gallery(el: HTMLElement, topic: string | undefined, choosing: bo
   let current = topic ?? topics[0]!.slug;
   let found: Hit[] | null = null;
   let timer = 0;
-  el.innerHTML = `<div class="find"><input type="search" autocomplete="off" placeholder="search all articles: music, london, football" aria-label="search all articles"></div><div class="chips" role="group" aria-label="topics">${topics.map((t) => `<button data-topic="${t.slug}">${t.name}</button>`).join('')}</div><div class="cards"></div>${choosing ? '<div class="pick" role="status"></div>' : ''}`;
+  el.innerHTML = `<div class="find"><input type="search" autocomplete="off" placeholder="lion, london, jazz…" aria-label="search all articles"></div><div class="chips" role="group" aria-label="topics">${topics.map((t) => `<button data-topic="${t.slug}">${t.name}</button>`).join('')}</div><div class="cards"></div>${choosing ? '<div class="pick" role="status"></div>' : ''}`;
   const input = $<HTMLInputElement>('input', el);
   const cards = $('.cards', el);
   const pick = $('.pick', el);

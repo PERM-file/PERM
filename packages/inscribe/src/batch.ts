@@ -1,7 +1,7 @@
 import { schnorr } from '@noble/curves/secp256k1.js';
 import { hex } from '@scure/base';
 import { p2tr, Transaction } from '@scure/btc-signer';
-import { CHAINS, checkAddress, planInscription, restAddress, type Chain, type Plan, type SignedTx, type Utxo } from './ordinals';
+import { CHAINS, checkAddress, commitment, planInscription, restAddress, type Chain, type Plan, type SignedTx, type Utxo } from './ordinals';
 
 /**
  * Several inscriptions from one payment.
@@ -13,7 +13,8 @@ import { CHAINS, checkAddress, planInscription, restAddress, type Chain, type Pl
  *
  * Networks relay at most about 101,000 vbytes of transactions that build on an
  * unconfirmed one, and one large reveal nearly fills that. So after the first
- * reveal the others have to wait until the split is in a block.
+ * reveal the others have to wait until the split is in a block. The split of a
+ * large batch can take so much of that room that the first reveal waits too.
  *
  * One key controls every address involved, so at each step the money can still
  * be sent back with that key alone.
@@ -35,6 +36,13 @@ export interface Batch {
   /** Network fees in that amount. The rest stays with the visitor. */
   fees: bigint;
 }
+
+/** What networks relay on top of, and including, an unconfirmed transaction, in vbytes. */
+const MAX_UNCONFIRMED_VSIZE = 101_000;
+
+/** Whether a reveal is relayed while the split it spends is not in a block yet. */
+export const fitsUnconfirmed = (split: { vsize: number }, reveal: { vsize: number }) =>
+  split.vsize + reveal.vsize <= MAX_UNCONFIRMED_VSIZE;
 
 const funding = (chain: Chain, secret: Uint8Array) =>
   p2tr(schnorr.getPublicKey(secret), undefined, CHAINS[chain].network);
@@ -124,6 +132,43 @@ export function buildBatchRefund(batch: Batch, utxos: Utxo[], feeRate: number): 
   const amount = sum(utxos) - feeFor(to(0n, false).vsize, rate);
   if (amount < CHAINS[batch.chain].dust) throw new Error('the amount at the payment address is too small to send back');
   return to(amount, true);
+}
+
+/**
+ * After the split: send the money for inscriptions that were not written back
+ * to the visitor, all in one transaction. The others are not touched.
+ */
+export function buildBatchReturn(batch: Batch, splitTxid: string, pieces: number[], feeRate: number): SignedTx {
+  if (!pieces.length) throw new Error('every inscription is written already');
+  const { network, minFeeRate, dust } = CHAINS[batch.chain];
+  const from = pieces.map((i) => ({ ...splitOutput(batch, splitTxid, i), ...commitment(batch.plans[i]!) }));
+  const total = from.reduce((n, u) => n + u.value, 0n);
+  const build = (to: string, amount: bigint, sign: boolean) => {
+    const tx = new Transaction({ allowUnknownOutputs: true, allowUnknownInputs: true, disableScriptCheck: true });
+    for (const { txid, vout, value, pubkey, pay } of from) {
+      tx.addInput({
+        txid,
+        index: vout,
+        witnessUtxo: { script: pay.script, amount: value },
+        tapInternalKey: pubkey,
+        tapMerkleRoot: pay.tapMerkleRoot,
+        sequence: 0xfffffffd,
+      });
+    }
+    tx.addOutputAddress(to, amount, network);
+    if (sign) {
+      tx.sign(batch.secret);
+      tx.finalize();
+    } else {
+      for (let i = 0; i < from.length; i++) tx.updateInput(i, { finalScriptWitness: [new Uint8Array(64)] }, true);
+    }
+    return tx;
+  };
+  const fee = feeFor(build(batch.refund || batch.destination, total, false).vsize, Math.max(minFeeRate, feeRate));
+  const amount = total - fee;
+  if (amount < dust) throw new Error('the amount that is left is too small to send back');
+  const tx = build(restAddress(batch, amount), amount, true);
+  return { hex: hex.encode(tx.extract()), txid: tx.id, vsize: tx.vsize, fee };
 }
 
 /** Spend from the payment address with the one-time key. Unsigned drafts have the size of the real one. */

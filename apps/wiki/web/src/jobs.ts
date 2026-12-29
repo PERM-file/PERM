@@ -38,9 +38,13 @@ export interface Job {
   createdAt: string;
   /** The payment out of the visitor's pocket, if that is how it was paid. */
   pocketTx?: { txid: string; hex: string };
-  split?: { txid: string; hex: string };
+  split?: { txid: string; hex: string; vsize?: number };
   /** Txid of each inscription once sent, in order. */
   sent: (string | null)[];
+  /** Pieces that were not written: their money went back. */
+  returned?: number[];
+  /** The transaction that sent it back. */
+  back?: { txid: string; hex: string };
   /** How many of them the site has recorded, by position. */
   recorded: boolean[];
   /** Everything is written; kept until every piece is in a block. */
@@ -56,6 +60,15 @@ export const loadJobs = () => saved.get().filter(isJob);
 export const saveJob = (job: Job) => saved.set([...loadJobs().filter((j) => j.address !== job.address), job]);
 export const removeJob = (address: string) => saved.set(loadJobs().filter((j) => j.address !== address));
 
+/** The articles of a job that are complete on chain: all of them, unless the order was stopped. */
+export function writtenArticles(job: Job) {
+  let from = 0;
+  return job.articles.filter((a) => {
+    const mine = job.sent.slice(from, (from += a.pieces.length));
+    return mine.every(Boolean);
+  });
+}
+
 /** The payment that still needs its owner. */
 export const openJob = () => loadJobs().find((j) => !j.done);
 
@@ -65,12 +78,26 @@ export const openJob = () => loadJobs().find((j) => !j.done);
  * Returns true once the job needs nothing more.
  */
 export async function settle(job: Job): Promise<boolean> {
+  if (job.back) {
+    const state = await api.confirmed(job.back.txid);
+    if (state === null) await api.broadcast(job.back.hex);
+    if (!state) return false;
+  }
   for (let i = job.confirmed ?? 0; i < job.sent.length; i++) {
+    if (job.returned?.includes(i)) {
+      job.confirmed = i + 1;
+      continue;
+    }
     const confirmed = await api.confirmed(job.sent[i]!);
     if (confirmed === null) {
       job.done = false;
-      job.sent[i] = null;
-      job.recorded[i] = false;
+      // Where one piece was lost, others may be too: look at all of them at once.
+      for (let k = i; k < job.sent.length; k++) {
+        if (job.returned?.includes(k)) continue;
+        if (k > i && (await api.confirmed(job.sent[k]!)) !== null) continue;
+        job.sent[k] = null;
+        job.recorded[k] = false;
+      }
     }
     if (confirmed) job.confirmed = i + 1;
     saveJob(job);
@@ -88,7 +115,10 @@ export async function settleAll() {
 export async function batchOf(
   job: Pick<Job, 'edition' | 'articles' | 'by' | 'destination' | 'refund' | 'feeRate' | 'secret'> & { address?: string; amount?: string },
 ): Promise<Batch> {
-  const files = await Promise.all(job.articles.map((a) => api.file(a.page)));
+  const files: Uint8Array[] = [];
+  for (let i = 0; i < job.articles.length; i += 10) {
+    files.push(...(await Promise.all(job.articles.slice(i, i + 10).map((a) => api.file(a.page)))));
+  }
   const items = job.articles.flatMap((a, n) =>
     a.pieces.map((want, i) => {
       const body = files[n]!.slice(i * PIECE_BYTES, (i + 1) * PIECE_BYTES);

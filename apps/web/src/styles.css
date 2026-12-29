@@ -300,8 +300,8 @@ a.btn { text-decoration: none; }
 .person--on { color: var(--fg); opacity: 1; }
 
 /* ---- tools: upload, view, verify ---- */
-.tools { display: flex; gap: 0 2ch; margin: 32px 0 0; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
-.tools-item { text-decoration: none; padding: 0 4px; color: var(--dim); }
+.tools { display: flex; flex-wrap: wrap; gap: 4px clamp(0px, 1.5vw, 2ch); margin: 32px 0 0; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.tools-item { white-space: nowrap; text-decoration: none; padding: 0 4px; color: var(--dim); }
 .tools-item:hover { color: var(--fg); background: var(--faint); }
 .tools-item::before { content: '[ '; }
 .tools-item::after { content: ' ]'; }
@@ -352,3 +352,8 @@ audio.view-media { width: 100%; }
 .keep { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
 .keep legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 .check input { flex: none; }
+
+/* ---- said before paying ---- */
+.risks { border: 1px dashed var(--line); padding: 10px 14px; }
+.risks ul { margin: 6px 0 0; padding-left: 20px; }
+.risks li + li { margin-top: 4px; }

@@ -124,7 +124,7 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 .blk{display:grid;grid-template-columns:4ch minmax(0,1.2fr) minmax(0,1fr) 9ch;gap:4px 2ch;padding:6px 0;border-top:1px dashed var(--line)}
 .blk code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lic{font-size:12.5px;color:var(--dim);display:grid;gap:4px}
-.missing{border:1px dashed var(--line);padding:40px 24px;display:grid;gap:12px;justify-items:center;text-align:center}
+.missing{margin-top:20px;border:1px dashed var(--line);padding:40px 24px;display:grid;gap:12px;justify-items:center;text-align:center}
 .missing h1{font-size:26px;margin:0}.missing p{max-width:56ch}
 .btn.go{padding:10px 14px;text-decoration:none;display:inline-block}
 /* hover card */
@@ -158,6 +158,8 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 .sig{font-size:20px;font-weight:700;overflow-wrap:anywhere}
 .bar-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
 .err{color:var(--err)}
+.risks{border:1px dashed var(--line);padding:12px 14px;margin:14px 0}.risks p{margin:0 0 6px}.risks ul{margin:0;padding-left:20px}.risks li{margin-bottom:4px}
+.stopper{border:1px solid var(--err);padding:12px 14px;margin:12px 0}.stopper p{margin:0 0 8px;color:var(--err)}.stopper pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .steps{margin-top:20px}
 @media(max-width:900px){.art{display:block}.art>.toc{position:static;max-height:none;border:1px dashed var(--line);padding:8px 14px}}
 @media(max-width:1180px){.nav a:not(.perm-it),.nav .wide{display:none}.nav .perm-it:hover{text-decoration:none}}
