@@ -279,6 +279,12 @@ export function createApp(opts: Options): Hono {
     if (!ADDRESS.test(address)) throw new BadRequest('this is not an address');
     return c.json(await network.payments(address));
   });
+  // One question here can be several to the explorer.
+  app.get('/api/ltc/received/:address', limit({ max: 20, windowMs: MINUTE }, { max: 300, windowMs: MINUTE }), async (c) => {
+    const address = c.req.param('address');
+    if (!ADDRESS.test(address)) throw new BadRequest('this is not an address');
+    return c.json(await network.received(address));
+  });
   app.get('/api/ltc/tx/:txid', chain, async (c) => {
     if (!TXID.test(c.req.param('txid'))) throw new BadRequest('this is not a transaction id');
     return c.text(await network.txHex(c.req.param('txid')));

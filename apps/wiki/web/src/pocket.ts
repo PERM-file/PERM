@@ -1,5 +1,5 @@
 import { encode as qrEncode } from 'uqr';
-import { swapNet, loadPocket, mountPocket, POCKET, pocketFile, pocketFileName, type PanelOptions, type PocketNet } from '@perm/inscribe';
+import { swapNet, loadPocket, mountPocket, mountPocketCard, POCKET, pocketFile, pocketFileName, type PanelOptions, type PocketNet } from '@perm/inscribe';
 import { api } from './api';
 import { $, download, heading, main } from './dom';
 import { state } from './state';
@@ -8,6 +8,7 @@ import { state } from './state';
 
 export const pocketNet: PocketNet = {
   payments: async (address) => (await api.payments(address)).map((u) => ({ ...u, value: BigInt(u.value) })),
+  received: async (address) => (await api.received(address)).map((r) => ({ ...r, value: BigInt(r.value) })),
   feeRate: async () => (await api.conditions()).feeRate,
   broadcast: (txHex) => api.broadcast(txHex),
   known: async (txid) => (await api.confirmed(txid)) !== null,
@@ -28,9 +29,17 @@ export function closePocket() {
   stop = null;
 }
 
+const parts = () => ({ net: pocketNet, qr, ...(state.swap ? { swap: swaps } : {}), usd: (v: bigint) => (state.usd ? (Number(v) / 1e8) * state.usd : null) });
+
+/** What is in it, for the dashboard. */
+export function openPocketCard(el: HTMLElement) {
+  closePocket();
+  stop = mountPocketCard(el, parts());
+}
+
 export function openPocket(el: HTMLElement, options: Pick<PanelOptions, 'pay' | 'onlyOpen' | 'onPocket'> = {}) {
   closePocket();
-  stop = mountPocket(el, { ...options, net: pocketNet, qr, ...(state.swap ? { swap: swaps } : {}), usd: (v) => (state.usd ? (Number(v) / 1e8) * state.usd : null) });
+  stop = mountPocket(el, { ...options, ...parts() });
 }
 
 export function showPocket() {

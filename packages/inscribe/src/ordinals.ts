@@ -1,3 +1,4 @@
+import { arrivals, historyOf, type ExplorerTx, type Received } from '@perm/core';
 import { schnorr } from '@noble/curves/secp256k1.js';
 import { hex } from '@scure/base';
 import { Address, NETWORK, OutScript, p2tr, RawTx, TaprootControlBlock, Transaction } from '@scure/btc-signer';
@@ -173,6 +174,8 @@ export interface Utxo {
   value: bigint;
   /** In a block. Left out where nobody asked. */
   confirmed?: boolean;
+  /** Time of its block, in milliseconds, where the explorer says so. */
+  at?: number;
 }
 
 /** More arrived than needed, and nobody has said yet where the rest should go. */
@@ -532,9 +535,26 @@ export async function paymentsTo(chain: Chain, address: string): Promise<Utxo[]>
     const list = await fromRelay<{ txid: string; vout: number; value: number; confirmed: boolean }[]>('/payments', { address });
     return list.map((u) => ({ ...u, value: BigInt(u.value) }));
   }
-  type Found = { txid: string; vout: number; value: number; status?: { confirmed?: boolean } };
+  type Found = { txid: string; vout: number; value: number; status?: { confirmed?: boolean; block_time?: number } };
   const list = await apiJson<Found[]>(chain, `/address/${address}/utxo`);
-  return list.map((u) => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value), confirmed: u.status?.confirmed === true }));
+  return list.map((u) => ({
+    txid: u.txid,
+    vout: u.vout,
+    value: BigInt(u.value),
+    confirmed: u.status?.confirmed === true,
+    ...(u.status?.block_time ? { at: u.status.block_time * 1000 } : {}),
+  }));
+}
+
+export { arrivals, historyOf, type ExplorerTx, type Received };
+
+/** Everything that came to an address from outside, newest first. */
+export async function receivedBy(chain: Chain, address: string): Promise<Received[]> {
+  if (await detour(chain)) {
+    const list = await fromRelay<(Omit<Received, 'value'> & { value: number })[]>('/received', { address });
+    return list.map((r) => ({ ...r, value: BigInt(r.value) }));
+  }
+  return arrivals(await historyOf((path) => apiJson<ExplorerTx[]>(chain, path), address), address);
 }
 
 export async function broadcast(chain: Chain, txHex: string): Promise<string> {

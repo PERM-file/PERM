@@ -26,6 +26,8 @@ Send Litecoin to the address shown, from any wallet or exchange. $3 to $5 is eno
 
 New money can be used after the next block, usually within a few minutes. The same goes for what is left after a save.
 
+Your [dashboard](wallet.md) lists every top-up and how far it is.
+
 ## Use it
 
 Choose **inscribe on litecoin**, then **i have SOL or something else**, and pay from the pocket. The pocket can also keep the inscription, at an address of its own, so that it is never spent as money.

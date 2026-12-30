@@ -16,6 +16,8 @@ import {
   type Pocket,
   type PocketNet,
 } from './pocket';
+import { base58 } from '@scure/base';
+import { loadAccount, saveAccount } from './account';
 import { declinedInWallet } from './coinwallet';
 import { formatCoins, type Utxo } from './ordinals';
 import { forgetSwap, formatSol, lamportsFor, litoshisFor, loadSwap, lookAtSwap, markSeen, startSwap, swapEnded, type Swap, type SwapNet, type SwapOffer } from './swap';
@@ -132,13 +134,24 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     act(async () => {
       text('said', `please look at ${w.name}…`);
       try {
-        const key = await keyFromWallet(w, async (k) => {
+        let account = '';
+        const known: SolanaWallet = {
+          ...w,
+          async connect() {
+            const c = await w.connect();
+            account = base58.encode(c.publicKey);
+            return c;
+          },
+        };
+        const key = await keyFromWallet(known, async (k) => {
           const p = newPocket(k);
           const inside = await Promise.all([o.net.payments(p.address), o.net.payments(p.keep)]);
           return inside.flat().length > 0;
         });
         if (stopped) return;
-        keep(walletPocket(key, w.name));
+        keep(walletPocket(key, w.name, account));
+        // Whoever opens a pocket has connected the wallet: the header shows it too.
+        if (!loadAccount()) saveAccount({ kind: 'solana', name: w.name, address: account });
         draw();
       } catch (err) {
         text('said', '');

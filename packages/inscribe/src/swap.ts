@@ -98,8 +98,58 @@ export function loadSwap(to: string): Swap | null {
     return null;
   }
 }
-const saveSwap = (s: Swap) => localStorage.setItem(STORE, JSON.stringify(s));
+const saveSwap = (s: Swap) => {
+  localStorage.setItem(STORE, JSON.stringify(s));
+  noteSwap(s);
+};
 export const forgetSwap = () => localStorage.removeItem(STORE);
+
+// --- Past swaps ---------------------------------------------------------------------
+
+const LOG = 'perm.swaps.v1';
+const LOGGED = 50;
+
+const readLog = (): Swap[] => {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOG) ?? '[]') as Swap[];
+    return Array.isArray(all) ? all.filter((s) => s?.v === 1 && typeof s.id === 'string' && typeof s.to === 'string' && /^\d+$/.test(s.lamports)) : [];
+  } catch {
+    return [];
+  }
+};
+const writeLog = (all: Swap[]) => {
+  try {
+    localStorage.setItem(LOG, JSON.stringify(all.slice(0, LOGGED)));
+  } catch {
+    // Only the list of past swaps is missing one; the swap itself is kept above.
+  }
+};
+const noteSwap = (s: Swap) => {
+  const all = readLog();
+  const at = all.findIndex((x) => x.id === s.id);
+  writeLog(at < 0 ? [s, ...all] : all.map((x, i) => (i === at ? s : x)));
+};
+
+/** Every swap into this pocket that was started in this browser, newest first. */
+export function pastSwaps(to: string): Swap[] {
+  const all = readLog().filter((s) => s.to === to);
+  const last = loadSwap(to);
+  if (last && !all.some((s) => s.id === last.id)) all.push(last);
+  return all.sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1));
+}
+
+/** Ended, but its payment is not known: asked about once per visit. */
+const unknownPayout = new Set<string>();
+
+/** Asks how far the ones are that have not ended. Returns the same list as pastSwaps, up to date. */
+export async function lookAtSwaps(net: SwapNet, to: string): Promise<Swap[]> {
+  // The service allows a limited number of questions a minute.
+  for (const s of pastSwaps(to).filter((x) => !swapEnded(x) || (x.state === 'done' && !x.payout && !unknownPayout.has(x.id))).slice(0, 3)) {
+    if (swapEnded(s)) unknownPayout.add(s.id);
+    await lookAtSwap(net, s).catch(() => {});
+  }
+  return pastSwaps(to);
+}
 
 /** The visitor has read how it ended. */
 export function markSeen(s: Swap): Swap {
@@ -145,6 +195,7 @@ export async function startSwap(net: SwapNet, wallet: SolanaWallet, to: string, 
   } catch (err) {
     if (saidNo(err)) {
       forgetSwap();
+      writeLog(readLog().filter((s) => s.id !== swap.id));
       throw new Error('you declined in your wallet. nothing was paid.');
     }
     // It may have been sent all the same: the swap stays, and the service knows.
@@ -160,5 +211,6 @@ export async function lookAtSwap(net: SwapNet, swap: Swap): Promise<Swap> {
   const next: Swap = { ...swap, state, ...(payout ? { payout } : {}), ...(received ? { received } : {}) };
   // Somebody may have put it away in another tab.
   if (loadSwap(swap.to)?.id === swap.id) saveSwap(next);
+  else if (readLog().some((s) => s.id === swap.id)) noteSwap(next);
   return next;
 }

@@ -66,6 +66,10 @@ p { margin: 0; }
 .daynight svg { display: block; width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
 .daynight:hover, .daynight:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
 
+/* The wallet: always in reach, also on phones, where the other links are not shown. */
+.nav { margin-left: auto; }
+.wallet-button { text-decoration: none; flex: none; }
+
 /* ---- hero ---- */
 .hero { margin: 48px 0 8px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; align-items: center; }
 .hero-logo { display: block; width: 200px; height: auto; }
@@ -233,6 +237,7 @@ a.btn { text-decoration: none; }
   .ascii-logo { display: none; }
   .hero h1 { font-size: 20px; }
   .nav a { display: none; }
+  .top { padding-right: 32px; }
   .file-thumb { width: 64px; height: 64px; }
   .drop { padding: 40px 16px; }
   .row { grid-template-columns: 1fr auto; gap: 2px 2ch; }
@@ -357,3 +362,54 @@ audio.view-media { width: 100%; }
 .risks { border: 1px dashed var(--line); padding: 10px 14px; }
 .risks ul { margin: 6px 0 0; padding-left: 20px; }
 .risks li + li { margin-top: 4px; }
+
+/* ---- choosing a wallet, on both sites ---- */
+.connect { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.connect[open] { display: grid; gap: 14px; }
+.connect::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.connect h2, .connect h3 { margin: 0; font-size: 16px; }
+.connect-top { display: flex; justify-content: space-between; align-items: center; gap: 2ch; }
+.connect-part { display: grid; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.connect-list { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.connect-list:empty { display: none; }
+.connect-list .btn, .connect-typed .btn { padding: 8px 14px; }
+.connect summary { cursor: pointer; }
+.connect-typed { display: grid; gap: 10px; justify-items: start; margin-top: 10px; }
+.connect-typed .field { width: 100%; }
+.connect p:empty { display: none; }
+
+/* ---- the dashboard ---- */
+.dash-start { display: grid; gap: 10px; justify-items: start; }
+.dash-start .btn { padding: 10px 14px; }
+.dash-who { display: grid; gap: 4px; }
+.dash-who .h2 { margin: 0; font-size: 20px; }
+.dash-acts { display: flex; flex-wrap: wrap; gap: 8px 2ch; }
+.dash-acts .btn { padding: 8px 14px; }
+.tool > .rule { margin: 20px 0 0; }
+.pocket-card { display: grid; gap: 12px; }
+.pocket-card h3 { margin: 12px 0 0; font-size: 15px; }
+.pocket-card a.btn { padding: 8px 14px; }
+.pocket-card [hidden], .pocket-card p:empty { display: none; }
+.pocket-sum { font-size: 22px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.moves { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.moves:empty { display: none; }
+.moves li { display: grid; grid-template-columns: 24ch 16ch minmax(0, 1fr) auto; gap: 2px 2ch; align-items: baseline; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.moves-sum { font-weight: 700; }
+.moves li > a { grid-column: 4; }
+.filed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.filed li { min-width: 0; }
+.filed li > a { display: grid; gap: 4px; height: 100%; align-content: start; padding-bottom: 10px; border: 1px solid var(--line); text-decoration: none; }
+.filed li > a > :not(.tile-face) { padding: 0 12px; }
+.filed li > a:hover .tile-name { text-decoration: underline; }
+.tile-face { display: grid; place-items: center; height: 130px; margin-bottom: 6px; overflow: hidden; border-bottom: 1px dashed var(--line); background: var(--faint); }
+.tile-face canvas { width: 100%; height: 130px; object-fit: cover; }
+.tile-face canvas[hidden] { display: none; }
+.tile-text { place-self: start; padding: 8px 12px; font-size: 9px; line-height: 1.35; white-space: pre; }
+.tile-name { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .moves li { grid-template-columns: minmax(0, 1fr) auto; }
+  .moves li > .dim { grid-column: 1 / -1; }
+  .moves li > .moves-says { grid-column: 1; }
+  .moves li > a { grid-column: 2; }
+  .filed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

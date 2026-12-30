@@ -11,7 +11,9 @@ import { isFree, permalink, prepareItem, receiptJson, uploadItem, verifyStored, 
 import type { DataItem } from './ans104';
 import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
+import { shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe/account';
 import { MOON, SUN } from './daynight';
+import { rememberFile } from './files';
 import { useTheme } from './theme';
 import { Progress } from './progress-view';
 import type { Inscribed } from './inscribe';
@@ -24,9 +26,10 @@ const ResumeJob = lazy(() => import('./inscribe').then((m) => ({ default: m.Resu
 const InscribedDone = lazy(() => import('./inscribe').then((m) => ({ default: m.InscribedDone })));
 const View = lazy(() => import('./view').then((m) => ({ default: m.View })));
 const PocketPage = lazy(() => import('./pocket').then((m) => ({ default: m.PocketPage })));
+const Dashboard = lazy(() => import('./dashboard').then((m) => ({ default: m.Dashboard })));
 const Verify = lazy(() => import('./verify').then((m) => ({ default: m.Verify })));
 
-type Tool = 'upload' | 'view' | 'verify' | 'pocket';
+type Tool = 'upload' | 'view' | 'verify' | 'pocket' | 'wallet';
 type Route = { tool: Tool; id: string | null };
 
 /** The page's address as a tool: / uploads, /view and /i/<id> view, /verify checks a file. */
@@ -43,6 +46,7 @@ function routeOf(path: string): Route {
   }
   if (path === '/verify' || path === '/verify/') return { tool: 'verify', id: null };
   if (path === '/pocket' || path === '/pocket/') return { tool: 'pocket', id: null };
+  if (path === '/wallet' || path === '/wallet/') return { tool: 'wallet', id: null };
   return { tool: 'upload', id: null };
 }
 
@@ -86,6 +90,9 @@ export function App() {
   const [findings, setFindings] = useState<Finding[] | null>(null);
   const [safetyOk, setSafetyOk] = useState(false);
   const [cleaned, setCleaned] = useState(false);
+
+  const [account, setAccount] = useState(shownAccount);
+  useEffect(() => watchAccount(() => setAccount(shownAccount())), []);
 
   const step: Step = result ? 'done' : file || resume ? 'choose' : 'upload';
 
@@ -176,11 +183,14 @@ export function App() {
   };
 
   const onStored = useCallback((stored: StoredFile) => {
+    rememberFile({ id: stored.id, network: 'arweave', name: stored.name, contentType: stored.mimeType, size: stored.sizeBytes, sha256: stored.sha256, at: stored.storedAt });
     setResult({ kind: 'stored', stored });
     window.scrollTo({ top: 0 });
   }, []);
 
   const onInscribed = useCallback((inscribed: Inscribed) => {
+    const { chain, name, contentType, size, sha256, destination, revealTxid } = inscribed;
+    rememberFile({ id: `${revealTxid}i0`, network: chain, name, contentType, size, sha256, at: new Date().toISOString(), to: destination });
     setResult({ kind: 'inscribed', inscribed });
     setResume(null);
     setPending(loadJobs());
@@ -204,9 +214,15 @@ export function App() {
     }
   };
 
+  const openJob = (job: Job) => {
+    reset();
+    setResume(job);
+    go('/');
+  };
+
   // Each tool opens with the same hero, until there is something of its own to show.
   const hero = HEROES[route.tool];
-  const showHero = route.tool === 'upload' ? step === 'upload' : route.tool === 'view' ? !route.id : true;
+  const showHero = route.tool === 'upload' ? step === 'upload' : route.tool === 'view' ? !route.id : route.tool === 'wallet' ? !account : true;
 
   return (
     <div className="page">
@@ -234,6 +250,7 @@ export function App() {
             docs
           </a>
         </nav>
+        <WalletButton account={account} here={route.tool === 'wallet'} pocket={config.pocket} go={go} />
       </header>
       <button className="daynight" onClick={toggle} aria-label={other} title={other}>
         <svg viewBox="0 0 11 11" aria-hidden>
@@ -283,7 +300,7 @@ export function App() {
 
       {route.tool !== 'upload' && (
         <Suspense fallback={<Loading />}>
-          {route.tool === 'view' ? <View id={route.id} go={go} /> : route.tool === 'pocket' ? <PocketPage open={config.pocket} swap={config.swap} /> : <Verify go={go} />}
+          {route.tool === 'view' ? <View id={route.id} go={go} /> : route.tool === 'pocket' ? <PocketPage open={config.pocket} swap={config.swap} /> : route.tool === 'wallet' ? <Dashboard pocket={config.pocket} swap={config.swap} pending={pending} onResume={openJob} go={go} /> : <Verify go={go} />}
         </Suspense>
       )}
 
@@ -438,6 +455,32 @@ export function App() {
         </p>
       </footer>
     </div>
+  );
+}
+
+/** Top right on every page: connect a wallet, or open its dashboard. */
+function WalletButton({ account, here, pocket, go }: { account: Shown | null; here: boolean; pocket: boolean; go: (path: string) => void }) {
+  if (!account) {
+    return (
+      <button className="btn btn--solid wallet-button" onClick={() => void import('@perm/inscribe').then((m) => m.openConnect({ pocket }))}>
+        connect wallet
+      </button>
+    );
+  }
+  return (
+    <a
+      className="btn wallet-button"
+      href="/wallet"
+      title="open my dashboard"
+      aria-current={here ? 'page' : undefined}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        go('/wallet');
+      }}
+    >
+      {account.kind === 'pocket' ? 'my pocket' : shortAddress(account.address)}
+    </a>
   );
 }
 

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { encode as qrEncode } from 'uqr';
-import { swapNet, relayLitecoin, broadcast, feeRate, isKnown, loadPocket, mountPocket, paymentsTo, POCKET, type PanelOptions, type PocketNet } from '@perm/inscribe';
+import { swapNet, relayLitecoin, broadcast, feeRate, isKnown, loadPocket, mountPocket, paymentsTo, POCKET, receivedBy, type PanelOptions, type PocketNet } from '@perm/inscribe';
 
 /** The visitor's pocket on this site: the shared panel, talking to the Litecoin network from the browser. */
 
 relayLitecoin('/api/ltc');
-const swaps = swapNet();
+export const swaps = swapNet();
 
 export const pocketNet: PocketNet = {
   payments: (address) => paymentsTo('litecoin', address),
+  received: (address) => receivedBy('litecoin', address),
   feeRate: () => feeRate('litecoin'),
   broadcast: (txHex) => broadcast('litecoin', txHex),
   known: (txid) => isKnown('litecoin', txid),
@@ -55,8 +56,8 @@ export function PocketPanel({ usdPerCoin, swap, ...options }: Pick<PanelOptions,
   return <div ref={box} />;
 }
 
-/** A pocket made while this was open can always be emptied, also after it is closed again. */
-export function PocketPage({ open, swap }: { open: boolean; swap?: boolean }) {
+/** Dollars for one litecoin, once known. */
+export function useLitecoinPrice(): number | undefined {
   const [usd, setUsd] = useState<number>();
   useEffect(() => {
     let gone = false;
@@ -69,6 +70,12 @@ export function PocketPage({ open, swap }: { open: boolean; swap?: boolean }) {
       gone = true;
     };
   }, []);
+  return usd;
+}
+
+/** A pocket made while this was open can always be emptied, also after it is closed again. */
+export function PocketPage({ open, swap }: { open: boolean; swap?: boolean }) {
+  const usd = useLitecoinPrice();
   return (
     <section className="tool" aria-label="pocket">
       {open || loadPocket() ? <PocketPanel usdPerCoin={usd} swap={swap} /> : <p className="notice">the {POCKET.name} opens soon. please come back later.</p>}

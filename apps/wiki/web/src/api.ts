@@ -156,6 +156,7 @@ export const api = {
   claim: (txid: string) => post<Claim>('/api/claims', { txid }),
   conditions: () => json<{ feeRate: number; usd: number | null }>('/api/ltc/conditions'),
   payments: (address: string) => json<{ txid: string; vout: number; value: number; confirmed: boolean }[]>(`/api/ltc/payments/${address}`),
+  received: (address: string) => json<{ txid: string; value: number; confirmed: boolean; at?: number }[]>(`/api/ltc/received/${address}`),
   txHex: async (txid: string) => (await ask(`/api/ltc/tx/${txid}`)).text(),
   confirmed: async (txid: string) => (await json<{ confirmed: boolean | null }>(`/api/ltc/status/${txid}`)).confirmed,
   broadcast: (txHex: string) => json<{ txid: string }>('/api/ltc/tx', { method: 'POST', body: txHex }),

@@ -325,3 +325,8 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 @media(max-width:720px){.ways--two{grid-template-columns:1fr}}
 /* choosing a whole topic or map page */
 .all-line{margin:12px 0}
+/* the wallet button, on every page */
+.wallet-button{padding:6px 10px}
+.pocket-card .btn{padding:10px 14px}
+#connect-title{font-size:16px}
+@media(max-width:720px){.nav{display:none}.wallet-button{margin-right:26px}.top{padding-right:0}}

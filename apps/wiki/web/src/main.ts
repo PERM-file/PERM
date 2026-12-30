@@ -18,7 +18,7 @@ import { resumeLine, showChoose, showName, showPay } from './perm';
 import { go, startRouter } from './router';
 import { bindSearch } from './search';
 import { refresh } from './state';
-import { showWallet } from './wallet';
+import { startWalletButton, showWallet } from './wallet';
 import { wikiPath } from '../../shared/format';
 
 const TITLES: Record<string, string> = { browse: 'browse', map: 'map', community: 'community', wallet: 'my wallet', pocket: 'my pocket', latest: 'latest', perm: 'PERM an article' };
@@ -83,6 +83,7 @@ document.addEventListener('click', async (e) => {
   if (page) go(wikiPath(page));
 });
 bindArticle();
+startWalletButton();
 
 refresh()
   .then(() => {
