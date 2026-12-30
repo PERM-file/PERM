@@ -18,6 +18,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { LIMITS, RateLimiter, rateLimit, type Limit } from './limits.js';
 import { getConditions, type ConditionsSnapshot } from './oracles.js';
 import { staticSite } from './static.js';
+import { ADDRESS, NetworkError, TXID, type Litecoin } from './litecoin.js';
 import { swapRoutes, type SwapOptions } from './swap.js';
 
 type Deps = {
@@ -55,6 +56,8 @@ export interface AppOptions {
    * and paid from the visitor's own wallet. Off unless switched on.
    */
   inscriptions?: boolean;
+  /** Answers for the browser when the explorer it asks is behind. */
+  litecoin?: Litecoin;
   /** Let visitors fill a Litecoin pocket in their browser and pay inscriptions from it. Off unless switched on. */
   pocket?: boolean;
   /** Fill the pocket with SOL through a swap service. Only together with the pocket. */
@@ -106,7 +109,10 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
   const swap = pocket ? opts.swap : undefined;
   const app = new Hono();
   // No CORS headers: only PERM's own pages, served from this origin, may call the API.
-  app.use('*', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'request body too large' }, 413) }));
+  const small = bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'request body too large' }, 413) });
+  // A whole inscription, as hex. Nothing else may be larger than a few lines.
+  const large = bodyLimit({ maxSize: 900_000, onError: (c) => c.json({ error: 'request body too large' }, 413) });
+  app.use('*', (c, next) => (c.req.path.endsWith('/ltc/tx') ? large : small)(c, next));
   app.use(
     '/quote',
     rateLimit([{ limiter: new RateLimiter(limits.quotePerIpMinute), scope: 'ip' }], proxies),
@@ -221,6 +227,7 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
     }
   });
 
+  if (opts.inscriptions && opts.litecoin) app.route('/ltc', litecoinRoutes(opts.litecoin, limits, proxies));
   if (swap) app.route('/swap', swapRoutes({ ...swap, trustedProxies: proxies }));
 
   app.notFound((c) => c.json({ error: 'Not found' }, 404));
@@ -238,4 +245,42 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
   root.route('/api', app);
   if (opts.staticDir) root.get('*', staticSite(opts.staticDir, { publicUrl: opts.publicUrl, trustedProxies: proxies }));
   return root;
+}
+
+/**
+ * Litecoin for a browser whose own explorer is behind. It asks here first
+ * which way to go, and only comes back with questions when it has to.
+ */
+function litecoinRoutes(net: Litecoin, limits: Record<'ltcPerIpMinute' | 'ltcSendPerIpHour', Limit>, proxies: number) {
+  const app = new Hono();
+  app.onError((err, c) => {
+    if (err instanceof NetworkError) return c.json({ error: err.message }, err.status === 404 ? 404 : err.status === 400 ? 400 : 502);
+    console.error('ltc:', (err as Error).name);
+    return c.json({ error: 'the litecoin network does not answer. please try again.' }, 502);
+  });
+  app.use('*', rateLimit([{ limiter: new RateLimiter(limits.ltcPerIpMinute), scope: 'ip' }], proxies));
+  app.get('/behind', async (c) => c.json({ behind: await net.behind() }));
+  app.get('/fee', async (c) => c.json({ feeRate: (await net.conditions()).feeRate }));
+  // In the body, so that no address ends up in a log.
+  app.post('/payments', async (c) => {
+    const { address } = (await c.req.json().catch(() => null)) ?? {};
+    if (typeof address !== 'string' || !ADDRESS.test(address)) return c.json({ error: 'this is not an address' }, 400);
+    return c.json(await net.payments(address));
+  });
+  app.post('/known', async (c) => {
+    const { txid } = (await c.req.json().catch(() => null)) ?? {};
+    if (typeof txid !== 'string' || !TXID.test(txid)) return c.json({ error: 'this is not a transaction' }, 400);
+    return c.json({ known: (await net.confirmed(txid)) !== null });
+  });
+  app.post('/hex', async (c) => {
+    const { txid } = (await c.req.json().catch(() => null)) ?? {};
+    if (typeof txid !== 'string' || !TXID.test(txid)) return c.json({ error: 'this is not a transaction' }, 400);
+    return c.json({ hex: await net.txHex(txid) });
+  });
+  app.post('/tx', rateLimit([{ limiter: new RateLimiter(limits.ltcSendPerIpHour), scope: 'ip' }], proxies), async (c) => {
+    const txHex = await c.req.text();
+    if (!/^(?:[0-9a-f]{2})+$/.test(txHex)) return c.json({ error: 'this is not a transaction' }, 400);
+    return c.json({ txid: await net.broadcast(txHex) });
+  });
+  return app;
 }

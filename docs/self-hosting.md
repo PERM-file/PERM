@@ -42,6 +42,8 @@ The server listens on the `PORT` Railway injects, on IPv6 and IPv4, and shuts do
 | `INSCRIPTIONS` | off | Set to `on` to offer Bitcoin and Litecoin inscriptions. Read [Bitcoin and Litecoin inscriptions](inscriptions.md) first |
 | `POCKET` | off | Set to `on`, together with `INSCRIPTIONS`, to offer the [pocket](guides/pocket.md) for Litecoin |
 | `SIDESHIFT_ACCOUNT`, `SIDESHIFT_KEY` | off | Offer to fill the pocket with SOL through SideShift. The account's id, and its secret Ed25519 key as 64 hex characters. The key only signs requests and holds no money; keep it secret. Read SideShift's terms first. PERM asks for no commission; set it to 0 on the account page too |
+| `LITECOIN_API` | `https://litecoinspace.org/api` | Explorer with the mempool.space API that the server asks |
+| `LITECOIN_FALLBACK` | `https://litecoin.atomicwallet.io/api/v2` | Explorer with the Blockbook API, used when the first is behind or down. `off` for none. No default when `LITECOIN_API` is set |
 | `SOLANA_RPC` | `https://api.mainnet-beta.solana.com` | Solana JSON-RPC used to prepare a swap |
 
 There is no `railway.json`: Railway has deprecated config-as-code files, so these settings live in the dashboard.

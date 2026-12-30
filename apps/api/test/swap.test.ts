@@ -105,6 +105,9 @@ describe('swapping SOL for litecoin', () => {
       const res = await post(swapRoutes({ service: stand({ status }).service, solana: chain() }), '/status', { id: order.id });
       expect(await res.json()).toEqual({ state });
     }
+    const paid = { status: 'settled', settleHash: 'AB'.repeat(32), settleAmount: '0.23456789' };
+    expect(await (await post(swapRoutes({ service: stand(paid).service, solana: chain() }), '/status', { id: order.id })).json()).toEqual({ state: 'done', payout: 'ab'.repeat(32), received: '23456789' });
+    expect(await (await post(swapRoutes({ service: stand({ ...paid, status: 'refunded' }).service, solana: chain() }), '/status', { id: order.id })).json()).toEqual({ state: 'refunded' });
     expect((await post(swapRoutes({ service: stand().service, solana: chain() }), '/status', { id: '../account' })).status).toBe(400);
   });
 

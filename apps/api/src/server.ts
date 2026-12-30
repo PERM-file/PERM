@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAdaptorServer } from '@hono/node-server';
 import { createApp } from './app.js';
+import { litecoinFromSettings } from './litecoin.js';
 import { solana, swapFromSettings } from './swap.js';
 
 // Railway injects PORT. Listen on every interface: IPv6 first (it also takes
@@ -28,6 +29,7 @@ const app = createApp(undefined, {
   trustedProxies,
   arweaveStorage: process.env.ARWEAVE_STORAGE === 'on',
   inscriptions: process.env.INSCRIPTIONS === 'on',
+  litecoin: litecoinFromSettings(process.env),
   pocket: process.env.POCKET === 'on',
   swap: swapService ? { service: swapService, solana: solana(process.env.SOLANA_RPC || undefined) } : undefined,
 });

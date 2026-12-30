@@ -18,7 +18,7 @@ import {
 } from './pocket';
 import { declinedInWallet } from './coinwallet';
 import { formatCoins, type Utxo } from './ordinals';
-import { forgetSwap, formatSol, lamportsFor, litoshisFor, loadSwap, lookAtSwap, startSwap, swapEnded, type Swap, type SwapNet, type SwapOffer } from './swap';
+import { forgetSwap, formatSol, lamportsFor, litoshisFor, loadSwap, lookAtSwap, markSeen, startSwap, swapEnded, type Swap, type SwapNet, type SwapOffer } from './swap';
 import { findSolanaWallets, keyFromWallet, watchSolanaWallets, type SolanaWallet } from './solana';
 
 /**
@@ -73,6 +73,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
   /** What drawNone last showed, so that a wallet loading late can join it. */
   let offered = '';
   let swap: Swap | null = null;
+  /** The one before, which ended and was read. Its order can still be looked up. */
+  let last: Swap | null = null;
   let offer: SwapOffer | null = null;
   let offerAt = 0;
   /** What the part about SOL shows now, so that typing in it is not disturbed. */
@@ -218,7 +220,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     el.innerHTML = `<div class="pocket"><p>in your ${NAME}: <strong data-p="ready">looking…</strong></p>
     <p class="small" data-p="arriving" hidden></p><p class="small warn" data-p="much" hidden>! this is a ${NAME}, not a wallet. please keep no more than about $${MOST} in it.</p>${loose ? LOOSE : ''}
     ${o.pay ? `<button class="btn btn--solid" data-p="pay" disabled>one moment…</button>` : ''}
-    ${o.swap ? '<div class="pocket-part" data-p="swap"></div>' : ''}
+    ${o.swap ? '<div class="pocket-part" data-p="swap"></div><p class="small" data-p="last" hidden></p>' : ''}
     <div class="pocket-fill" data-p="fill"><p>${o.swap ? '<strong>or fill it with litecoin.</strong> send it to this address' : 'to fill it, send litecoin to this address'}, from any wallet or exchange.<span data-p="enough"> $${FILL[0]} to $${FILL[1]} is enough for many saves.</span></p>
     <div class="pay-box">${o.qr(`litecoin:${p.address}`)}<div class="pay-fields"><p class="addr">${p.address}</p><p><button class="btn" data-p="copy">copy address</button></p></div></div>
     <p class="small"><strong>paying in ${o.swap ? 'another coin' : 'SOL or another coin'}?</strong> use a swap service you trust that sends litecoin, and enter this address as the receiver. most need at least a few dollars, and their own terms apply.</p>
@@ -234,7 +236,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       );
       setTimeout(() => text('copy', 'copy address'), 2_000);
     });
-    swap = o.swap ? loadSwap(p.address) : null;
+    showSwap(o.swap ? loadSwap(p.address) : null);
     swapShown = '';
     drawSwap();
     on('save', saveFile);
@@ -294,7 +296,27 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     return Math.max(FILL[1], Math.ceil((dollars(BigInt(offer!.min)) ?? 0) * 1.1), Math.ceil((o.usd(missing > 0n ? missing : 0n) ?? 0) * 1.1 + 0.5));
   }
 
+  const showSwap = (s: Swap | null) => {
+    swap = s?.seen ? null : s;
+    last = s?.seen ? s : null;
+  };
+
+  /** One line about the last swap, with the way back to its order. */
+  function drawLast() {
+    const at = $('last');
+    if (!at) return;
+    at.hidden = !last;
+    if (!last) return;
+    at.innerHTML = 'last swap: <span></span>, <a target="_blank" rel="noopener noreferrer"></a>.';
+    const how = last.state === 'done' ? `${formatSol(BigInt(last.lamports))} SOL${last.received ? ` to ${formatCoins(BigInt(last.received))} LTC` : ''}` : last.state === 'refunded' ? 'sent back to your wallet' : 'not paid';
+    at.querySelector('span')!.textContent = how;
+    const link = at.querySelector('a')!;
+    link.textContent = `your order at ${last.service}`;
+    if (last.page.startsWith('https://')) link.href = last.page;
+  }
+
   function drawSwap() {
+    drawLast();
     const at = $('swap');
     if (!at || !pocket) return;
     const wallets = findSolanaWallets().filter((w) => w.pays);
@@ -312,7 +334,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
             ? `${s.service} has not seen your ${sum} yet. please look in your wallet. if the payment went through, wait here. if it failed, start again.`
             : `your ${sum} is on its way to ${s.service}.`,
         working: `${s.service} has your ${sum} and sends you litecoin. this usually takes a few minutes. you can close this page.`,
-        done: `[x] ${s.service} sent your litecoin. it can be used after the next block.`,
+        done: `[x] ${s.service} sent your litecoin${s.received ? `, ${formatCoins(BigInt(s.received))} LTC` : ''}. it can be used after the next block. if it does not show above yet, it is on its way: please don't send it again.`,
         refund: `${s.service} could not swap your ${sum} and is sending it back to your wallet.`,
         refunded: `${s.service} sent your ${sum} back to your wallet.`,
         expired: `no payment reached ${s.service}, so nothing was swapped.`,
@@ -323,8 +345,11 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       text('swapend', swapEnded(s) ? 'ok' : 'it was not paid, start again');
       show('swapend', swapEnded(s) || (s.state === 'waiting' && (!s.signature || unseen(s))));
       on('swapend', () => {
-        forgetSwap();
-        swap = null;
+        if (swapEnded(s)) showSwap(markSeen(s));
+        else {
+          forgetSwap();
+          swap = null;
+        }
         drawSwap();
         update();
       });
@@ -365,7 +390,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       try {
         swap = await startSwap(o.swap!, w, pocket!.address, v, offer!.service);
       } catch (err) {
-        swap = loadSwap(pocket!.address);
+        showSwap(loadSwap(pocket!.address));
         throw err;
       } finally {
         text('said', '');
@@ -448,8 +473,9 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         kept = inscriptions;
         looked = true;
         update();
-      } catch {
-        if (!looked) text('ready', 'the network does not answer. trying again.');
+      } catch (err) {
+        const behind = /behind/.test((err as Error)?.message ?? '');
+        if (!looked || behind) text('ready', behind ? (err as Error).message : 'the network does not answer. trying again.');
       }
     }
     if (!document.hidden && !busy) await lookSwap(p);

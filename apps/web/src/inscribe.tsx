@@ -332,7 +332,7 @@ const contentTypeOf = (facts: FileFacts) => {
   return t.startsWith('text/') && !/charset=/i.test(t) ? `${t};charset=utf-8` : t;
 };
 
-const alreadyBroadcast = (msg: string) => /already in block chain|txn-already-in-mempool|txn-already-known/i.test(msg);
+const alreadyBroadcast = (msg: string) => /already in block ?chain|already-in-mempool|already-known|already in utxo set/i.test(msg);
 
 type Phase =
   | { kind: 'waiting'; received: bigint }

@@ -2,6 +2,11 @@
 
 Notable changes to PERM, newest first. Every pull request that changes what visitors see or what the API does adds a line here.
 
+## 2026-12-30
+
+* **A second Litecoin explorer.** When litecoinspace.org is behind or down, balances, payments and broadcasts go through another one. Without any that is up to date, the page says so instead of showing old balances. New endpoints under `/api/ltc`.
+* **The last swap stays.** The link to a swap's order is kept after a reload, with what arrived.
+
 ## 2026-12-29
 
 * **Pocket.** A small amount of Litecoin in the visitor's browser that pays for many inscriptions, opened by a Solana wallet or a backup file. Off until `POCKET` is switched on.

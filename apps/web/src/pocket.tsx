@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { encode as qrEncode } from 'uqr';
-import { swapNet, broadcast, feeRate, isKnown, loadPocket, mountPocket, paymentsTo, POCKET, type PanelOptions, type PocketNet } from '@perm/inscribe';
+import { swapNet, relayLitecoin, broadcast, feeRate, isKnown, loadPocket, mountPocket, paymentsTo, POCKET, type PanelOptions, type PocketNet } from '@perm/inscribe';
 
 /** The visitor's pocket on this site: the shared panel, talking to the Litecoin network from the browser. */
 
+relayLitecoin('/api/ltc');
 const swaps = swapNet();
 
 export const pocketNet: PocketNet = {

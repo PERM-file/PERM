@@ -29,10 +29,16 @@ export interface SwapOrder {
 
 export type SwapState = 'waiting' | 'working' | 'done' | 'refund' | 'refunded' | 'expired';
 
+export interface SwapProgress {
+  state: SwapState;
+  payout?: string;
+  received?: string;
+}
+
 export interface SwapNet {
   offer(): Promise<SwapOffer>;
   order(input: { to: string; from: string; amount: string }): Promise<SwapOrder>;
-  status(id: string): Promise<SwapState>;
+  status(id: string): Promise<SwapProgress>;
 }
 
 export interface Swap {
@@ -47,6 +53,12 @@ export interface Swap {
   /** The payment on Solana. Missing: the wallet was asked, and its answer is not known. */
   signature?: string;
   state: SwapState;
+  /** The Litecoin transaction that paid the pocket. */
+  payout?: string;
+  /** Litoshis that were sent. */
+  received?: string;
+  /** The visitor has read how it ended. It is kept, so that the order can always be found again. */
+  seen?: true;
 }
 
 /** Swaps through the site's own server, the same on both sites. */
@@ -65,7 +77,7 @@ export function swapNet(base = '/api/swap'): SwapNet {
   return {
     offer: () => ask('/offer'),
     order: (input) => ask('/order', input),
-    status: async (id) => (await ask<{ state: SwapState }>('/status', { id })).state,
+    status: (id) => ask('/status', { id }),
   };
 }
 
@@ -88,6 +100,13 @@ export function loadSwap(to: string): Swap | null {
 }
 const saveSwap = (s: Swap) => localStorage.setItem(STORE, JSON.stringify(s));
 export const forgetSwap = () => localStorage.removeItem(STORE);
+
+/** The visitor has read how it ended. */
+export function markSeen(s: Swap): Swap {
+  const next: Swap = { ...s, seen: true };
+  if (loadSwap(s.to)?.id === s.id) saveSwap(next);
+  return next;
+}
 
 /** Nothing more happens to it. */
 export const swapEnded = (s: Swap) => s.state === 'done' || s.state === 'refunded' || s.state === 'expired';
@@ -137,7 +156,8 @@ export async function startSwap(net: SwapNet, wallet: SolanaWallet, to: string, 
 
 /** Asks the service how far it is. */
 export async function lookAtSwap(net: SwapNet, swap: Swap): Promise<Swap> {
-  const next = { ...swap, state: await net.status(swap.id) };
+  const { state, payout, received } = await net.status(swap.id);
+  const next: Swap = { ...swap, state, ...(payout ? { payout } : {}), ...(received ? { received } : {}) };
   // Somebody may have put it away in another tab.
   if (loadSwap(swap.to)?.id === swap.id) saveSwap(next);
   return next;
