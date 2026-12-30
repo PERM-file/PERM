@@ -88,6 +88,8 @@ const CSP = {
     // Inscriptions: fee rates, payment checks and broadcast, from the browser.
     'https://mempool.space',
     'https://litecoinspace.org',
+    // The viewer's second source for Litecoin.
+    'https://api.blockcypher.com',
   ],
   // The viewer plays audio and video it has read and checked, from blob: URLs.
   mediaSrc: ["'self'", 'blob:'],
