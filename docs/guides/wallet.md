@@ -16,7 +16,7 @@ Choose LiteScribe, or enter any Litecoin address to look at it. The dashboard li
 
 ## What you see
 
-* **My pocket.** The balance, whether money is on its way, and every top-up: swaps with what the swap service says about them, and Litecoin that arrived, with its transaction.
+* **My pocket.** The balance, whether money is on its way, and every top-up: swaps with what the swap service says about them, and Litecoin that arrived, with its transaction. Swaps back to SOL are listed too, in the browser that made them.
 * **My files.** Read straight from the chain. The chain does not know file names, so a name is only shown in the browser that saved the file. Anyone can send an inscription to an address, so pictures that were not made in your browser wait for a click.
 * **Also saved from this browser.** Files on Arweave or Bitcoin, and inscriptions you sent to somebody else. This list exists only in your browser, and you can clear it.
 

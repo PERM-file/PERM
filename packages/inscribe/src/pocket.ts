@@ -190,9 +190,9 @@ export interface PaidOnce {
   pocketTx?: { txid: string; hex: string };
 }
 
-const alreadyThere = (err: unknown) => /already in block ?chain|already-in-mempool|already-known|already in utxo set/i.test((err as Error).message);
+export const alreadyThere = (err: unknown) => /already in block ?chain|already-in-mempool|already-known|already in utxo set/i.test((err as Error).message);
 /** Its coins went elsewhere, so it can never happen any more. */
-const impossible = (err: unknown) => /missing-?or-?spent|missing inputs|mempool-conflict/i.test((err as Error).message);
+export const impossible = (err: unknown) => /missing-?or-?spent|missing inputs|mempool-conflict/i.test((err as Error).message);
 
 /**
  * Pay a job from the pocket, never twice. The transaction is saved before it

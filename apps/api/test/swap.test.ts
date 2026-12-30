@@ -111,6 +111,31 @@ describe('swapping SOL for litecoin', () => {
     expect((await post(swapRoutes({ service: stand().service, solana: chain() }), '/status', { id: '../account' })).status).toBe(400);
   });
 
+  it('swaps back to SOL, with refunds to the pocket', async () => {
+    const LTC_DEPOSIT = 'MKNDPJ3Ys73jXfNnk3Gg5zU6mHSzEQbCgu';
+    const back = { depositAddress: LTC_DEPOSIT, settleAddress: PAYER, depositCoin: 'LTC', settleCoin: 'SOL', depositMin: '0.0757', depositMax: '744' };
+    const { service, seen } = stand(back);
+    const app = swapRoutes({ service, solana: chain() });
+    expect(await (await app.request('/back/offer')).json()).toMatchObject({ rate: 1.61, min: '2510000', max: '4000000000' });
+    expect(seen[1]!.path).toContain('/pair/ltc-litecoin/sol-solana?');
+    const res = await post(app, '/back/order', { to: PAYER, from: POCKET });
+    expect(await res.json()).toMatchObject({ id: order.id, deposit: LTC_DEPOSIT, min: '7570000', max: '74400000000', expiresAt: order.expiresAt });
+    expect(JSON.parse(seen[2]!.body)).toEqual({
+      settleAddress: PAYER, refundAddress: POCKET, depositCoin: 'LTC', depositNetwork: 'litecoin', settleCoin: 'SOL', settleNetwork: 'solana', affiliateId: 'acc', commissionRate: '0',
+    });
+    for (const bad of [{ to: POCKET, from: POCKET }, { to: PAYER, from: PAYER }, {}]) expect((await post(app, '/back/order', bad)).status).toBe(400);
+
+    const signature = 'aB'.repeat(44);
+    const done = swapRoutes({ service: stand({ ...back, status: 'settled', settleHash: signature, settleAmount: '0.081234567' }).service, solana: chain() });
+    expect(await (await post(done, '/status', { id: order.id })).json()).toEqual({ state: 'done', payout: signature, received: '81234567' });
+
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const wrong of [{ depositAddress: DEPOSIT }, { settleAddress: DEPOSIT }, { depositCoin: 'SOL' }]) {
+      expect((await post(swapRoutes({ service: stand({ ...back, ...wrong }).service, solana: chain() }), '/back/order', { to: PAYER, from: POCKET })).status).toBe(502);
+    }
+    quiet.mockRestore();
+  });
+
   it('limits how many orders one visitor makes', async () => {
     const app = swapRoutes({ service: stand().service, solana: chain(), limits: { create: { max: 1, windowMs: 60_000 } } });
     expect((await post(app, '/order', ask)).status).toBe(200);

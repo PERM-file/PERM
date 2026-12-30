@@ -44,6 +44,6 @@ A download only saves the file. It can only harm your device if you open it, so 
 
 ## Privacy
 
-Your browser reads items straight from public services: mempool.space, litecoinspace.org and the Arweave gateways. They see your IP address, as with any website. PERM's server never sees what you look at.
+Your browser reads items straight from public services: mempool.space, litecoinspace.org, blockcypher.com and the Arweave gateways. They see your IP address, as with any website. PERM's server never sees what you look at.
 
 How it works in detail: [viewer and verify](../viewer.md).
