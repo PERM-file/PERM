@@ -283,7 +283,7 @@ export function App() {
 
       {route.tool !== 'upload' && (
         <Suspense fallback={<Loading />}>
-          {route.tool === 'view' ? <View id={route.id} go={go} /> : route.tool === 'pocket' ? <PocketPage open={config.pocket} /> : <Verify go={go} />}
+          {route.tool === 'view' ? <View id={route.id} go={go} /> : route.tool === 'pocket' ? <PocketPage open={config.pocket} swap={config.swap} /> : <Verify go={go} />}
         </Suspense>
       )}
 
@@ -306,7 +306,7 @@ export function App() {
         {resume && !result && (
           <>
             <Suspense fallback={<Loading />}>
-              <ResumeJob job={resume} pocket={config.pocket} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
+              <ResumeJob job={resume} pocket={config.pocket} swap={config.swap} onBusy={onBusy} onDone={onInscribed} onError={setError} onClose={reset} />
             </Suspense>
             {error && <p className="status status--err">! {error}</p>}
           </>
@@ -344,6 +344,7 @@ export function App() {
                           key={o.key}
                           o={o}
                           pocket={config.pocket}
+                          swap={config.swap}
                           file={file}
                           facts={facts}
                           onProof={getProof}
@@ -691,6 +692,7 @@ function FileCard({
 function OptionCard({
   o,
   pocket,
+  swap,
   file,
   facts,
   onProof,
@@ -704,6 +706,7 @@ function OptionCard({
 }: {
   o: KeepOption;
   pocket: boolean;
+  swap?: boolean;
   file: File;
   facts: FileFacts;
   onProof: () => void;
@@ -746,6 +749,7 @@ function OptionCard({
           <InscribeFlow
             chain={o.key}
             pocketOn={pocket && o.key === 'litecoin'}
+            swap={swap}
             file={file}
             facts={facts}
             quote={o.quote}

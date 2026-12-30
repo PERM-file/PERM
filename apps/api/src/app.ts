@@ -18,6 +18,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { LIMITS, RateLimiter, rateLimit, type Limit } from './limits.js';
 import { getConditions, type ConditionsSnapshot } from './oracles.js';
 import { staticSite } from './static.js';
+import { swapRoutes, type SwapOptions } from './swap.js';
 
 type Deps = {
   conditions: () => Promise<ConditionsSnapshot>;
@@ -56,6 +57,8 @@ export interface AppOptions {
   inscriptions?: boolean;
   /** Let visitors fill a Litecoin pocket in their browser and pay inscriptions from it. Off unless switched on. */
   pocket?: boolean;
+  /** Fill the pocket with SOL through a swap service. Only together with the pocket. */
+  swap?: Pick<SwapOptions, 'service' | 'solana'>;
   /** Override the production rate limits (tests). */
   limits?: Partial<Record<keyof typeof LIMITS, Limit>>;
 }
@@ -99,6 +102,8 @@ const CSP = {
 export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
   const limits = { ...LIMITS, ...opts.limits };
   const proxies = opts.trustedProxies ?? 0;
+  const pocket = opts.inscriptions === true && opts.pocket === true;
+  const swap = pocket ? opts.swap : undefined;
   const app = new Hono();
   // No CORS headers: only PERM's own pages, served from this origin, may call the API.
   app.use('*', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'request body too large' }, 413) }));
@@ -130,7 +135,8 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
       arweaveStorage: opts.arweaveStorage === true,
       arweaveFreeBytes: ARWEAVE_FREE_BYTES,
       inscriptions: opts.inscriptions === true,
-      pocket: opts.inscriptions === true && opts.pocket === true,
+      pocket,
+      swap: !!swap,
     }),
   );
 
@@ -214,6 +220,8 @@ export function createApp(deps: Deps = defaultDeps, opts: AppOptions = {}) {
       return c.json({ error: (err as Error).message }, 502);
     }
   });
+
+  if (swap) app.route('/swap', swapRoutes({ ...swap, trustedProxies: proxies }));
 
   app.notFound((c) => c.json({ error: 'Not found' }, 404));
 

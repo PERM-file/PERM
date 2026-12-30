@@ -2,6 +2,7 @@
 
 - Storage and inscriptions are offered only after the [safety check](safety-check.md). They ask the visitor to confirm two facts before anything leaves the device: the file is public and permanent, and they have the right to publish it. Paid routes show the exact price first.
 - Inscription keys are made in the browser for one inscription each and never sent anywhere. Wallets are asked only for addresses and one payment to an address the page shows.
+- Swapping SOL for a pocket goes from the visitor's wallet to the swap service, and from there to the pocket. PERM's server asks the service for the order, because it wants signed requests, and passes on the pocket's address, the paying address for refunds and the visitor's IP address, which the service needs to leave out countries it does not serve. The server checks that an order pays Litecoin to the right pocket, stores nothing about it, and holds no money. The browser builds the Solana transaction itself: one plain transfer.
 - A [pocket](guides/pocket.md) is the exception: its key pays for many inscriptions, so it is kept in the browser's storage until the visitor removes it. It is meant for a few dollars. Its key is made at random, or with HKDF-SHA256 from a Solana wallet's signature over a fixed message. The signature is checked, used once and never stored or sent. Whoever gets that signature can open the pocket, so the message says to sign it on a PERM site only.
 
 - The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.

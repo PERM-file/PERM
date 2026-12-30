@@ -14,6 +14,8 @@ export interface State {
   payments: boolean;
   /** PERM's address for sponsors who don't want to keep anything; null where it is not offered. */
   sponsor: string | null;
+  /** Whether a pocket can be filled with SOL. */
+  swap?: boolean;
   /** Whether the site is meant to be found, so that its address may be shown on cards. */
   listed: boolean;
   feeRate: number;

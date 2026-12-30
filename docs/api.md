@@ -9,7 +9,12 @@ It answers PERM's own pages only (no CORS headers), caps request bodies at 16 KB
 | GET | `/api/routes` | none | The route catalog |
 | POST | `/api/quote` | `{ sizeBytes, mimeType, zeroBytes?, tier?, payInToken? }` | Quotes for every route, which sources were live, and a 10-minute price lock |
 | POST | `/api/anchor` | `{ sha256 }` | A pending OpenTimestamps proof, base64-encoded |
-| GET | `/api/config` | none | Which features this server offers: `{ arweaveStorage, arweaveFreeBytes, inscriptions }` |
+| GET | `/api/config` | none | Which features this server offers: `{ arweaveStorage, arweaveFreeBytes, inscriptions, pocket, swap }` |
 | POST | `/api/upgrade` | `{ calendar, commitment }` | Completes a pending proof: `{ status: 'complete', timestamp }` (base64) or `{ status: 'pending' }` |
+| GET | `/api/swap/offer` | none | SOL to Litecoin: `{ rate, min, max, service, terms }`, amounts in lamports. 403 where the service does not serve the visitor |
+| POST | `/api/swap/order` | `{ to, from, amount }` | An order that pays the pocket `to`: `{ id, deposit, min, max, expiresAt, blockhash, page }` |
+| POST | `/api/swap/status` | `{ id }` | `{ state }`: `waiting`, `working`, `done`, `refund`, `refunded` or `expired` |
 
 `/api/upgrade` exists because OpenTimestamps calendars send no CORS headers. It asks only calendars on a fixed list (`OTS_UPGRADE_CALENDARS` in `packages/core/src/ots.ts`), so it cannot be used to reach any other host. Commitments are 1 to 64 bytes of hex, answers are capped at 64 KiB, and it allows 30 requests a minute per visitor.
+
+The `/api/swap` routes exist only with a swap service and the pocket switched on. A visitor can make 10 orders an hour.
