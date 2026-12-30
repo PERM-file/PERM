@@ -4,6 +4,7 @@ import {
   findCoinWallets,
   formatCoins,
   isTaproot,
+  loadAccount,
   loadPocket,
   newSecret,
   POCKET,
@@ -27,13 +28,13 @@ import { startPayment } from './payment';
 import { closePocket, openPocket, qr } from './pocket';
 import { go } from './router';
 import { drawStopper as showStopper, type Stopper } from './stopper';
-import { myWallet, summary } from './wallet';
+import { rememberWallet, summary } from './wallet';
 import { about, choiceBar, choose, chosen, chosenPrice, dropPermanent, feeOf, isPermanent, ltc, measure, money, personPath, postageOf, refresh, state, topics } from './state';
 
 /** Choose articles, name, payment, done. */
 
 const signer = store('permwiki.name', '');
-const keeper = store<Keep>('permwiki.keep', 'own');
+const keeper = store<Keep | null>('permwiki.keep', null);
 let justHelp = false;
 
 const STEPS = ['choose articles', 'your name', 'PERM', 'done'];
@@ -194,7 +195,11 @@ async function showOrder() {
   if (!state.payments) start.textContent = 'opens soon';
   let wallet: CoinWallet | null = null;
 
-  let keep: Keep = keeps.some(([id]) => id === keeper.get()) ? keeper.get() : 'own';
+  // A connected wallet has answered who keeps them, until somebody chooses otherwise.
+  const account = loadAccount();
+  const usual: Keep = account?.kind === 'solana' ? 'pocket' : 'own';
+  let keep: Keep = keeps.some(([id]) => id === keeper.get()) ? keeper.get()! : usual;
+  if (keep === 'own' && account?.kind === 'litecoin' && !account.viewing) input.value = account.address;
   let pocket: Pocket | null = null;
   const typed = () => keep === 'own' || keep === 'other';
   const destination = () => (keep === 'perm' ? state.sponsor! : keep === 'pocket' ? (pocket?.keep ?? '') : input.value.trim());
@@ -644,7 +649,7 @@ export function showDone(r: Result) {
   const shown = articles.slice(0, 30);
   chosen.clear();
   main.innerHTML = `${head(4)}<div class="pane"><p>[x] done. ${one ? 'this article was' : 'these articles were'} made permanent by</p><p class="sig sig--big">${esc(name)}</p><p>${shown.map((a) => `<a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a>`).join(', ')}${articles.length > shown.length ? ` and ${num(articles.length - shown.length)} more` : ''}</p><p class="small" id="settled" role="status">written. the network puts it in a block now, usually within a few minutes. you don't need to wait here.</p>${r.note ? `<p class="small addr">${esc(r.note)}</p>` : ''}${where ? `<p class="small">${where}</p>` : ''}<p>together we made ${plural(state.permanent.length, 'article')} permanent. thank you for helping.</p><div class="bar-row"><a class="btn go" href="${esc(wikiPath(first.page))}">open the article</a><a class="btn go" href="${esc(personPath(name))}">see everything by ${esc(name)}</a></div></div><section class="share" id="share-cards"></section>${circle()}`;
-  if (mine) myWallet.set(r.destination);
+  if (r.keep === 'own') rememberWallet(r.destination);
   void watchBlock(r.settle, here);
   // Loaded only now: most visitors never need the typeface and the drawing.
   void Promise.all([import('./share'), mine ? api.wallet(r.destination).catch(() => null) : null])

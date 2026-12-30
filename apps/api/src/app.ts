@@ -267,6 +267,11 @@ function litecoinRoutes(net: Litecoin, limits: Record<'ltcPerIpMinute' | 'ltcSen
     if (typeof address !== 'string' || !ADDRESS.test(address)) return c.json({ error: 'this is not an address' }, 400);
     return c.json(await net.payments(address));
   });
+  app.post('/received', async (c) => {
+    const { address } = (await c.req.json().catch(() => null)) ?? {};
+    if (typeof address !== 'string' || !ADDRESS.test(address)) return c.json({ error: 'this is not an address' }, 400);
+    return c.json(await net.received(address));
+  });
   app.post('/known', async (c) => {
     const { txid } = (await c.req.json().catch(() => null)) ?? {};
     if (typeof txid !== 'string' || !TXID.test(txid)) return c.json({ error: 'this is not a transaction' }, 400);

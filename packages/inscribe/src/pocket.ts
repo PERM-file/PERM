@@ -2,7 +2,8 @@ import { schnorr, secp256k1 } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { hex } from '@scure/base';
 import { p2tr, p2wpkh, Transaction } from '@scure/btc-signer';
-import { CHAINS, checkAddress, isTaproot, newSecret, type SignedTx, type Utxo } from './ordinals';
+import { announce, POCKET_STORE as KEY } from './account';
+import { CHAINS, checkAddress, isTaproot, newSecret, type Received, type SignedTx, type Utxo } from './ordinals';
 
 /**
  * A pocket: a small amount of Litecoin whose key exists only in the visitor's
@@ -33,6 +34,8 @@ export interface Pocket {
   backedUp: boolean;
   /** Name of the Solana wallet that opens it again. */
   wallet?: string;
+  /** The Solana address that opened it. */
+  account?: string;
 }
 
 const CHAIN = CHAINS.litecoin;
@@ -53,7 +56,7 @@ function keys(secret: Uint8Array) {
 }
 
 /** The pocket that a Solana wallet opens. Its key has been checked: the wallet gives it again. */
-export const walletPocket = (key: Uint8Array, wallet: string): Pocket => ({ ...newPocket(key), backedUp: true, wallet });
+export const walletPocket = (key: Uint8Array, wallet: string, account?: string): Pocket => ({ ...newPocket(key), backedUp: true, wallet, ...(account ? { account } : {}) });
 
 export function newPocket(secret = newSecret(), createdAt = new Date()): Pocket {
   const { money, keep } = keys(secret);
@@ -173,6 +176,8 @@ export function moveKept(p: Pocket, kept: Utxo[], coins: Utxo[], to: string, fee
 
 export interface PocketNet {
   payments(address: string): Promise<Utxo[]>;
+  /** Everything that ever arrived, newest first. */
+  received?(address: string): Promise<Received[]>;
   feeRate(): Promise<number>;
   broadcast(txHex: string): Promise<unknown>;
   /** Throws when the network can't be asked. */
@@ -218,8 +223,6 @@ export async function payOnce(net: PocketNet, p: Pocket, job: PaidOnce, amount: 
 
 // --- In this browser -----------------------------------------------------------------------
 
-const KEY = 'perm.pocket.v1';
-
 export function loadPocket(): Pocket | null {
   try {
     return pocketFrom(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
@@ -235,14 +238,16 @@ export function savePocket(p: Pocket): boolean {
   if (now && now.secret !== p.secret) throw new Error(`there is another ${POCKET.name} in this browser already. empty and remove it first.`);
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
-    return true;
   } catch {
     return false;
   }
+  announce();
+  return true;
 }
 
 export function forgetPocket() {
   localStorage.removeItem(KEY);
+  announce();
 }
 
 /** Only a complete pocket whose addresses belong to its key. */
@@ -251,7 +256,7 @@ function pocketFrom(x: unknown): Pocket | null {
   if (!p || p.app !== 'perm-pocket' || p.v !== 1 || !/^[0-9a-f]{64}$/.test(p.secret ?? '') || typeof p.createdAt !== 'string') return null;
   const { money, keep } = keys(hex.decode(p.secret!));
   if (p.address !== money.pay.address || p.keep !== keep.pay.address) return null;
-  return { v: 1, app: 'perm-pocket', secret: p.secret!, address: p.address!, keep: p.keep!, createdAt: p.createdAt, backedUp: p.backedUp === true, ...(typeof p.wallet === 'string' ? { wallet: p.wallet } : {}) };
+  return { v: 1, app: 'perm-pocket', secret: p.secret!, address: p.address!, keep: p.keep!, createdAt: p.createdAt, backedUp: p.backedUp === true, ...(typeof p.wallet === 'string' ? { wallet: p.wallet } : {}), ...(typeof p.account === 'string' ? { account: p.account } : {}) };
 }
 
 export const pocketFileName = (p: Pocket) => `perm-${POCKET.name}-${p.address.slice(-6)}-backup.json`;
@@ -262,6 +267,7 @@ export const pocketFile = (p: Pocket) =>
       ...p,
       backedUp: true,
       wallet: undefined,
+      account: undefined,
       note: `Backup of a PERM ${POCKET.name}. Open the ${POCKET.name} page on perm.cx and choose "open a backup file". Whoever has this file can spend the Litecoin at ${p.address} and move the inscriptions at ${p.keep}: keep it private.`,
     },
     null,

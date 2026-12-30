@@ -21,6 +21,7 @@ import {
   inscriptionId,
   isKnown,
   isTaproot,
+  loadAccount,
   loadPocket,
   NeedsAddress,
   paymentsTo,
@@ -164,9 +165,17 @@ export function InscribeFlow({
     );
   }
 
+  /** A connected wallet has answered who keeps the inscription. It can still be changed. */
+  const begin = () => {
+    const account = loadAccount();
+    if (account?.kind === 'solana' && pocketOn) setKeep('pocket');
+    if (account?.kind === 'litecoin' && chain === 'litecoin' && !account.viewing && !typed) setTyped(account.address);
+    setOpen(true);
+  };
+
   if (!open) {
     return (
-      <button className="btn btn--solid option-cta" onClick={() => setOpen(true)} disabled={working}>
+      <button className="btn btn--solid option-cta" onClick={begin} disabled={working}>
         inscribe on {info.name}
       </button>
     );

@@ -1,3 +1,5 @@
+import { arrivals, historyOf, type ExplorerTx } from '@perm/core';
+
 /**
  * The Litecoin network, through public explorers. The wiki's browser asks this
  * server instead of an explorer, so an explorer learns neither the visitor's
@@ -41,11 +43,22 @@ export interface Payment {
   confirmed: boolean;
 }
 
+/** Money that came to an address from outside, in one transaction. */
+export interface Arrival {
+  txid: string;
+  value: number;
+  confirmed: boolean;
+  /** Time of its block, in milliseconds. */
+  at?: number;
+}
+
 export interface Litecoin {
   conditions(): Promise<Conditions>;
   /** Whether the first explorer is behind or down, and another one answers instead. */
   behind(): Promise<boolean>;
   payments(address: string): Promise<Payment[]>;
+  /** Newest first. */
+  received(address: string): Promise<Arrival[]>;
   txHex(txid: string): Promise<string>;
   /** Null when the network does not know the transaction. */
   confirmed(txid: string): Promise<boolean | null>;
@@ -61,6 +74,8 @@ interface Source {
   tip(): Promise<{ height: number; at: number }>;
   feeRate(): Promise<number>;
   payments(address: string): Promise<Payment[]>;
+  /** Newest first. */
+  received(address: string): Promise<Arrival[]>;
   txHex(txid: string): Promise<string>;
   confirmed(txid: string): Promise<boolean | null>;
   broadcast(txHex: string): Promise<string>;
@@ -90,6 +105,10 @@ function mempool(api: string): Source {
     async payments(address) {
       const list = JSON.parse(await ask(`${api}/address/${address}/utxo`)) as (Omit<Payment, 'confirmed'> & { status?: { confirmed?: boolean } })[];
       return list.map(({ txid, vout, value, status }) => ({ txid, vout, value, confirmed: status?.confirmed === true }));
+    },
+    async received(address) {
+      const txs = await historyOf(async (path) => JSON.parse(await ask(api + path)) as ExplorerTx[], address);
+      return arrivals(txs, address).map((a) => ({ ...a, value: Number(a.value) }));
     },
     txHex: (txid) => ask(`${api}/tx/${txid}/hex`),
     async confirmed(txid) {
@@ -139,6 +158,22 @@ function blockbook(api: string): Source {
     async payments(address) {
       const list = await json<{ txid: string; vout: number; value: string; confirmations?: number }[]>(`/utxo/${address}`);
       return list.map(({ txid, vout, value, confirmations }) => ({ txid, vout, value: Number(value), confirmed: (confirmations ?? 0) > 0 }));
+    },
+    async received(address) {
+      type End = { addresses?: string[] | null; value?: string };
+      type Listed = { txid: string; vin: End[]; vout: End[]; confirmations?: number; blockTime?: number };
+      const { transactions = [] } = await json<{ transactions?: Listed[] }>(`/address/${address}?details=txs&pageSize=200`);
+      const end = (e: End) => ({ scriptpubkey_address: e.addresses?.length === 1 ? e.addresses[0] : undefined, value: Number(e.value ?? 0) });
+      const txs = transactions.map((t) => {
+        const confirmed = (t.confirmations ?? 0) > 0;
+        return {
+          txid: t.txid,
+          vin: t.vin.map((i) => ({ txid: '', vout: 0, prevout: end(i) })),
+          vout: t.vout.map(end),
+          status: { confirmed, ...(confirmed && t.blockTime ? { block_time: t.blockTime } : {}) },
+        };
+      });
+      return arrivals(txs, address).map((a) => ({ ...a, value: Number(a.value) }));
     },
     async txHex(txid) {
       const { hex } = await json<Tx>(`/tx/${txid}`);
@@ -225,6 +260,7 @@ export function litecoin(api = EXPLORER, second: string | null = api === EXPLORE
     },
     behind: async () => (await source()).behind,
     payments: (address) => via((s) => s.payments(address)),
+    received: (address) => via((s) => s.received(address)),
     txHex: (txid) => via((s) => s.txHex(txid)),
     confirmed: (txid) => via((s) => s.confirmed(txid)),
     broadcast: (txHex) => via((s) => s.broadcast(txHex)),

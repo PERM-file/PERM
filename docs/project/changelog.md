@@ -4,6 +4,9 @@ Notable changes to PERM, newest first. Every pull request that changes what visi
 
 ## 2026-12-30
 
+* **Connect wallet.** A button at the top right of every page, for Solana and Litecoin wallets. It asks for the address only: no signature, no payment.
+* **Dashboard.** `perm.cx/wallet` shows the files a wallet or pocket keeps, read from the chain, the pocket's balance, every top-up, and unfinished inscriptions. The wiki's wallet page has the same pocket part next to the articles. New endpoints: `POST /api/ltc/received` on perm.cx, `GET /api/ltc/received/<address>` on the wiki.
+* **Fewer questions.** A connected wallet is already chosen when a file is inscribed.
 * **A second Litecoin explorer.** When litecoinspace.org is behind or down, balances, payments and broadcasts go through another one. Without any that is up to date, the page says so instead of showing old balances. New endpoints under `/api/ltc`.
 * **The last swap stays.** The link to a swap's order is kept after a reload, with what arrived.
 

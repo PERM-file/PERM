@@ -25,6 +25,13 @@ export const HEROES = {
       'only you have the key. no account, and you can take everything out at any time.',
     ],
   },
+  wallet: {
+    title: 'your wallet. your permanent files.',
+    lead: [
+      'connect a solana or litecoin wallet to see everything you inscribed, and what is in your pocket.',
+      'connecting only shares your address. no account, no signature, no payment.',
+    ],
+  },
   verify: {
     title: 'proven once. checkable forever.',
     lead: [

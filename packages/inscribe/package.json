@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Bitcoin and Litecoin inscriptions built in the browser, shared by the studio and the wiki.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./account": "./src/account.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
@@ -15,6 +16,7 @@
   "dependencies": {
     "@noble/curves": "2.5.0",
     "@noble/hashes": "2.5.0",
+    "@perm/core": "workspace:*",
     "@scure/base": "2.5.1",
     "@scure/btc-signer": "2.5.0"
   },

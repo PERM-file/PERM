@@ -39,6 +39,7 @@ function network() {
     conditions: async () => ({ feeRate: 1, usd: 40 }),
     behind: async () => false,
     payments: async () => [],
+    received: async () => [{ txid: '1'.repeat(64), value: 5_000_000, confirmed: true, at: 1_700_000_000_000 }],
     async txHex(txid) {
       const tx = txs.get(txid);
       if (!tx) throw new NetworkError('Transaction not found', 404);
@@ -441,6 +442,8 @@ describe('the server', () => {
       throw new NetworkError('gateway timeout', 504);
     };
     const a = app({ payments: true });
+    expect(await (await a.request(`/api/ltc/received/${DESTINATION}`)).json()).toMatchObject([{ value: 5_000_000, confirmed: true }]);
+    expect((await a.request('/api/ltc/received/no')).status).toBe(400);
     for (let i = 0; i < 3; i++) expect((await a.request(`/api/ltc/payments/${DESTINATION}`)).status).toBe(502);
     warn.mockRestore();
     expect(lines.map((l) => JSON.parse(l))).toEqual([{ trouble: 'EXPLORER', step: 'api/ltc/payments', answer: 'gateway timeout' }]);

@@ -45,6 +45,14 @@ Your browser makes a one-time address that holds your file. You send the exact a
 
 <details>
 
+<summary>What happens when I connect my wallet?</summary>
+
+Your wallet shares its address, and nothing else: there is nothing to sign or pay. Your browser then shows the files this address keeps, and what is in your pocket. Opening the pocket is a step of its own, and asks you to sign a message.
+
+</details>
+
+<details>
+
 <summary>What is the pocket?</summary>
 
 A little Litecoin in your browser that pays for many saves, for people without a Litecoin wallet. Your solana wallet opens it by signing a message, or you keep its key in a backup file. You fill it with Litecoin, also through a swap service that turns other coins into Litecoin. We never hold that money, and you can take it out at any time.

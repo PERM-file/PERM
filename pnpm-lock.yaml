@@ -160,6 +160,9 @@ importers:
       '@noble/hashes':
         specifier: 2.5.0
         version: 2.5.0
+      '@perm/core':
+        specifier: workspace:*
+        version: link:../core
       '@scure/base':
         specifier: 2.5.1
         version: 2.5.1
