@@ -618,6 +618,9 @@ export function PayAndReveal({
           <button className={way === 'pocket' ? 'btn btn--solid' : 'btn'} aria-pressed={way === 'pocket'} onClick={() => setWay('pocket')}>
             i have SOL or something else
           </button>
+          <button className="link small" data-guide={way === 'pocket' ? 'pocket' : 'pay'}>
+            how does this work?
+          </button>
         </div>
       )}
       {way === 'pocket' && (

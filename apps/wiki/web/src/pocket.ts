@@ -43,7 +43,7 @@ export function openPocket(el: HTMLElement, options: Pick<PanelOptions, 'pay' | 
 }
 
 export function showPocket() {
-  main.innerHTML = `${heading(`my ${POCKET.name}`, 'fill it once with a few dollars, then PERM with one click. you can take everything out at any time.')}<div class="pane" id="pocket"></div>`;
+  main.innerHTML = `${heading(`my ${POCKET.name}`, 'fill it once with a few dollars, then PERM with one click. you can take everything out at any time.')}<p class="small"><button class="link" data-guide="pocket">how does this work?</button></p><div class="pane" id="pocket"></div>`;
   if (state.payments) return openPocket($('#pocket'));
   const pocket = loadPocket();
   $('#pocket').innerHTML = `<p>this opens together with payments.</p>${pocket ? `<p class="small">there is a ${POCKET.name} in this browser. with its backup file you can use it on perm.cx until then.</p><div class="acts2"><button class="btn" id="save">save the backup file</button></div>` : ''}`;

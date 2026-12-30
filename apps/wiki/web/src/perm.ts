@@ -532,6 +532,7 @@ async function showPayment(job: Job, ready?: { batch: Batch; wallet: CoinWallet 
   function drawWaiting() {
     main.innerHTML = `${head(3)}<div class="pane"><p>to make ${esc(titles)} permanent:</p>
     <div class="ways ways--two" role="group" aria-label="how do you want to pay?"><button data-way="litecoin"><strong>i have litecoin</strong><span class="dim small">pay from any litecoin wallet or exchange.</span></button><button data-way="pocket"><strong>i have SOL or something else</strong><span class="dim small">fill a small litecoin ${POCKET.name} once, then pay with one click.</span></button></div>
+    <p class="small"><button class="link" data-guide="pocket">how does this work?</button></p>
     <div id="by-hand"><p id="send"></p><div class="pay-box" id="pay-box"></div></div><div id="pocket"></div><div id="rest"></div>
     <p id="state" role="status"></p><div id="stopper" role="alert"></div><p class="err small" id="trouble" role="alert"></p>
     <p class="small" id="safe">${ready && !ready.safe ? '<strong>your browser does not keep this payment. save the backup file before you pay.</strong>' : SAFE}</p>

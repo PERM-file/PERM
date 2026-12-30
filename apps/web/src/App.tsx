@@ -12,6 +12,7 @@ import type { DataItem } from './ans104';
 import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
 import { pictureAddress, shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe/account';
+import { firstVisit, onGuideButton, type GuideTopic } from '@perm/inscribe/guide-seen';
 import { Picture } from './picture';
 import { MOON, SUN } from './daynight';
 import { rememberFile } from './files';
@@ -85,6 +86,7 @@ export function App() {
   const [result, setResult] = useState<Result | null>(null);
   const [storing, setStoring] = useState(false);
   const [config, setConfig] = useState<AppConfig>({ arweaveStorage: false, arweaveFreeBytes: 0, inscriptions: false, pocket: false });
+  const [configured, setConfigured] = useState(false);
   const [pending, setPending] = useState<Job[]>(() => loadJobs());
   const [resume, setResume] = useState<Job | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -98,7 +100,10 @@ export function App() {
   const step: Step = result ? 'done' : file || resume ? 'choose' : 'upload';
 
   useEffect(() => {
-    getConfig().then(setConfig);
+    getConfig().then((c) => {
+      setConfig(c);
+      setConfigured(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -221,6 +226,32 @@ export function App() {
     go('/');
   };
 
+  // The guide opens from its button, from questions next to paying, and by itself on the first visit.
+  const openGuide = async (about?: GuideTopic) => {
+    const guide = await import('@perm/inscribe/guide');
+    guide.openGuide({
+      site: 'perm',
+      pocket: config.pocket,
+      swap: !!config.swap,
+      payments: config.inscriptions,
+      about,
+      ...(step === 'upload' ? { onStart: startUpload } : {}),
+    });
+  };
+  const startUpload = () => {
+    go('/');
+    // The upload box may only be there after the next render.
+    setTimeout(() => document.querySelector<HTMLInputElement>('.drop input[type=file]')?.click(), 50);
+  };
+  const guideRef = useRef(openGuide);
+  guideRef.current = openGuide;
+  useEffect(() => onGuideButton((about) => void guideRef.current(about)), []);
+  useEffect(() => {
+    // Not over a shared file, a linked section or an unfinished payment.
+    if (configured && location.pathname === '/' && !location.hash && !file && !loadJobs().length && firstVisit()) void guideRef.current();
+    // Only when the page was just opened.
+  }, [configured]);
+
   // Each tool opens with the same hero, until there is something of its own to show.
   const hero = HEROES[route.tool];
   const showHero = route.tool === 'upload' ? step === 'upload' : route.tool === 'view' ? !route.id : route.tool === 'wallet' ? !account : true;
@@ -245,7 +276,6 @@ export function App() {
           </span>
         </button>
         <nav className="nav">
-          {route.tool === 'upload' && step === 'upload' && <a href="#how">how it works</a>}
           <a href="#faq">faq</a>
           <a href={DOCS_URL} target="_blank" rel="noreferrer">
             docs
@@ -297,6 +327,9 @@ export function App() {
             {t.label}
           </a>
         ))}
+        <button className="btn guide-button" data-guide="">
+          ? how it works
+        </button>
       </nav>
 
       {route.tool !== 'upload' && (
