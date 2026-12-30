@@ -306,9 +306,10 @@ export class Ledger {
 
   /**
    * Check an inscription on the network and record it. Only the exact bytes
-   * count. `rebuild` gives an article that is not frozen any more.
+   * count. `rebuild` gives an article that is not frozen any more, and
+   * `onFirst` is told when the inscription was not known before.
    */
-  async claim(txid: string, rebuild?: (page: string) => Promise<Buffer | null>): Promise<Claim> {
+  async claim(txid: string, rebuild?: (page: string) => Promise<Buffer | null>, onFirst?: () => void): Promise<Claim> {
     const txHex = await this.network.txHex(txid);
     const found = readInscription(txHex);
     const meta = found?.metadata && decodeMetadata(found.metadata);
@@ -338,6 +339,7 @@ export class Ledger {
       from: paidFrom(txHex),
     };
     this.record({ type: 'claim', ...claim });
+    onFirst?.();
     return claim;
   }
 

@@ -420,7 +420,10 @@ describe('the server', () => {
     expect((await a.request('/api/hold', post({ pages: ['Dog', ...pages(0, 49)] }))).status).toBe(200);
     for (let i = 1; i < 5; i++) expect((await a.request('/api/hold', post({ pages: pages(i * 50, 50) }))).status).toBe(200);
     const [txid] = await inscribe('Dog', 'ada');
-    for (let i = 0; i < 3; i++) expect((await a.request('/api/claims', post({ txid }))).status).toBe(200);
+    // Sent several times at once, and once more later.
+    const sent = await Promise.all([1, 2, 3].map(() => a.request('/api/claims', post({ txid }))));
+    expect(sent.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect((await a.request('/api/claims', post({ txid }))).status).toBe(200);
     expect((await a.request('/api/hold', post({ pages: ['Number_0600'] }))).status).toBe(200);
     expect((await a.request('/api/hold', post({ pages: ['Number_0601'] }))).status).toBe(429);
   });
