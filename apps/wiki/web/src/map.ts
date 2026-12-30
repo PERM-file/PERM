@@ -1,9 +1,9 @@
 import { wikiPath } from '../../shared/format';
-import { MAX_ARTICLES } from '../../shared/pages';
+import { MAX_ORDER_ARTICLES } from '../../shared/pages';
 import { api } from './api';
 import { hideCard, placeCard } from './article';
 import { $, esc, heading, main, plural, stillHere, TAP } from './dom';
-import { choiceBar, choose, chosen, dropPermanent, measure, personLink } from './state';
+import { choiceBar, choose, chooseAll, chosen, dropPermanent, measure, personLink } from './state';
 
 /** Every article from A to Z: areas, then parts of an area, then the articles. */
 export async function showMap(square?: number, part?: number) {
@@ -67,7 +67,7 @@ function drawArticles(articles: { page: string; title: string; by: string[] | nu
     ['b-open', 'not permanent yet'],
     ['b-sel', 'your choice'],
     ['b-perm', 'permanent'],
-  ])}<div class="map map--articles" role="group" aria-label="articles">${articles.map((a, i) => `<button class="${a.by ? 'b-perm' : 'b-open'}" data-i="${i}" ${a.by ? '' : 'aria-pressed="false" '}aria-label="${esc(a.title)}, ${a.by ? 'permanent' : 'not permanent yet'}"></button>`).join('')}</div><div class="pick" role="status"></div>
+  ])}<div class="map map--articles" role="group" aria-label="articles">${articles.map((a, i) => `<button class="${a.by ? 'b-perm' : 'b-open'}" data-i="${i}" ${a.by ? '' : 'aria-pressed="false" '}aria-label="${esc(a.title)}, ${a.by ? 'permanent' : 'not permanent yet'}"></button>`).join('')}</div><p class="small all-line"><button class="link" id="all">choose all of them</button></p><div class="pick" role="status"></div>
   <ul class="az">${articles.map((a) => `<li><a href="${esc(wikiPath(a.page))}">${esc(a.title)}</a></li>`).join('')}</ul>`;
   const map = $('.map');
   const cells = [...map.children] as HTMLElement[];
@@ -139,7 +139,7 @@ function drawArticles(articles: { page: string; title: string; by: string[] | nu
   map.onpointerup = () => {
     if (drag?.on) {
       for (const i of area(drag.from, drag.to)) {
-        if (!drag.off && chosen.size >= MAX_ARTICLES && !has(i)) break;
+        if (!drag.off && chosen.size >= MAX_ORDER_ARTICLES && !has(i)) break;
         choose(articles[i]!.page, !drag.off);
       }
       skipClick = true;
@@ -174,6 +174,13 @@ function drawArticles(articles: { page: string; title: string; by: string[] | nu
     };
     map.onmouseleave = hideCard;
   }
+  const all = $<HTMLButtonElement>('#all');
+  all.hidden = !articles.some((a) => !a.by);
+  all.onclick = () => {
+    chooseAll(articles.filter((a) => !a.by).map((a) => a.page));
+    shown = null;
+    void changed();
+  };
   pick.onclick = (e) => {
     if ((e.target as HTMLElement).dataset.do !== 'clear') return;
     chosen.clear();

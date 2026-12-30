@@ -412,6 +412,27 @@ describe('the server', () => {
     expect((await a.request('/api/hold', post({ pages: pages(0), token }))).status).toBe(200);
   });
 
+  it('gives a reservation back once its article is permanent, and only once', async () => {
+    const a = app({ payments: true });
+    const pages = (from: number, n: number) => Array.from({ length: n }, (_, i) => `Number_${String(from + i).padStart(4, '0')}`);
+    expect((await a.request('/api/hold', post({ pages: ['Dog', ...pages(0, 49)] }))).status).toBe(200);
+    for (let i = 1; i < 5; i++) expect((await a.request('/api/hold', post({ pages: pages(i * 50, 50) }))).status).toBe(200);
+    const [txid] = await inscribe('Dog', 'ada');
+    for (let i = 0; i < 3; i++) expect((await a.request('/api/claims', post({ txid }))).status).toBe(200);
+    expect((await a.request('/api/hold', post({ pages: ['Number_0600'] }))).status).toBe(200);
+    expect((await a.request('/api/hold', post({ pages: ['Number_0601'] }))).status).toBe(429);
+  });
+
+  it('names the articles that are taken', async () => {
+    const a = app({ payments: true });
+    const [txid] = await inscribe('Dog', 'ada');
+    await a.request('/api/claims', post({ txid }));
+    await a.request('/api/hold', post({ pages: ['Red_fox'] }));
+    const res = await a.request('/api/hold', post({ pages: ['Dog', 'Red_fox', 'Number_0001'] }));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ permanent: ['Dog'], held: ['Red_fox'] });
+  });
+
   it('logs why an order can not go on, without the address', async () => {
     const lines: string[] = [];
     const warn = vi.spyOn(console, 'warn').mockImplementation((line: string) => void lines.push(line));

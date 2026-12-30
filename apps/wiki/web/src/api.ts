@@ -100,6 +100,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** Articles that others made permanent, or are paying for right now. */
+    readonly taken: { permanent: string[]; held: string[] } = { permanent: [], held: [] },
   ) {
     super(message);
   }
@@ -113,8 +115,8 @@ async function ask(path: string, init?: RequestInit): Promise<Response> {
     throw new ApiError('no connection. please check your internet and try again.', 0);
   }
   if (res.ok) return res;
-  const { error } = (await res.json().catch(() => ({}))) as { error?: string };
-  throw new ApiError(error ?? `the server answered ${res.status}. please try again.`, res.status);
+  const { error, permanent = [], held = [] } = (await res.json().catch(() => ({}))) as { error?: string; permanent?: string[]; held?: string[] };
+  throw new ApiError(error ?? `the server answered ${res.status}. please try again.`, res.status, { permanent, held });
 }
 
 const json = async <T>(path: string, init?: RequestInit) => (await (await ask(path, init)).json()) as T;

@@ -57,7 +57,9 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 3. Set `/api/health` as the healthcheck path.
 4. Run a single replica: the ledger is one file.
 
-Requests are limited per visitor, and articles reserved but not yet paid for use at most 400 MB of the volume. One order holds up to 100 articles or 100 pieces.
+Requests are limited per visitor, and articles reserved but not yet paid for use at most 400 MB of the volume. An article that becomes permanent no longer counts towards the visitor's limit.
+
+One payment holds up to 100 articles or 100 pieces. An order may have up to 1,000 articles or 2,000 pieces: above one payment it is written in rounds, which the visitor's browser pays from their pocket one after the other. Each round is a payment like any other, so only one round's money is on its way at a time and the rest stays in the pocket. Closing the page, a lost transaction or a pause never loses or repeats a round. The server knows nothing about orders, only about reservations and pieces. The code is in [`web/src/order.ts`](web/src/order.ts).
 
 ### When an order can't go on
 

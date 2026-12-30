@@ -36,6 +36,12 @@ export class RateLimiter {
     return { ok: true };
   }
 
+  /** Takes back what was counted, for something that turned out well. */
+  giveBack(key: string, cost = 1) {
+    const entry = this.hits.get(key);
+    if (entry) entry.count = Math.max(0, entry.count - cost);
+  }
+
   private prune(t: number) {
     if (t - this.lastPrune < this.limit.windowMs) return;
     this.lastPrune = t;

@@ -69,7 +69,8 @@ export function createApp(opts: Options): Hono {
     );
 
   // One request can name many articles, so these count articles, not requests.
-  const measured = new RateLimiter({ max: 600, windowMs: 10 * MINUTE });
+  const measured = new RateLimiter({ max: 2_000, windowMs: 10 * MINUTE });
+  // Only reservations that nobody pays for: an article that becomes permanent is taken off again.
   const reserved = new RateLimiter({ max: 250, windowMs: HOUR });
   const spend = (c: Context, limiter: RateLimiter, articles: number) => {
     if (!articles) return;
@@ -85,6 +86,8 @@ export function createApp(opts: Options): Hono {
   const report = (c: Context, message: string, status: number) => {
     // Only the kind of request: what follows can be an address.
     const step = c.req.path.split('/').slice(1, c.req.path.startsWith('/api/ltc/') ? 4 : 3).join('/');
+    // Sent twice, which is how a page makes sure after it was closed.
+    if (/already/i.test(message)) return;
     const { code } = troubleOf(message, status);
     const key = `${step} ${code}`;
     const last = quiet.get(key);
@@ -161,7 +164,7 @@ export function createApp(opts: Options): Hono {
     return c.json(facts);
   });
 
-  app.get('/api/file/*', reading, async (c) => {
+  app.get('/api/file/*', limit({ max: 360, windowMs: MINUTE }), async (c) => {
     spend(c, measured, 1);
     const file = await wiki.file(rest(c, '/api/file/'));
     if (!file) return c.json({ error: 'there is no article with this name.' }, 404);
@@ -207,7 +210,7 @@ export function createApp(opts: Options): Hono {
   // --- Making permanent -------------------------------------------------------------
 
   /** Size and state of articles somebody chose. */
-  app.post('/api/quote', limit({ max: 60, windowMs: MINUTE }), small, async (c) => {
+  app.post('/api/quote', limit({ max: 240, windowMs: MINUTE }), small, async (c) => {
     const { pages, token } = await order(c);
     spend(c, measured, pages.length);
     return c.json(
@@ -224,15 +227,23 @@ export function createApp(opts: Options): Hono {
   const paying = async (c: Context, next: () => Promise<void>) =>
     opts.payments ? next() : c.json({ error: 'payments are not open yet. nothing was paid.' }, 403);
 
-  app.post('/api/hold', paying, limit({ max: 40, windowMs: HOUR }, { max: 2_000, windowMs: HOUR }), small, async (c) => {
+  app.post('/api/hold', paying, limit({ max: 240, windowMs: HOUR }, { max: 5_000, windowMs: HOUR }), small, async (c) => {
     const { pages, token } = await order(c);
+    // Named, so that a large order can go on without them.
+    const taken = () => {
+      const permanent = pages.filter((page) => ledger.isPermanent(page));
+      const held = pages.filter((page) => !permanent.includes(page) && ledger.isHeld(page, token));
+      return c.json({ error: 'somebody else is making one of these articles permanent right now.', permanent, held }, 409);
+    };
+    if (pages.some((page) => ledger.isPermanent(page) || ledger.isHeld(page, token))) return taken();
     spend(c, reserved, pages.filter((page) => !ledger.holdsAlready(page, token)).length);
     const files = await Promise.all(pages.map((page) => wiki.file(page)));
     if (files.some((f) => !f)) throw new BadRequest('one of these articles does not exist');
     const all = await Promise.all(pages.map((page) => wiki.manifest(page)));
     if (all.reduce((n, m) => n + m!.pieces.length, 0) > MAX_PIECES) throw new BadRequest(`at most ${MAX_PIECES} pieces at once`);
     const hold = ledger.hold(pages, token);
-    if (!hold) return c.json({ error: 'somebody else is making one of these articles permanent right now.' }, 409);
+    // Somebody was faster while the files were put together.
+    if (!hold) return taken();
     try {
       ledger.freezeAll(pages.map((page, i) => ({ page, file: files[i]! })));
     } catch (err) {
@@ -249,15 +260,19 @@ export function createApp(opts: Options): Hono {
     return c.json({ ok: true });
   });
 
-  app.post('/api/claims', paying, limit({ max: 120, windowMs: MINUTE }), small, async (c) => {
+  app.post('/api/claims', paying, limit({ max: 240, windowMs: MINUTE }), small, async (c) => {
     const { txid } = (await c.req.json().catch(() => ({}))) as { txid?: unknown };
     if (typeof txid !== 'string' || !TXID.test(txid)) throw new BadRequest('this is not a transaction id');
-    return c.json(await ledger.claim(txid, (page) => wiki.file(page)));
+    const asked = Date.now();
+    const claim = await ledger.claim(txid, (page) => wiki.file(page));
+    // The piece that completes an article, and only the first time it is sent.
+    if (Date.parse(claim.at) >= asked && ledger.isPermanent(claim.page)) reserved.giveBack(clientIp(c, trusted));
+    return c.json(claim);
   });
 
   // --- The Litecoin network ------------------------------------------------------------
 
-  const chain = limit({ max: 180, windowMs: MINUTE }, { max: 3_000, windowMs: MINUTE });
+  const chain = limit({ max: 360, windowMs: MINUTE }, { max: 3_000, windowMs: MINUTE });
   app.get('/api/ltc/conditions', chain, async (c) => c.json(await network.conditions()));
   app.get('/api/ltc/payments/:address', chain, async (c) => {
     const address = c.req.param('address');

@@ -1,6 +1,6 @@
 import topicsFile from '../../edition/topics.json';
 import { pieceCount } from '../../shared/format';
-import { titleOf } from '../../shared/pages';
+import { MAX_ORDER_ARTICLES, titleOf } from '../../shared/pages';
 import { networkFee, POSTAGE } from '../../shared/price';
 import { api, imageUrl, type Kept, type State } from './api';
 import { cut, esc, plural, STAR } from './dom';
@@ -72,6 +72,11 @@ export function choose(page: string, on = !chosen.has(page)) {
   } else chosen.delete(page);
 }
 
+/** As many as fit into one order. */
+export function chooseAll(pages: string[]) {
+  for (const page of pages) if (chosen.size < MAX_ORDER_ARTICLES) choose(page, true);
+}
+
 export function dropPermanent() {
   for (const page of chosen.keys()) if (isPermanent(page)) chosen.delete(page);
 }
@@ -83,13 +88,20 @@ export function chosenPrice() {
   return { fee: feeOf(measured), open: sizes.length - measured.length };
 }
 
-/** Measure what is not measured yet. */
-export async function measure(): Promise<void> {
-  const open = [...chosen].filter(([, c]) => c.size === null).map(([page]) => page);
-  for (let i = 0; i < open.length; i += 5) {
-    for (const q of await api.quote(open.slice(i, i + 5))) {
-      const c = chosen.get(q.page);
-      if (q.missing || q.permanent) chosen.delete(q.page);
+let measuring: Promise<void> | null = null;
+
+/** Measure what is not measured yet. Asked again while it runs, it goes on with what was added. */
+export const measure = (): Promise<void> => (measuring ??= measureOpen().finally(() => (measuring = null)));
+
+async function measureOpen() {
+  for (;;) {
+    const open = [...chosen].filter(([, c]) => c.size === null).map(([page]) => page).slice(0, 5);
+    if (!open.length) return;
+    const answers = new Map((await api.quote(open)).map((q) => [q.page, q]));
+    for (const page of open) {
+      const q = answers.get(page);
+      const c = chosen.get(page);
+      if (!q || q.missing || q.permanent) chosen.delete(page);
       else if (c) c.size = q.size;
     }
   }
