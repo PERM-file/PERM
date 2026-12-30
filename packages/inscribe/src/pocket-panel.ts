@@ -371,7 +371,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       }[s.state]);
       const link = $<HTMLAnchorElement>('order')!;
       const page = pageLink(s.page);
-    if (page) link.href = page;
+      if (page) link.href = page;
       link.textContent = `your order at ${s.service}`;
       text('swapend', swapEnded(s) ? 'ok' : 'it was not paid, start again');
       show('swapend', swapEnded(s) || (s.state === 'waiting' && (!s.signature || unseen(s))));
@@ -547,7 +547,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     if (link && back) {
       link.textContent = `your order at ${back.service}`;
       const page = pageLink(back.page);
-    if (page) link.href = page;
+      if (page) link.href = page;
     }
     showBack();
   }

@@ -127,7 +127,8 @@ describe('a swap back to SOL', () => {
   });
 
   it('only links to pages of the web', () => {
-    expect(pageLink('https://x/back1')).toBe('https://x/back1');
+    expect(pageLink('https://sideshift.ai/orders/abc-123_X')).toBe('https://sideshift.ai/orders/abc-123_X');
+    expect(pageLink('https://x/"><b>')).toBe('https://x/%22%3E%3Cb%3E');
     for (const bad of ['javascript:alert(1)', 'http://x', '//x', '']) expect(pageLink(bad)).toBeNull();
   });
 

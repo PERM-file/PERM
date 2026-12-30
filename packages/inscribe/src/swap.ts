@@ -169,8 +169,12 @@ export function markSeen(s: Swap): Swap {
   return next;
 }
 
-/** A page of the service as a link. The scheme is fixed here, so stored text can never become a link that runs code. */
-export const pageLink = (page: string): string | null => (page.startsWith('https://') ? `https://${page.slice('https://'.length)}` : null);
+/** A page of the service as a link. Its scheme is fixed and every part encoded, so stored text can never become anything but a plain address. */
+export function pageLink(page: string): string | null {
+  if (!page.startsWith('https://')) return null;
+  const parts = page.slice('https://'.length).split('/').map((part) => encodeURIComponent(part));
+  return `https://${parts.join('/')}`;
+}
 
 /** Nothing more happens to it. */
 export const swapEnded = (s: { state: SwapState }) => s.state === 'done' || s.state === 'refunded' || s.state === 'expired';
