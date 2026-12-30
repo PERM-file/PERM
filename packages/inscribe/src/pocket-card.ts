@@ -3,7 +3,7 @@ import { otherOwner } from './connect';
 import { CHAINS, formatCoins, type Received, type Utxo } from './ordinals';
 import { balanceOf, loadPocket, POCKET, type Pocket } from './pocket';
 import { mountPocket, type PanelOptions } from './pocket-panel';
-import { backSays, formatSol, lookAtBacks, lookAtSwaps, pastBacks, pastSwaps, type Swap, type SwapBack } from './swap';
+import { backSays, formatSol, lookAtBacks, lookAtSwaps, pageLink, pastBacks, pastSwaps, type Swap, type SwapBack } from './swap';
 
 /**
  * The pocket on the dashboard: how much is in it, everything that was put in,
@@ -30,6 +30,11 @@ export function swapSays(s: Swap): string {
   }[s.state];
 }
 
+const orderLink = (page: string) => {
+  const href = pageLink(page);
+  return href ? { label: 'order', href } : null;
+};
+
 export interface TopUp {
   /** Missing while a payment waits for its block. */
   at?: number;
@@ -55,7 +60,7 @@ export function topUps(swaps: Swap[], received: Received[], backs: SwapBack[] = 
         at: Date.parse(s.startedAt),
         amount: `${formatSol(BigInt(s.lamports))} SOL`,
         says: arrived ? `became ${formatCoins(arrived.value)} LTC, ${arrived.confirmed ? `arrived in your ${NAME}` : 'arriving, ready after the next block'}` : swapSays(s),
-        link: arrived ? transaction(arrived.txid) : s.page.startsWith('https://') ? { label: 'order', href: s.page } : null,
+        link: arrived ? transaction(arrived.txid) : orderLink(s.page),
       };
     }),
     ...received.filter((r) => !joined.has(r.txid)).map((r) => ({
@@ -70,7 +75,7 @@ export function topUps(swaps: Swap[], received: Received[], backs: SwapBack[] = 
       at: Date.parse(s.startedAt),
       amount: `${formatCoins(BigInt(s.litoshis))} LTC`,
       says: backSays(s),
-      link: s.page.startsWith('https://') ? { label: 'order', href: s.page } : null,
+      link: orderLink(s.page),
     })),
   );
   const when = (t: TopUp) => t.at ?? Number.MAX_SAFE_INTEGER;

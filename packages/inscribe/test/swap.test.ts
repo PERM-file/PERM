@@ -3,7 +3,7 @@ import { base58, hex } from '@scure/base';
 import { Transaction } from '@scure/btc-signer';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  CHAINS, dropBack, lamportsBack, lamportsFor, litoshisFor, loadBack, loadSwap, lookAtBack, lookAtSwap, markBackSeen, markSeen, newPocket, solTransfer, startBack, startSwap,
+  CHAINS, dropBack, lamportsBack, lamportsFor, litoshisFor, loadBack, loadSwap, lookAtBack, lookAtSwap, markBackSeen, markSeen, newPocket, pageLink, solTransfer, startBack, startSwap,
   type PocketNet, type SolanaWallet, type SwapNet, type SwapOffer, type SwapProgress, type Utxo,
 } from '../src/index';
 
@@ -124,6 +124,11 @@ describe('a swap back to SOL', () => {
     markBackSeen(loadBack(pocket.address)!);
     expect(loadBack(pocket.address)).toMatchObject({ id: 'back1', seen: true });
     expect(loadBack(service.address)).toBeNull();
+  });
+
+  it('only links to pages of the web', () => {
+    expect(pageLink('https://x/back1')).toBe('https://x/back1');
+    for (const bad of ['javascript:alert(1)', 'http://x', '//x', '']) expect(pageLink(bad)).toBeNull();
   });
 
   it('sends an exact amount and keeps the rest', async () => {

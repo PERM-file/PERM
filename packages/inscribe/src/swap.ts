@@ -169,6 +169,9 @@ export function markSeen(s: Swap): Swap {
   return next;
 }
 
+/** A page of the service as a link. The scheme is fixed here, so stored text can never become a link that runs code. */
+export const pageLink = (page: string): string | null => (page.startsWith('https://') ? `https://${page.slice('https://'.length)}` : null);
+
 /** Nothing more happens to it. */
 export const swapEnded = (s: { state: SwapState }) => s.state === 'done' || s.state === 'refunded' || s.state === 'expired';
 

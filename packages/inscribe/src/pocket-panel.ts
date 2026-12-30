@@ -22,7 +22,7 @@ import { declinedInWallet } from './coinwallet';
 import { formatCoins, type Utxo } from './ordinals';
 import {
   backSays, dropBack, forgetSwap, formatSol, lamportsBack, lamportsFor, litoshisFor, loadBack, loadSwap, lookAtBack, lookAtSwap,
-  markBackSeen, markSeen, startBack, startSwap, swapEnded, type Swap, type SwapBack, type SwapNet, type SwapOffer,
+  markBackSeen, markSeen, pageLink, startBack, startSwap, swapEnded, type Swap, type SwapBack, type SwapNet, type SwapOffer,
 } from './swap';
 import { findSolanaWallets, keyFromWallet, watchSolanaWallets, type SolanaWallet } from './solana';
 
@@ -341,7 +341,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     at.querySelector('span')!.textContent = how;
     const link = at.querySelector('a')!;
     link.textContent = `your order at ${last.service}`;
-    if (last.page.startsWith('https://')) link.href = last.page;
+    const page = pageLink(last.page);
+    if (page) link.href = page;
   }
 
   function drawSwap() {
@@ -369,7 +370,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         expired: `no payment reached ${s.service}, so nothing was swapped.`,
       }[s.state]);
       const link = $<HTMLAnchorElement>('order')!;
-      if (s.page.startsWith('https://')) link.href = s.page;
+      const page = pageLink(s.page);
+    if (page) link.href = page;
       link.textContent = `your order at ${s.service}`;
       text('swapend', swapEnded(s) ? 'ok' : 'it was not paid, start again');
       show('swapend', swapEnded(s) || (s.state === 'waiting' && (!s.signature || unseen(s))));
@@ -544,7 +546,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     const link = $<HTMLAnchorElement>('backorder');
     if (link && back) {
       link.textContent = `your order at ${back.service}`;
-      if (back.page.startsWith('https://')) link.href = back.page;
+      const page = pageLink(back.page);
+    if (page) link.href = page;
     }
     showBack();
   }
