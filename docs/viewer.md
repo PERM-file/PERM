@@ -21,12 +21,13 @@ Inscription numbers (`#12345`) are not supported: turning a number into an id ne
 ## How an inscription is read
 
 1. The raw transaction is requested from mempool.space and litecoinspace.org at once; whichever chain has it answers. If neither does, BlockCypher's public Litecoin API is asked, because litecoinspace.org can fall behind the chain.
-2. The transaction is hashed (double SHA-256 of the serialization without witness data) and compared with the id. Only bytes that hash to the requested id are used, so a lying API cannot substitute content.
-3. Every input's tapscript (`witness[len-2]`, or `[len-3]` when an annex is present) is scanned for `OP_FALSE OP_IF "ord" … OP_ENDIF` envelopes, in input order. Envelope `n` is inscription `n`.
-4. Tags are read in pairs: `1` content type, `9` content encoding, `11` delegate, `7` metaprotocol. `OP_1`–`OP_16` count as one-byte pushes, as `ord` reads them. The body is every push after the empty separator, concatenated.
-5. A delegate (tag 11) is followed one level: the delegate's content is shown, and the page says so.
-6. A `br` or `gzip` content encoding is undone with the browser's `DecompressionStream`. Where the browser cannot, the packed bytes are offered as a download.
-7. The confirmation block, if any, comes from the same API's `/tx/<id>/status`, or from BlockCypher's answer.
+2. The transaction is hashed (double SHA-256 of the serialization without witness data) and compared with the id. Only a transaction that hashes to the requested id is used.
+3. The id does not cover the witness, where the content is, so the content is proven separately. The script and its control block lead to a taproot output key (BIP 341). That key must be the one in the output this input spends, and the transaction with that output must hash to the id the input names. A changed byte gives another key: the page then shows an error, not the file. If the spent transaction can't be fetched, or its output is not taproot, the file is shown without the `[x]` mark and the page says it is unchecked.
+4. Every input's tapscript (`witness[len-2]`, or `[len-3]` when an annex is present) is scanned for `OP_FALSE OP_IF "ord" … OP_ENDIF` envelopes, in input order. Envelope `n` is inscription `n`.
+5. Tags are read in pairs: `1` content type, `9` content encoding, `11` delegate, `7` metaprotocol. `OP_1`–`OP_16` count as one-byte pushes, as `ord` reads them. The body is every push after the empty separator, concatenated.
+6. A delegate (tag 11) is followed one level: the delegate's content is shown, and the page says so.
+7. A `br` or `gzip` content encoding is undone with the browser's `DecompressionStream`. Where the browser cannot, the packed bytes are offered as a download.
+8. The confirmation block, if any, comes from the same API's `/tx/<id>/status`, or from BlockCypher's answer.
 
 The parser is covered by tests against the genesis inscription and hand-built transactions with several envelopes, split bodies, `OP_1` tags, delegates and malformed scripts (`apps/web/test/read.test.ts`).
 

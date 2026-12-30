@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { hex } from '@scure/base';
-import { RawTx } from '@scure/btc-signer';
+import { p2tr, RawTx } from '@scure/btc-signer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { envelopes, fileName, kindOf, NotFound, parseRef, readRef, refPath, txidOf, type Read } from '../src/read';
+import { committed, envelopes, fileName, kindOf, NotFound, outputKey, parseRef, readRef, refPath, txidOf, type Read } from '../src/read';
 
 const fixture = (name: string) => new URL(`./fixtures/${name}`, import.meta.url);
 const GENESIS_TXID = 'cf38affe98325fd5172caea88efba7934ddfcb86005c3d1405ff46526a547e79';
 const genesisTx = hex.decode(readFileSync(fixture('genesis-litecoin.hex'), 'utf8').trim());
+const genesisCommit = hex.decode(readFileSync(fixture('genesis-commit-litecoin.hex'), 'utf8').trim());
+const COMMIT_TXID = '82fd8290f78af40fd89209384a7b368b4cd255f1ac211448dc0feb8fabf826bd';
 const genesisFile = new Uint8Array(readFileSync(fixture('PERM-genesis.txt')));
 
 const enc = new TextEncoder();
@@ -133,6 +135,7 @@ describe('reading while an explorer is behind', () => {
     const asked: string[] = [];
     vi.stubGlobal('fetch', async (url: string) => {
       const { host, pathname } = new URL(url);
+      if (pathname.includes(COMMIT_TXID)) return host === 'litecoinspace.org' ? new Response(hex.encode(genesisCommit)) : new Response('no', { status: 404 });
       asked.push(host);
       return host === SECOND ? second() : host === 'litecoinspace.org' ? first(pathname) : new Response('Transaction not found', { status: 404 });
     });
@@ -164,5 +167,57 @@ describe('reading while an explorer is behind', () => {
     }
     stand(() => answer());
     await expect(readRef({ ...ref, txid: 'ab'.repeat(32) })).rejects.toThrow('does not match this id');
+  });
+});
+
+describe('proving what the chain holds', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const ref = { kind: 'inscription', txid: GENESIS_TXID, index: 0 } as const;
+  /** The genesis transaction with one byte of its file changed. Its id stays the same. */
+  const forged = (() => {
+    const tx = RawTx.decode(genesisTx);
+    const witnesses = tx.witnesses!.map((w) => w.map((x) => Uint8Array.from(x)));
+    witnesses[0]![1]![1000]! ^= 1;
+    return RawTx.encode({ ...tx, witnesses });
+  })();
+  const serve = (reveal: Uint8Array, commit: () => Response) =>
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes(COMMIT_TXID)) return commit();
+      if (url === `https://litecoinspace.org/api/tx/${GENESIS_TXID}/hex`) return new Response(hex.encode(reveal));
+      return new Response('Transaction not found', { status: 404 });
+    });
+
+  it('accepts the real file and refuses a changed one with the same id', async () => {
+    expect(txidOf(forged)).toBe(GENESIS_TXID);
+    expect(txidOf(genesisCommit)).toBe(COMMIT_TXID);
+    expect(committed(genesisTx, 0, genesisCommit)).toBe(true);
+    expect(committed(forged, 0, genesisCommit)).toBe(false);
+    const commit = () => new Response(hex.encode(genesisCommit));
+    serve(genesisTx, commit);
+    expect(await readRef(ref)).toMatchObject({ proven: true, checked: expect.stringContaining('not a byte was changed') });
+    serve(forged, commit);
+    await expect(readRef(ref)).rejects.toThrow('not what this transaction holds');
+  });
+
+  it('shows a file without the mark when the output it spends is not known, or is another one', async () => {
+    for (const commit of [() => new Response('', { status: 404 }), () => new Response('', { status: 429 }), () => new Response(hex.encode(genesisTx))]) {
+      serve(genesisTx, commit);
+      const read = await readRef(ref);
+      expect(read.bytes).toEqual(genesisFile);
+      expect(read).toMatchObject({ proven: false, checked: expect.stringContaining('could not be checked') });
+    }
+  });
+
+  it('follows scripts that sit deeper in a tree', () => {
+    const scripts = [1, 2, 3].map((n) => Uint8Array.from([0x20, ...new Uint8Array(32).fill(n), 0xac]));
+    const pay = p2tr(undefined, scripts.map((script) => ({ script })), undefined, true);
+    for (const leaf of pay.leaves!) {
+      const control = Uint8Array.from(leaf.controlBlock);
+      expect(control.length).toBeGreaterThan(33);
+      expect(outputKey(leaf.script, control)).toEqual(pay.tweakedPubkey);
+      expect(outputKey(scripts[0]!.map((b, i) => (i === 5 ? b ^ 1 : b)), control)).not.toEqual(pay.tweakedPubkey);
+      expect(outputKey(leaf.script, Uint8Array.from([control[0]! ^ 1, ...control.slice(1)]))).toBeNull();
+      expect(outputKey(leaf.script, control.slice(0, -1))).toBeNull();
+    }
   });
 });

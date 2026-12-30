@@ -1,6 +1,8 @@
+import { schnorr } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { hex } from '@scure/base';
-import { RawTx } from '@scure/btc-signer';
+import { RawTx, utils } from '@scure/btc-signer';
+import { tapLeafHash } from '@scure/btc-signer/payment.js';
 import { CHAINS, type Chain } from '@perm/inscribe';
 
 /**
@@ -89,11 +91,11 @@ function instructions(script: Uint8Array): (Uint8Array | number)[] | null {
 
 const utf8 = (b: Uint8Array) => new TextDecoder().decode(b);
 
-/** The script a taproot script-path spend runs: second to last, or third with an annex. */
-function tapscript(witness: Uint8Array[]): Uint8Array | null {
+/** The script a taproot script-path spend runs, second to last or third with an annex, and the control block after it. */
+function tapscript(witness: Uint8Array[]): { script: Uint8Array; control: Uint8Array } | null {
   let items = witness;
   if (items.length >= 2 && items[items.length - 1]![0] === ANNEX) items = items.slice(0, -1);
-  return items.length >= 2 ? items[items.length - 2]! : null;
+  return items.length >= 2 ? { script: items[items.length - 2]!, control: items[items.length - 1]! } : null;
 }
 
 /** An inscription id from the binary form ord uses for delegates and parents. */
@@ -145,13 +147,13 @@ function parseEnvelope(items: (Uint8Array | number)[]): Envelope {
 }
 
 /** Every inscription in a transaction, in the order ord numbers them (i0, i1, …). */
-export function envelopes(txBytes: Uint8Array): Envelope[] {
+export function envelopes(txBytes: Uint8Array): (Envelope & { input: number })[] {
   const tx = RawTx.decode(txBytes);
-  const out: Envelope[] = [];
-  for (const witness of tx.witnesses ?? []) {
-    const script = tapscript(witness);
-    if (!script) continue;
-    const items = instructions(script);
+  const out: (Envelope & { input: number })[] = [];
+  for (const [input, witness] of (tx.witnesses ?? []).entries()) {
+    const spend = tapscript(witness);
+    if (!spend) continue;
+    const items = instructions(spend.script);
     if (!items) continue;
     for (let i = 0; i + 2 < items.length; i++) {
       const a = items[i];
@@ -160,7 +162,7 @@ export function envelopes(txBytes: Uint8Array): Envelope[] {
       if (!(a instanceof Uint8Array && a.length === 0 && b === OP_IF && c instanceof Uint8Array && utf8(c) === 'ord')) continue;
       const end = items.indexOf(OP_ENDIF, i + 3);
       if (end < 0) break;
-      out.push(parseEnvelope(items.slice(i + 3, end)));
+      out.push({ ...parseEnvelope(items.slice(i + 3, end)), input });
       i = end;
     }
   }
@@ -172,6 +174,41 @@ export function txidOf(txBytes: Uint8Array): string {
   const tx = RawTx.decode(txBytes);
   const legacy = RawTx.encode({ ...tx, segwitFlag: false, witnesses: undefined });
   return hex.encode(sha256(sha256(legacy)).reverse());
+}
+
+// --- Proof ----------------------------------------------------------------------
+
+/**
+ * A transaction's id does not cover its witness, where inscriptions are. What
+ * covers them is the output that was spent: a taproot output holds a key made
+ * from the script. So the script is right if it leads to that key, and the
+ * output is right if its own transaction hashes to the id that is spent.
+ */
+export function outputKey(script: Uint8Array, control: Uint8Array): Uint8Array | null {
+  if (control.length < 33 || control.length > 33 + 32 * 128 || (control.length - 33) % 32) return null;
+  let node: Uint8Array = tapLeafHash(script, control[0]! & 0xfe);
+  for (let i = 33; i < control.length; i += 32) {
+    const other = control.slice(i, i + 32);
+    const [a, b] = hex.encode(node) < hex.encode(other) ? [node, other] : [other, node];
+    node = schnorr.utils.taggedHash('TapBranch', a, b);
+  }
+  try {
+    const [key, parity] = utils.taprootTweakPubkey(control.slice(1, 33), node);
+    return parity === (control[0]! & 1) ? key : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether an input's script is the one its spent output commits to. Null when that output is not taproot. */
+export function committed(txBytes: Uint8Array, input: number, spentTx: Uint8Array): boolean | null {
+  const tx = RawTx.decode(txBytes);
+  const from = tx.inputs[input]!;
+  const out = RawTx.decode(spentTx).outputs[from.index]?.script;
+  if (out?.length !== 34 || out[0] !== 0x51 || out[1] !== 0x20) return null;
+  const spend = tapscript(tx.witnesses?.[input] ?? []);
+  const key = spend && outputKey(spend.script, spend.control);
+  return !!key && hex.encode(key) === hex.encode(out.slice(2));
 }
 
 // --- Reading ------------------------------------------------------------------
@@ -240,13 +277,30 @@ async function secondLitecoin(txid: string): Promise<Found> {
   return { chain: 'litecoin', bytes: hex.decode(tx.hex.toLowerCase()), block };
 }
 
+async function firstExplorer(chain: Chain, txid: string): Promise<Found> {
+  const { status, text } = await getText(`${CHAINS[chain].api}/api/tx/${txid}/hex`);
+  if (status !== 200 || !/^[0-9a-f]+$/i.test(text)) throw new NotFound(`${chain}: ${status}`);
+  return { chain, bytes: hex.decode(text.toLowerCase()) };
+}
+
+/** Whether the chain commits to an input's script. Null when nobody could tell. */
+async function proveInput(chain: Chain, txBytes: Uint8Array, input: number): Promise<boolean | null> {
+  const { txid } = RawTx.decode(txBytes).inputs[input]!;
+  const id = hex.encode(txid);
+  for (const ask of [() => firstExplorer(chain, id), ...(chain === 'litecoin' ? [() => secondLitecoin(id)] : [])]) {
+    try {
+      const { bytes } = await ask();
+      if (txidOf(bytes) === id) return committed(txBytes, input, bytes);
+    } catch {
+      // The next one may know it.
+    }
+  }
+  return null;
+}
+
 /** Raw transaction from whichever chain has it. */
 async function findTx(txid: string): Promise<Found> {
-  const attempts = (Object.keys(CHAINS) as Chain[]).map(async (chain) => {
-    const { status, text } = await getText(`${CHAINS[chain].api}/api/tx/${txid}/hex`);
-    if (status !== 200 || !/^[0-9a-f]+$/i.test(text)) throw new NotFound(`${chain}: ${status}`);
-    return { chain, bytes: hex.decode(text.toLowerCase()) };
-  });
+  const attempts = (Object.keys(CHAINS) as Chain[]).map((chain) => firstExplorer(chain, txid));
   try {
     return await Promise.any(attempts);
   } catch (err) {
@@ -260,6 +314,8 @@ async function findTx(txid: string): Promise<Found> {
   }
 }
 
+const UNPROVEN = (chain: string) => `read from the ${chain} transaction with this id, but its content could not be checked against the chain just now. this is what the explorer sent.`;
+
 async function readInscription(ref: Extract<Ref, { kind: 'inscription' }>, depth = 0): Promise<Read> {
   const { chain, bytes: txBytes, block: known } = await findTx(ref.txid);
   if (txidOf(txBytes) !== ref.txid) throw new Error(`${chain} sent a transaction that does not match this id`);
@@ -272,6 +328,8 @@ async function readInscription(ref: Extract<Ref, { kind: 'inscription' }>, depth
   }
   const id = refId(ref);
   const info = CHAINS[chain];
+  const proof = await proveInput(chain, txBytes, env.input);
+  if (proof === false) throw new Error(`the ${chain} explorer sent content that is not what this transaction holds, so it is not shown. please try again later.`);
   let block: Read['block'] = known ?? undefined;
   if (known === undefined) {
     try {
@@ -282,14 +340,14 @@ async function readInscription(ref: Extract<Ref, { kind: 'inscription' }>, depth
       };
       if (status.confirmed && status.block_height) block = { height: status.block_height, time: status.block_time };
     } catch {
-      // The content is proven either way; the block is a detail.
+      // The block is a detail.
     }
   }
 
   if (env.delegate && env.body.length === 0 && depth === 0) {
     const [txid, index] = env.delegate.split('i');
     const shown = await readInscription({ kind: 'inscription', txid: txid!, index: Number(index) }, 1);
-    return { ...shown, ref, network: chain, block, explorer: info.inscriptionUrl(id), delegate: env.delegate };
+    return { ...shown, ref, network: chain, block, explorer: info.inscriptionUrl(id), delegate: env.delegate, ...(proof ? {} : { proven: false, checked: UNPROVEN(info.name) }) };
   }
 
   let bytes = env.body;
@@ -305,8 +363,13 @@ async function readInscription(ref: Extract<Ref, { kind: 'inscription' }>, depth
     contentType: env.contentType ?? '',
     bytes,
     sha256: sha256Hex(bytes),
-    checked: `read from the ${info.name} transaction itself, which hashes to this id: these are exactly the bytes the chain holds.`,
-    proven: true,
+    checked: !proof
+      ? UNPROVEN(info.name)
+      : `read from the ${info.name} transaction with this id, and checked against the output it spends: not a byte was changed.${
+          // Which inputs come before it, and what they hold, is what the explorer says.
+          env.input > 0 ? ' this transaction holds more, and the number of this file in it is what the explorer says.' : ''
+        }`,
+    proven: !!proof,
     block,
     explorer: info.inscriptionUrl(id),
     packed,
