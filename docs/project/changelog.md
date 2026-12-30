@@ -11,6 +11,7 @@ Notable changes to PERM, newest first. Every pull request that changes what visi
 * **A second Litecoin explorer.** When litecoinspace.org is behind or down, balances, payments and broadcasts go through another one. Without any that is up to date, the page says so instead of showing old balances. New endpoints under `/api/ltc`.
 * **The last swap stays.** The link to a swap's order is kept after a reload, with what arrived.
 * **The viewer has a second Litecoin source.** New inscriptions open while litecoinspace.org is behind. The browser asks BlockCypher directly, so PERM still doesn't see what anyone views.
+* **A stronger check in the viewer.** An inscription's id does not cover the file inside it. The viewer now also proves the file against the output that was spent to write it, refuses a changed one, and says so when it can't check.
 * **Back to SOL.** The pocket can swap its Litecoin back to SOL, to the connected wallet or any other Solana wallet. New endpoints: `GET /api/swap/back/offer` and `POST /api/swap/back/order`.
 
 ## 2026-12-29
