@@ -221,8 +221,27 @@ async function unpack(body: Uint8Array, encoding: string): Promise<Uint8Array | 
   }
 }
 
+interface Found {
+  chain: Chain;
+  bytes: Uint8Array;
+  /** Null while it is not in a block. Missing: not asked yet. */
+  block?: Read['block'] | null;
+}
+
+/** Litecoin from another explorer, for when the first one is behind the chain. Browsers may ask it directly, too. */
+async function secondLitecoin(txid: string): Promise<Found> {
+  const { status, text } = await getText(`https://api.blockcypher.com/v1/ltc/main/txs/${txid}?includeHex=true&limit=1`);
+  if (status === 404) throw new NotFound('litecoin: 404');
+  if (status !== 200) throw new Error(`answered ${status}`);
+  const tx = JSON.parse(text) as { hex?: unknown; block_height?: number; confirmed?: string };
+  if (typeof tx.hex !== 'string' || !/^([0-9a-f]{2})+$/i.test(tx.hex)) throw new Error('sent no transaction');
+  const time = Date.parse(tx.confirmed ?? '');
+  const block = Number.isInteger(tx.block_height) && tx.block_height! > 0 ? { height: tx.block_height!, ...(time ? { time: Math.floor(time / 1000) } : {}) } : null;
+  return { chain: 'litecoin', bytes: hex.decode(tx.hex.toLowerCase()), block };
+}
+
 /** Raw transaction from whichever chain has it. */
-async function findTx(txid: string): Promise<{ chain: Chain; bytes: Uint8Array }> {
+async function findTx(txid: string): Promise<Found> {
   const attempts = (Object.keys(CHAINS) as Chain[]).map(async (chain) => {
     const { status, text } = await getText(`${CHAINS[chain].api}/api/tx/${txid}/hex`);
     if (status !== 200 || !/^[0-9a-f]+$/i.test(text)) throw new NotFound(`${chain}: ${status}`);
@@ -231,14 +250,18 @@ async function findTx(txid: string): Promise<{ chain: Chain; bytes: Uint8Array }
   try {
     return await Promise.any(attempts);
   } catch (err) {
-    const reasons = (err as AggregateError).errors ?? [];
-    if (reasons.every((e) => e instanceof NotFound)) throw new NotFound('not found on bitcoin or litecoin');
-    throw new Error('bitcoin and litecoin could not be reached. please try again.');
+    const reasons: unknown[] = (err as AggregateError).errors ?? [];
+    try {
+      return await secondLitecoin(txid);
+    } catch (second) {
+      if ([...reasons, second].every((e) => e instanceof NotFound)) throw new NotFound('not found on bitcoin or litecoin');
+      throw new Error('it was not found, but not every source answered. please try again in a few minutes.');
+    }
   }
 }
 
 async function readInscription(ref: Extract<Ref, { kind: 'inscription' }>, depth = 0): Promise<Read> {
-  const { chain, bytes: txBytes } = await findTx(ref.txid);
+  const { chain, bytes: txBytes, block: known } = await findTx(ref.txid);
   if (txidOf(txBytes) !== ref.txid) throw new Error(`${chain} sent a transaction that does not match this id`);
   const all = envelopes(txBytes);
   const env = all[ref.index];
@@ -249,16 +272,18 @@ async function readInscription(ref: Extract<Ref, { kind: 'inscription' }>, depth
   }
   const id = refId(ref);
   const info = CHAINS[chain];
-  let block: Read['block'];
-  try {
-    const status = JSON.parse((await getText(`${info.api}/api/tx/${ref.txid}/status`)).text) as {
-      confirmed: boolean;
-      block_height?: number;
-      block_time?: number;
-    };
-    if (status.confirmed && status.block_height) block = { height: status.block_height, time: status.block_time };
-  } catch {
-    // The content is proven either way; the block is a detail.
+  let block: Read['block'] = known ?? undefined;
+  if (known === undefined) {
+    try {
+      const status = JSON.parse((await getText(`${info.api}/api/tx/${ref.txid}/status`)).text) as {
+        confirmed: boolean;
+        block_height?: number;
+        block_time?: number;
+      };
+      if (status.confirmed && status.block_height) block = { height: status.block_height, time: status.block_time };
+    } catch {
+      // The content is proven either way; the block is a detail.
+    }
   }
 
   if (env.delegate && env.body.length === 0 && depth === 0) {

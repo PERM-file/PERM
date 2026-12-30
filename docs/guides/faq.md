@@ -103,7 +103,7 @@ Open verify and drop your file together with its .ots proof. Your browser checks
 
 <summary>Does PERM see what I view or check?</summary>
 
-No. Your browser reads files straight from public sources, such as mempool.space, litecoinspace.org and arweave.net, so those services see your IP address, as with any website. Files you check are read on your device and never uploaded.
+No. Your browser reads files straight from public sources, such as mempool.space, litecoinspace.org, blockcypher.com and arweave.net, so those services see your IP address, as with any website. Files you check are read on your device and never uploaded.
 
 </details>
 

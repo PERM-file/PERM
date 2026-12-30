@@ -9,7 +9,7 @@
 
 - The API answers only PERM's own pages: no CORS headers, and request bodies are capped at 16 KB.
 - Rate limits per visitor: 10 free proofs a minute and 200 a day, 60 quotes a minute, 30 proof upgrades a minute. Free proofs are also capped at 3,000 an hour across all visitors, to protect the public timestamp calendars.
-- Every response carries a strict Content Security Policy. Code and styles load from PERM's own origin only; images and media also from `blob:` URLs the page makes itself. API calls are limited to PERM itself, Turbo's upload service, the two Arweave gateways (including their per-item sandbox subdomains), mempool.space and litecoinspace.org.
+- Every response carries a strict Content Security Policy. Code and styles load from PERM's own origin only; images and media also from `blob:` URLs the page makes itself. API calls are limited to PERM itself, Turbo's upload service, the two Arweave gateways (including their per-item sandbox subdomains), mempool.space, litecoinspace.org and api.blockcypher.com.
 - The [viewer](viewer.md) never runs what it shows. Images, video and web pages wait for a click. Web pages are shown in a frame with every sandbox permission off, under the same CSP, so they cannot run scripts, submit forms or load anything. Programs and PDFs are never previewed, and risky downloads need a second click. `/i/<id>` pages are sent with `X-Robots-Tag: noindex, nofollow`.
 - `/api/upgrade` forwards requests only to a fixed list of OpenTimestamps calendars.
 

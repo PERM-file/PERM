@@ -49,7 +49,7 @@ export const QUESTIONS: { q: string; a: string }[] = [
   },
   {
     q: 'does perm see what i view or check?',
-    a: 'no. your browser reads files straight from public sources, such as mempool.space, litecoinspace.org and arweave.net, so those services see your ip address, as with any website. files you check are read on your device and never uploaded.',
+    a: 'no. your browser reads files straight from public sources, such as mempool.space, litecoinspace.org, blockcypher.com and arweave.net, so those services see your ip address, as with any website. files you check are read on your device and never uploaded.',
   },
   {
     q: 'can i delete it later?',
