@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { createAdaptorServer } from '@hono/node-server';
+import { solana, swapFromSettings } from '../../api/src/swap';
 import { createApp } from './app';
 import { Ledger } from './ledger';
 import { litecoin } from './litecoin';
@@ -67,6 +68,9 @@ async function openPackage() {
   }
 }
 
+const { service: swapService, problem: swapProblem } = swapFromSettings(env);
+if (swapProblem) console.warn(`Swapping is off: ${swapProblem}`);
+
 const app = createApp({
   wiki,
   ledger,
@@ -76,6 +80,7 @@ const app = createApp({
   trustedProxies: Number(env.TRUSTED_PROXIES ?? (env.RAILWAY_ENVIRONMENT ? 1 : 0)),
   payments: env.PAYMENTS === 'on',
   sponsor,
+  swap: swapService ? { service: swapService, solana: solana(env.SOLANA_RPC || undefined) } : undefined,
   indexed: env.SEARCH_ENGINES === 'on',
 });
 

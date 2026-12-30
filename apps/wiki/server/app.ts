@@ -4,6 +4,7 @@ import { compress } from 'hono/compress';
 import { clientIp, RateLimiter, rateLimit, tooMany, type Limit } from '../../api/src/limits';
 import topicsFile from '../edition/topics.json';
 import { staticSite } from '../../api/src/static';
+import { swapRoutes, type SwapOptions } from '../../api/src/swap';
 import { MAX_ARTICLES, MAX_PIECES } from '../shared/pages';
 import { troubleOf } from '../shared/trouble';
 import { ClaimError, NoRoom, type Ledger } from './ledger';
@@ -22,6 +23,8 @@ export interface Options {
   payments?: boolean;
   /** Where inscriptions go that a sponsor does not want to keep. Without it, that is not offered. */
   sponsor?: string;
+  /** Fill the pocket with SOL through a swap service. Only together with payments. */
+  swap?: Pick<SwapOptions, 'service' | 'solana'>;
   /** Whether search engines may list the site. */
   indexed?: boolean;
 }
@@ -127,6 +130,7 @@ export function createApp(opts: Options): Hono {
       ...opts.edition,
       payments: opts.payments === true,
       sponsor: opts.sponsor ?? null,
+      swap: opts.payments === true && !!opts.swap,
       listed: opts.indexed === true,
       feeRate: conditions?.feeRate ?? 1,
       usd: conditions?.usd ?? null,
@@ -197,6 +201,11 @@ export function createApp(opts: Options): Hono {
     const list = await wiki.mapArticles(Number(c.req.param('square')), Number(c.req.param('part')));
     return list ? c.json(list) : c.json({ error: 'not found' }, 404);
   });
+
+  if (opts.payments && opts.swap) {
+    app.use('/api/swap/*', small);
+    app.route('/api/swap', swapRoutes({ ...opts.swap, trustedProxies: trusted }));
+  }
 
   // --- Making permanent -------------------------------------------------------------
 

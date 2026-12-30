@@ -45,6 +45,7 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 | `DATA_DIR` | Folder for the ledger and the stored articles. On Railway this is the attached volume, wherever it is mounted. Back it up. |
 | `PERM_ADDRESSES` | Litecoin addresses of the project, separated by commas. Only inscriptions sent there may carry the name PERM. |
 | `SPONSOR_ADDRESS` | A Litecoin taproot address that keeps inscriptions for people who only want to sponsor. It must not be one of `PERM_ADDRESSES`, or sponsors would lose their name. Without it, that choice is not shown. |
+| `SIDESHIFT_ACCOUNT`, `SIDESHIFT_KEY`, `SOLANA_RPC` | Offer to fill the pocket with SOL. The same as on the main site, see [self-hosting](../../docs/self-hosting.md). |
 | `HIDDEN_NAMES` | Names the site shows as anonymous, separated by commas. |
 | `LITECOIN_API` | An explorer with the mempool.space API, if not litecoinspace.org. |
 | `PORT`, `HOST`, `TRUSTED_PROXIES` | As in the main app. |

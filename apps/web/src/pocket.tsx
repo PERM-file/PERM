@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { encode as qrEncode } from 'uqr';
-import { broadcast, feeRate, isKnown, loadPocket, mountPocket, paymentsTo, POCKET, type PanelOptions, type PocketNet } from '@perm/inscribe';
+import { swapNet, broadcast, feeRate, isKnown, loadPocket, mountPocket, paymentsTo, POCKET, type PanelOptions, type PocketNet } from '@perm/inscribe';
 
 /** The visitor's pocket on this site: the shared panel, talking to the Litecoin network from the browser. */
+
+const swaps = swapNet();
 
 export const pocketNet: PocketNet = {
   payments: (address) => paymentsTo('litecoin', address),
@@ -19,7 +21,7 @@ export function qrMarkup(text: string): string {
 }
 
 /** Mounted once. Later changes of its options are seen without starting again. */
-export function PocketPanel({ usdPerCoin, ...options }: Pick<PanelOptions, 'pay' | 'onlyOpen' | 'onPocket'> & { usdPerCoin?: number }) {
+export function PocketPanel({ usdPerCoin, swap, ...options }: Pick<PanelOptions, 'pay' | 'onlyOpen' | 'onPocket'> & { usdPerCoin?: number; swap?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const now = useRef({ ...options, usdPerCoin });
   now.current = { ...options, usdPerCoin };
@@ -32,6 +34,7 @@ export function PocketPanel({ usdPerCoin, ...options }: Pick<PanelOptions, 'pay'
         qr: qrMarkup,
         usd: (v) => (now.current.usdPerCoin ? (Number(v) / 1e8) * now.current.usdPerCoin : null),
         onlyOpen,
+        ...(swap ? { swap: swaps } : {}),
         onPocket: (p) => now.current.onPocket?.(p),
         ...(paying
           ? {
@@ -46,13 +49,13 @@ export function PocketPanel({ usdPerCoin, ...options }: Pick<PanelOptions, 'pay'
             }
           : {}),
       }),
-    [paying, onlyOpen],
+    [paying, onlyOpen, swap],
   );
   return <div ref={box} />;
 }
 
 /** A pocket made while this was open can always be emptied, also after it is closed again. */
-export function PocketPage({ open }: { open: boolean }) {
+export function PocketPage({ open, swap }: { open: boolean; swap?: boolean }) {
   const [usd, setUsd] = useState<number>();
   useEffect(() => {
     let gone = false;
@@ -67,7 +70,7 @@ export function PocketPage({ open }: { open: boolean }) {
   }, []);
   return (
     <section className="tool" aria-label="pocket">
-      {open || loadPocket() ? <PocketPanel usdPerCoin={usd} /> : <p className="notice">the {POCKET.name} opens soon. please come back later.</p>}
+      {open || loadPocket() ? <PocketPanel usdPerCoin={usd} swap={swap} /> : <p className="notice">the {POCKET.name} opens soon. please come back later.</p>}
     </section>
   );
 }
