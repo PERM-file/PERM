@@ -70,6 +70,13 @@ p { margin: 0; }
 .nav { margin-left: auto; }
 .wallet-button { text-decoration: none; flex: none; }
 
+/* On phones the button is only a word or a picture, so that the header stays one line. */
+@media (max-width: 720px) { .wallet-more { display: none; } }
+@media (max-width: 520px) {
+  .wallet-label { display: none; }
+  .wallet-button .wallet-picture { margin-right: 0; }
+}
+
 /* ---- hero ---- */
 .hero { margin: 48px 0 8px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; align-items: center; }
 .hero-logo { display: block; width: 200px; height: auto; }
@@ -383,6 +390,18 @@ audio.view-media { width: 100%; }
 .dash-start .btn { padding: 10px 14px; }
 .dash-who { display: grid; gap: 4px; }
 .dash-who .h2 { margin: 0; font-size: 20px; }
+.dash-who--picture { grid-template-columns: 160px minmax(0, 1fr); column-gap: 24px; align-content: center; }
+.dash-who--picture > * { grid-column: 2; }
+.dash-who--picture > .who-picture { grid-column: 1; grid-row: 1 / span 6; align-self: start; }
+.who-picture { width: 160px; height: 160px; border: 1px solid var(--line); }
+.wallet-picture { width: 23px; height: 23px; margin: -4px 1ch -4px 0; vertical-align: middle; border: 1px solid var(--line); box-sizing: content-box; }
+@media (max-width: 520px) {
+  .dash-who--picture { grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; }
+  .dash-who--picture > * { grid-column: 1 / -1; }
+  .dash-who--picture > .h2, .dash-who--picture > .h2 + p { grid-column: 2; }
+  .dash-who--picture > .h2 { align-self: end; }
+  .dash-who--picture > .who-picture { grid-row: 1 / span 2; width: 96px; height: 96px; }
+}
 .dash-acts { display: flex; flex-wrap: wrap; gap: 8px 2ch; }
 .dash-acts .btn { padding: 8px 14px; }
 .tool > .rule { margin: 20px 0 0; }

@@ -1,10 +1,10 @@
-import { disconnect, keptAt, loadAccount, loadPocket, openConnect, POCKET, saveAccount, shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe';
+import { disconnect, keptAt, loadAccount, loadPocket, openConnect, paintPicture, pictureAddress, POCKET, saveAccount, savePicture, shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe';
 import { wikiPath } from '../../shared/format';
 import { ANONYMOUS } from '../../shared/names';
 import { titleOf } from '../../shared/pages';
 import { api, type WalletFacts } from './api';
 import type { CardFacts } from './cards';
-import { $, download, esc, heading, main, num, plural, rule, size, STAR, stillHere, store } from './dom';
+import { $, esc, heading, main, num, plural, rule, size, STAR, stillHere, store } from './dom';
 import { openPocketCard } from './pocket';
 import { go } from './router';
 import { cardFace, knownArticle, state } from './state';
@@ -47,7 +47,11 @@ export function startWalletButton() {
   const button = $('#wallet-button');
   const draw = () => {
     const shown = shownAccount();
-    button.textContent = !shown ? 'connect wallet' : shown.kind === 'pocket' ? `my ${POCKET.name}` : shortAddress(shown.address);
+    const picture = pictureAddress();
+    const label = shown?.kind === 'pocket' ? `my ${POCKET.name}` : shown ? shortAddress(shown.address) : '';
+    button.innerHTML = shown ? `<span${picture ? ' class="wallet-label"' : ''}>${esc(label)}</span>` : 'connect<span class="wallet-more"> wallet</span>';
+    button.setAttribute('aria-label', shown ? `my dashboard, ${label}` : 'connect wallet');
+    if (picture) button.prepend(paintPicture(Object.assign(document.createElement('canvas'), { className: 'wallet-picture', ariaHidden: 'true' }), picture, 46, { letters: false }));
     button.classList.toggle('btn--solid', !shown);
     button.title = shown ? 'open my dashboard' : '';
   };
@@ -81,10 +85,19 @@ export function showWallet() {
     return;
   }
   // A solana wallet whose pocket is not open here: the articles are kept there.
-  main.innerHTML = `${heading(esc(shown.name || 'my wallet'), about)}${identity(shown)}${rule(`my ${POCKET.name}`, '$')}<div id="pocket-card"></div>${rule('my articles', '*')}<p class="dim">${state.payments ? `articles are written on litecoin, so they are not listed under your solana address. your ${POCKET.name} keeps them: open it above and they show up here, on any device.` : 'your articles will be listed here as soon as saving them opens.'}</p>`;
+  main.innerHTML = `${profile(shown, esc(shown.name || 'my wallet'))}${rule(`my ${POCKET.name}`, '$')}<div id="pocket-card"></div>${rule('my articles', '*')}<p class="dim">${state.payments ? `articles are written on litecoin, so they are not listed under your solana address. your ${POCKET.name} keeps them: open it above and they show up here, on any device.` : 'your articles will be listed here as soon as saving them opens.'}</p>`;
   bindIdentity();
   if (state.payments) openPocketCard($('#pocket-card'));
   else $('#pocket-card').innerHTML = `<p>your ${POCKET.name} pays for articles with SOL or litecoin. it opens here together with payments.</p>`;
+}
+
+/** Everybody who connects has a picture, before the first article. */
+function profile(shown: Shown, title: string) {
+  const head = `<h1 class="title title--name">${title}</h1>${identity(shown)}`;
+  if (!pictureAddress()) return `${head}<p class="small">connect your wallet once more to get your profile picture. <button class="link" id="connect">connect</button></p>`;
+  const looking = shown.kind === 'litecoin' && shown.viewing;
+  return `<section class="me"><canvas class="me-picture" role="img" aria-label="profile picture of this wallet"></canvas><div class="me-about">${head}</div><div class="me-more"><p>${looking ? 'the profile picture of this address, the same on permWIKI and perm.cx.' : 'your profile picture. it is made from your wallet and is the same on permWIKI and perm.cx. use it anywhere.'}</p><p class="dim small">whoever compares the picture with the address can tell that they belong together.</p>
+  <div class="acts2"><button class="btn btn--solid go" id="picture-black">save profile picture</button><button class="btn go" id="picture-white">save it in white</button></div></div></section>`;
 }
 
 const identity = (shown: Shown) => {
@@ -97,6 +110,12 @@ function bindIdentity() {
   if (leave) leave.onclick = disconnect;
   const other = main.querySelector<HTMLElement>('#connect');
   if (other) other.onclick = connect;
+  const picture = pictureAddress();
+  const canvas = main.querySelector<HTMLCanvasElement>('.me-picture');
+  if (!picture || !canvas) return;
+  paintPicture(canvas, picture, 500);
+  $('#picture-black').onclick = () => savePicture(picture, true);
+  $('#picture-white').onclick = () => savePicture(picture, false);
 }
 
 /** The wallet and the pocket of one person count together. */
@@ -127,7 +146,7 @@ async function showDashboard(addresses: string[], shown: Shown) {
   const pocket = loadPocket() ? `${rule(`my ${POCKET.name}`, '$')}<div id="pocket-card"></div>` : '';
   const stats = summary(w);
   if (!stats) {
-    main.innerHTML = `${heading(esc(shown.name || 'my wallet'), '')}${identity(shown)}${pocket}${rule('my articles', '*')}<div class="missing"><h2>no permanent articles yet</h2><p>articles appear here as soon as they are PERM'd and sent to this wallet. used another one? disconnect and connect that one.</p><div class="acts2"><a class="btn btn--solid go" href="/perm">${STAR}PERM your first article</a></div></div>`;
+    main.innerHTML = `${profile(shown, esc(shown.name || 'my wallet'))}${pocket}${rule('my articles', '*')}<div class="missing"><h2>no permanent articles yet</h2><p>articles appear here as soon as they are PERM'd and sent to this wallet. used another one? disconnect and connect that one.</p><div class="acts2"><a class="btn btn--solid go" href="/perm">${STAR}PERM your first article</a></div></div>`;
     bindIdentity();
     if (pocket) openPocketCard($('#pocket-card'));
     return;
@@ -135,8 +154,7 @@ async function showDashboard(addresses: string[], shown: Shown) {
 
   const by = nameOf(w);
   const name = by || ANONYMOUS;
-  main.innerHTML = `<section class="me"><canvas class="me-picture" role="img" aria-label="the star of ${esc(name)}"></canvas><div class="me-about"><h1 class="title title--name">${esc(name)}</h1>${identity(shown)}</div><div class="me-more"><p>${by ? 'your star is made from your name, the pattern around it from your wallet. use it as your profile picture anywhere.' : 'your star is made from your address, because you gave no name. whoever compares the two can tell that this wallet is yours.'}</p>
-  <div class="acts2"><button class="btn btn--solid go" id="picture-black">save profile picture</button><button class="btn go" id="picture-white">save it in white</button></div></div></section>
+  main.innerHTML = `${profile(shown, esc(name))}
   <div class="stats"><div><b>${num(stats.articles)}</b><span class="dim">${stats.articles === 1 ? 'article' : 'articles'} PERM'd</span></div><div><b>${size(stats.bytes)}</b><span class="dim">of knowledge kept forever</span></div><div><b>${num(stats.pieces)}</b><span class="dim">${stats.pieces === 1 ? 'inscription' : 'inscriptions'} on litecoin</span></div><div><b>#${num(stats.place)}</b><span class="dim">of ${plural(stats.wallets, 'wallet')}</span></div></div>
   ${pocket}${rule('your articles', '*')}<p class="dim">click an article to read it, or make a card of your favorite.</p><div class="cards cards--after mine"></div>${w.articles.length > SHOWN ? '<button class="btn go" id="more">show all</button>' : ''}
   <section class="share" id="share-cards"></section>`;
@@ -174,12 +192,12 @@ async function showDashboard(addresses: string[], shown: Shown) {
   }
 
   // The typeface and the drawing come on their own: the page is readable without them.
-  const drawing = Promise.all([import('./share'), import('./cards')]);
+  const drawing = import('./share');
   const box = $('#share-cards');
   let turn = 0;
   const share = async (articles: WalletFacts['articles'], first: 'profile' | 'picture', scroll = false) => {
     const mine = ++turn;
-    const [{ shareCards }] = await drawing;
+    const { shareCards } = await drawing;
     if (!here() || mine !== turn) return;
     const one = articles.length === 1 && stats.articles > 1;
     // A fresh box, so that a slower drawing for an earlier choice ends up nowhere.
@@ -209,18 +227,4 @@ async function showDashboard(addresses: string[], shown: Shown) {
     if (all) all.onclick = () => share(w.articles, 'profile');
   };
   void share(w.articles, 'profile').catch(() => {});
-
-  const [, { drawPicture, loadType }] = await drawing;
-  await loadType('PERM');
-  if (!here()) return;
-  const picture = (black: boolean, side: number, canvas = document.createElement('canvas')) => {
-    canvas.width = canvas.height = side;
-    drawPicture(canvas.getContext('2d')!, name, address, 0, 0, side, black);
-    return canvas;
-  };
-  picture(true, 500, $<HTMLCanvasElement>('.me-picture'));
-  for (const color of ['black', 'white'] as const) {
-    $(`#picture-${color}`).onclick = () =>
-      picture(color === 'black', 1000).toBlob((file) => file && download(`permwiki-profile-${color}.png`, file), 'image/png');
-  }
 }

@@ -21,7 +21,7 @@ export const QUESTIONS: { q: string; a: string }[] = [
   },
   {
     q: 'what happens when i connect my wallet?',
-    a: "your wallet shares its address, and nothing else: there is nothing to sign or pay. your browser then shows the files this address keeps, and what is in your pocket. opening the pocket is a step of its own, and asks you to sign a message.",
+    a: "your wallet shares its address, and nothing else: there is nothing to sign or pay. your browser then shows the files this address keeps, and what is in your pocket. you also get a profile picture made from your address, the same on perm.cx and permWIKI. opening the pocket is a step of its own, and asks you to sign a message.",
   },
   {
     q: 'what is the pocket?',
