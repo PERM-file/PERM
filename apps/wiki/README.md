@@ -48,6 +48,7 @@ For the web part with live reload: `pnpm --filter @perm/wiki dev`, next to the r
 | `SIDESHIFT_ACCOUNT`, `SIDESHIFT_KEY`, `SOLANA_RPC` | Offer to fill the pocket with SOL. The same as on the main site, see [self-hosting](../../docs/self-hosting.md). |
 | `HIDDEN_NAMES` | Names the site shows as anonymous, separated by commas. |
 | `LITECOIN_API` | An explorer with the mempool.space API, if not litecoinspace.org. |
+| `LITECOIN_FALLBACK` | A second explorer, with the Blockbook API, for when the first is behind or down. See [self-hosting](../../docs/self-hosting.md). |
 | `PORT`, `HOST`, `TRUSTED_PROXIES` | As in the main app. |
 
 ### On Railway

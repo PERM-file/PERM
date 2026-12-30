@@ -37,6 +37,7 @@ function network() {
   const confirmed = new Set<string>();
   const net: Litecoin = {
     conditions: async () => ({ feeRate: 1, usd: 40 }),
+    behind: async () => false,
     payments: async () => [],
     async txHex(txid) {
       const tx = txs.get(txid);

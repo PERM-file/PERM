@@ -1,7 +1,7 @@
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { base58, hex } from '@scure/base';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { lamportsFor, litoshisFor, loadSwap, lookAtSwap, solTransfer, startSwap, type SolanaWallet, type SwapNet, type SwapOffer } from '../src/index';
+import { lamportsFor, litoshisFor, loadSwap, lookAtSwap, markSeen, solTransfer, startSwap, type SolanaWallet, type SwapNet, type SwapOffer } from '../src/index';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -20,7 +20,7 @@ const offer: SwapOffer = { rate: 1.6, min: '25000000', max: '40000000000', servi
 const net = (changes = {}) => ({
   offer: async () => offer,
   order: vi.fn(async () => ({ id: 'order1', deposit, min: '25000000', max: '40000000000', blockhash, page: 'https://x/order1', ...changes })),
-  status: vi.fn(async () => 'done' as const),
+  status: vi.fn(async () => ({ state: 'done' as const, payout: 'ab', received: '9' })),
 }) satisfies SwapNet;
 const wallet = (send?: (t: Uint8Array) => Promise<string>): SolanaWallet => ({
   name: 'Test',
@@ -51,7 +51,13 @@ describe('a swap', () => {
     expect(swap.signature).toBe('sig');
     expect(n.order).toHaveBeenCalledWith({ to, from: base58.encode(payer), amount: '60000000' });
     expect((await lookAtSwap(n, loadSwap(to)!)).state).toBe('done');
-    expect(loadSwap(to)!.state).toBe('done');
+    expect(loadSwap(to)).toMatchObject({ state: 'done', payout: 'ab', received: '9' });
+    // Read, but never lost: the next one replaces it.
+    markSeen(loadSwap(to)!);
+    expect(loadSwap(to)).toMatchObject({ id: 'order1', seen: true });
+    await startSwap(net(), wallet(async () => 'sig2'), to, 60_000_000n, 'Swap');
+    expect(loadSwap(to)).toMatchObject({ signature: 'sig2', state: 'waiting' });
+    expect(loadSwap(to)!.seen).toBeUndefined();
     expect(loadSwap('ltc1qother')).toBeNull();
   });
 

@@ -454,7 +454,8 @@ export function landingAddress(chain: Chain, txHex: string): string | null {
 export const paidFrom = (txHex: string): string => hex.encode(RawTx.decode(hex.decode(txHex)).inputs[0]!.txid);
 
 /** The reveal transaction as the network holds it. */
-export const fetchTxHex = (chain: Chain, txid: string) => apiText(chain, `/tx/${txid}/hex`);
+export const fetchTxHex = async (chain: Chain, txid: string): Promise<string> =>
+  (await detour(chain)) ? (await fromRelay<{ hex: string }>('/hex', { txid })).hex : apiText(chain, `/tx/${txid}/hex`);
 
 /** The inscription's id, as ordinals explorers show it. */
 export const inscriptionId = (revealTxid: string) => `${revealTxid}i0`;
@@ -472,10 +473,54 @@ async function apiText(chain: Chain, path: string, init?: RequestInit): Promise<
   return text.trim();
 }
 
+/**
+ * A site's own server that answers for Litecoin while the explorer above is
+ * behind: it would still answer, but with old balances. Not set: the explorer
+ * is always asked directly.
+ */
+let relay: string | null = null;
+let asked: { at: number; behind: Promise<boolean> } | null = null;
+export function relayLitecoin(base: string | null) {
+  relay = base;
+  asked = null;
+}
+
+async function fromRelay<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(relay + path, {
+    ...(body === undefined ? {} : { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'Content-Type': typeof body === 'string' ? 'text/plain' : 'application/json' } }),
+    signal: AbortSignal.timeout(40_000),
+  });
+  const json = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(json.error ?? `litecoin network answered ${res.status}`);
+  return json as T;
+}
+
+/** Whether to ask the site's server. When it can't tell, the explorer is asked as always. */
+async function detour(chain: Chain): Promise<boolean> {
+  if (chain !== 'litecoin' || relay === null) return false;
+  if (!asked || Date.now() - asked.at > 60_000) {
+    const res = fetch(`${relay}/behind`, { signal: AbortSignal.timeout(20_000) });
+    asked = {
+      at: Date.now(),
+      behind: res.then(
+        async (r) => {
+          const json = (await r.json().catch(() => ({}))) as { behind?: boolean; error?: string };
+          // No explorer is up to date: old balances would only mislead, so that is said instead.
+          if (r.status === 502 && json.error) throw new Error(json.error);
+          return json.behind === true;
+        },
+        () => false,
+      ),
+    };
+  }
+  return asked.behind;
+}
+
 const apiJson = async <T>(chain: Chain, path: string): Promise<T> => JSON.parse(await apiText(chain, path)) as T;
 
 /** Fee rate a reveal needs to confirm within about half an hour. */
 export async function feeRate(chain: Chain): Promise<number> {
+  if (await detour(chain)) return Math.max(CHAINS[chain].minFeeRate, (await fromRelay<{ feeRate: number }>('/fee')).feeRate);
   const f = await apiJson<{ halfHourFee: number }>(chain, '/v1/fees/recommended');
   if (!(f.halfHourFee > 0)) throw new Error('no fee rate available');
   return Math.max(CHAINS[chain].minFeeRate, f.halfHourFee);
@@ -483,12 +528,17 @@ export async function feeRate(chain: Chain): Promise<number> {
 
 /** Payments waiting at an address, confirmed or not. */
 export async function paymentsTo(chain: Chain, address: string): Promise<Utxo[]> {
+  if (await detour(chain)) {
+    const list = await fromRelay<{ txid: string; vout: number; value: number; confirmed: boolean }[]>('/payments', { address });
+    return list.map((u) => ({ ...u, value: BigInt(u.value) }));
+  }
   type Found = { txid: string; vout: number; value: number; status?: { confirmed?: boolean } };
   const list = await apiJson<Found[]>(chain, `/address/${address}/utxo`);
   return list.map((u) => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value), confirmed: u.status?.confirmed === true }));
 }
 
 export async function broadcast(chain: Chain, txHex: string): Promise<string> {
+  if (await detour(chain)) return (await fromRelay<{ txid: string }>('/tx', txHex)).txid;
   return apiText(chain, '/tx', { method: 'POST', body: txHex });
 }
 
@@ -498,6 +548,7 @@ export async function broadcast(chain: Chain, txHex: string): Promise<string> {
  * itself. Throws when nobody can be asked: that is not the same as a no.
  */
 export async function isKnown(chain: Chain, txid: string): Promise<boolean> {
+  if (await detour(chain)) return (await fromRelay<{ known: boolean }>('/known', { txid })).known;
   const url = `${CHAINS[chain].api}/api/tx/${txid}/hex`;
   const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15_000) });
   if (res.ok) return true;

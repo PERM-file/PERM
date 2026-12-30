@@ -7,7 +7,7 @@ import { createAdaptorServer } from '@hono/node-server';
 import { solana, swapFromSettings } from '../../api/src/swap';
 import { createApp } from './app';
 import { Ledger } from './ledger';
-import { litecoin } from './litecoin';
+import { litecoinFromSettings } from './litecoin';
 import { localFiles } from './local-files';
 import { openSource } from './source';
 import { sponsorAddress } from './sponsor';
@@ -43,7 +43,7 @@ if (env.DROP_ROOT === 'on' && process.getuid?.() === 0) {
   process.setuid!(NODE);
 }
 
-const network = litecoin(env.LITECOIN_API || undefined);
+const network = litecoinFromSettings(env);
 const { address: sponsor, problem } = sponsorAddress(env.SPONSOR_ADDRESS, list(env.PERM_ADDRESSES));
 if (problem) console.warn(`SPONSOR_ADDRESS is not used: ${problem}`);
 const ledger = new Ledger(dataDir, network, list(env.PERM_ADDRESSES), list(env.HIDDEN_NAMES), undefined, sponsor);

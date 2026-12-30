@@ -26,6 +26,15 @@ export interface SwapOrder {
   expiresAt: string;
 }
 
+/** How far an order is, and what was sent to the pocket once that happened. */
+export interface SwapProgress {
+  state: SwapState;
+  /** The Litecoin transaction. */
+  payout?: string;
+  /** Litoshis. */
+  received?: string;
+}
+
 export type SwapState = 'waiting' | 'working' | 'done' | 'refund' | 'refunded' | 'expired';
 
 /** One swap service. Another one takes its place by doing the same four things. */
@@ -37,7 +46,7 @@ export interface SwapService {
   /** Null when the service does not serve this visitor. */
   offer(ip: string): Promise<SwapOffer | null>;
   create(order: { to: string; refund: string }, ip: string): Promise<SwapOrder>;
-  status(id: string, ip: string): Promise<SwapState>;
+  status(id: string, ip: string): Promise<SwapProgress>;
 }
 
 export class SwapError extends Error {}
@@ -53,6 +62,9 @@ export function lamports(sol: unknown): bigint {
   const [whole, part = ''] = sol.split('.');
   return BigInt(whole!) * 1_000_000_000n + BigInt(part.slice(0, 9).padEnd(9, '0'));
 }
+
+/** Litecoin as text to litoshis. */
+const litoshis = (ltc: string) => String(lamports(ltc) / 10n);
 
 async function answer(name: string, res: Response): Promise<Record<string, unknown>> {
   const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
@@ -156,9 +168,16 @@ export function sideshift(account: string, secret: string, ask: typeof fetch = f
       };
     },
     async status(id, ip) {
-      const { status } = await call('GET', `/shifts/${encodeURIComponent(id)}`, ip);
+      const { status, settleHash, settleAmount } = await call('GET', `/shifts/${encodeURIComponent(id)}`, ip);
       // Everything else is a step in between, or something a person looks at.
-      return STATES.get(String(status)) ?? 'working';
+      const state = STATES.get(String(status)) ?? 'working';
+      // For a refund the same fields are about the SOL that went back.
+      if (state !== 'done') return { state };
+      return {
+        state,
+        ...(typeof settleHash === 'string' && /^[0-9a-f]{64}$/i.test(settleHash) ? { payout: settleHash.toLowerCase() } : {}),
+        ...(typeof settleAmount === 'string' && DECIMAL.test(settleAmount) ? { received: litoshis(settleAmount) } : {}),
+      };
     },
   };
 }
@@ -265,7 +284,7 @@ export function swapRoutes({ service, solana, trustedProxies = 0, limits: change
   app.post('/status', limit(limits.status), async (c) => {
     const { id } = (await c.req.json().catch(() => null)) ?? {};
     if (typeof id !== 'string' || !ORDER_ID.test(id)) return c.json({ error: 'this is not an order' }, 400);
-    return c.json({ state: await service.status(id, clientIp(c, trustedProxies)) });
+    return c.json(await service.status(id, clientIp(c, trustedProxies)));
   });
 
   return app;
