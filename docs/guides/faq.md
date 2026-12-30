@@ -47,7 +47,7 @@ Your browser makes a one-time address that holds your file. You send the exact a
 
 <summary>What happens when I connect my wallet?</summary>
 
-Your wallet shares its address, and nothing else: there is nothing to sign or pay. Your browser then shows the files this address keeps, and what is in your pocket. Opening the pocket is a step of its own, and asks you to sign a message.
+Your wallet shares its address, and nothing else: there is nothing to sign or pay. Your browser then shows the files this address keeps, and what is in your pocket. You also get a profile picture made from your address, the same on perm.cx and permWIKI. Opening the pocket is a step of its own, and asks you to sign a message.
 
 </details>
 

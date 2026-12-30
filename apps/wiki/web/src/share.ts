@@ -1,3 +1,4 @@
+import { pictureAddress } from '@perm/inscribe/account';
 import { ANONYMOUS } from '../../shared/names';
 import { api, imageUrl } from './api';
 import { CARDS, drawCard, HEIGHT, loadImage, loadType, WIDTH, type Card, type CardFacts } from './cards';
@@ -22,7 +23,8 @@ export interface Shared {
 }
 
 /** Someone who stayed anonymous should know this before posting. */
-export const NO_NAME = 'you gave no name, so your star comes from your address. whoever compares the two can tell which wallet is yours.';
+const WALLET = "the star is the one of your profile picture. it comes from your wallet's address: whoever compares the two can tell which wallet is yours.";
+const NO_NAME = 'you gave no name, so your star comes from the address that keeps your articles. whoever compares the two can tell which wallet is yours.';
 const NO_WALLET = 'you gave no name, so your star comes from this payment. whoever compares the two can tell that it was yours.';
 
 export interface Look {
@@ -65,7 +67,7 @@ async function gather(s: Shared): Promise<CardFacts> {
   ]);
   return {
     name,
-    address: s.address,
+    seed: pictureAddress() ?? (s.by || s.address),
     titles,
     pictures: pictures.filter((p) => p !== null).slice(0, 4),
     people: people().length,
@@ -100,7 +102,7 @@ export async function shareCards(el: HTMLElement, s: Shared, look: Look) {
   <canvas class="share-card" id="share-card" role="img"></canvas>
   <div class="share-picks" role="group" aria-label="card styles">${cards.map((c) => `<button data-card="${c.id}"><canvas aria-hidden="true"></canvas><span class="small">${c.label}</span></button>`).join('')}</div>
   <div class="share-acts">${sheet ? '<button class="btn btn--solid go" id="share">share</button>' : '<button class="btn btn--solid go" id="post">post on X</button>'}<button class="btn go" id="save-card">save picture</button>${canCopy && !sheet ? '<button class="btn go" id="copy-card">copy picture</button>' : ''}<button class="btn go" id="copy-text">copy text</button><button class="btn go" id="flip"></button></div>
-  ${s.by ? '' : `<p class="small">${s.given ? NO_WALLET : NO_NAME}</p>`}<p class="small dim" id="share-note" role="status">${sheet ? '' : 'X opens with the text. your picture is copied, so you only have to paste it.'}</p>`;
+  ${pictureAddress() ? `<p class="small">${WALLET}</p>` : s.by ? '' : `<p class="small">${s.given ? NO_WALLET : NO_NAME}</p>`}<p class="small dim" id="share-note" role="status">${sheet ? '' : 'X opens with the text. your picture is copied, so you only have to paste it.'}</p>`;
 
   const canvas = $<HTMLCanvasElement>('#share-card', el);
   const note = $('#share-note', el);

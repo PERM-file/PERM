@@ -42,6 +42,22 @@ export function shownAccount(): Shown | null {
   return p?.backedUp === true && typeof p.address === 'string' ? { kind: 'pocket', name: typeof p.wallet === 'string' ? p.wallet : '', address: p.address } : null;
 }
 
+/**
+ * The address the profile picture is made from: the one of the connected
+ * wallet, on every PERM site. Opening the pocket does not change it, because a
+ * pocket belongs to the wallet that opened it. A pocket with a backup file
+ * stands for itself. Null for an older pocket that does not know its wallet's
+ * address, until that wallet is connected again.
+ */
+export function pictureAddress(): string | null {
+  const account = loadAccount();
+  if (account) return account.address;
+  const p = read(POCKET_STORE);
+  if (p?.backedUp !== true || typeof p.address !== 'string') return null;
+  if (typeof p.account === 'string' && p.account) return p.account;
+  return p.wallet ? null : p.address;
+}
+
 /** False when the browser would not keep it. */
 export function saveAccount(a: Account): boolean {
   try {
