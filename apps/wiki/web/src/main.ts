@@ -17,7 +17,8 @@ import { closePocket, showPocket } from './pocket';
 import { resumeLine, showChoose, showName, showPay } from './perm';
 import { go, startRouter } from './router';
 import { bindSearch } from './search';
-import { refresh } from './state';
+import { firstVisit, onGuideButton, type GuideTopic } from '@perm/inscribe/guide-seen';
+import { refresh, state } from './state';
 import { startWalletButton, showWallet } from './wallet';
 import { wikiPath } from '../../shared/format';
 
@@ -82,12 +83,21 @@ document.addEventListener('click', async (e) => {
   const { page } = await api.random().catch(() => ({ page: null }));
   if (page) go(wikiPath(page));
 });
+async function openGuide(about?: GuideTopic) {
+  const guide = await import('@perm/inscribe/guide');
+  // Somebody who is choosing or paying stays where they are.
+  const busy = location.pathname.startsWith('/perm');
+  guide.openGuide({ site: 'wiki', pocket: true, swap: !!state.swap, payments: state.payments, about, ...(busy ? {} : { onStart: () => go('/perm') }) });
+}
+onGuideButton((about) => void openGuide(about));
 bindArticle();
 startWalletButton();
 
 refresh()
   .then(() => {
     startRouter(show);
+    // Not over an article, a linked section or an unfinished payment.
+    if (location.pathname === '/' && !location.hash && $('#resume').hidden && firstVisit()) void openGuide();
     // Before finished payments are forgotten.
     countRounds();
     settleAll().catch(() => {

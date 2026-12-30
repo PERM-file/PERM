@@ -78,6 +78,13 @@ export function PocketPage({ open, swap }: { open: boolean; swap?: boolean }) {
   const usd = useLitecoinPrice();
   return (
     <section className="tool" aria-label="pocket">
+      {open && (
+        <p>
+          <button className="link small" data-guide="pocket">
+            how does this work?
+          </button>
+        </p>
+      )}
       {open || loadPocket() ? <PocketPanel usdPerCoin={usd} swap={swap} /> : <p className="notice">the {POCKET.name} opens soon. please come back later.</p>}
     </section>
   );

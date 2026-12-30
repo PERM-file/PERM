@@ -4,6 +4,7 @@ Notable changes to PERM, newest first. Every pull request that changes what visi
 
 ## 2026-12-30
 
+* **A guide for the first visit.** Five short steps with moving ASCII pictures explain each site. It opens once by itself on the start page, and again from **how it works** below the navigation. A question next to paying and in the pocket opens it at the right step. Whether it was seen is kept in the browser only.
 * **Connect wallet.** A button at the top right of every page, for Solana and Litecoin wallets. It asks for the address only: no signature, no payment.
 * **Dashboard.** `perm.cx/wallet` shows the files a wallet or pocket keeps, read from the chain, the pocket's balance, every top-up, and unfinished inscriptions. The wiki's wallet page has the same pocket part next to the articles. New endpoints: `POST /api/ltc/received` on perm.cx, `GET /api/ltc/received/<address>` on the wiki.
 * **Profile pictures.** Every connected wallet has a picture made from its address, the same on perm.cx and the wiki, in the header and on the dashboard. On the wiki the star came from the name before; now it always comes from the wallet, also on share cards.

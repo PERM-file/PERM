@@ -332,3 +332,5 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--fg)}
 @media(max-width:720px){.nav{display:none}.wallet-button{margin-right:26px}.top{padding-right:0}}
 .wallet-picture{width:23px;height:23px;margin:-4px 1ch -4px 0;vertical-align:middle;border:1px solid var(--line);box-sizing:content-box}
 @media(max-width:520px){.wallet-button .wallet-picture{margin-right:0}}
+/* the guide's button, below the header on every page */
+.guide-line{display:flex;justify-content:space-between;align-items:center;gap:2ch;padding:6px 0;border-bottom:1px dashed var(--line)}
