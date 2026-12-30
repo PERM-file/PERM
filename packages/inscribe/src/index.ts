@@ -9,3 +9,4 @@ export * from './account';
 export * from './connect';
 export * from './pocket-card';
 export * from './pocket-panel';
+export * from './picture';

@@ -6,7 +6,8 @@
   "description": "Bitcoin and Litecoin inscriptions built in the browser, shared by the studio and the wiki.",
   "exports": {
     ".": "./src/index.ts",
-    "./account": "./src/account.ts"
+    "./account": "./src/account.ts",
+    "./picture": "./src/picture.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",

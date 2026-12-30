@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { CHAINS, disconnect, keptAt, loadPocket, mountPocketCard, openConnect, POCKET, shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe';
+import { CHAINS, disconnect, keptAt, loadPocket, mountPocketCard, openConnect, pictureAddress, POCKET, savePicture, shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe';
 import { Rule, Spinner } from './ascii';
 import { BRAND } from './brand';
 import { forgetFiles, savedFiles, type SavedFile } from './files';
@@ -7,6 +7,7 @@ import { formatBytes } from './format';
 import type { Job } from './jobs';
 import { keptIn, outputsOf, type Kept, type Output } from './kept';
 import { pocketNet, qrMarkup, swaps, useLitecoinPrice } from './pocket';
+import { Picture } from './picture';
 import { baseType, viewPath } from './read';
 
 /** The dashboard: what a wallet keeps, what is in the pocket, and what is not finished. */
@@ -100,8 +101,10 @@ function Who({ account }: { account: Shown }) {
   const wallet = loadPocket()?.wallet;
   const what = { solana: 'solana', litecoin: 'litecoin', pocket: `${POCKET.name}, litecoin` }[account.kind];
   const looking = account.kind === 'litecoin' && account.viewing;
+  const picture = pictureAddress();
   return (
-    <div className="dash-who">
+    <div className={picture ? 'dash-who dash-who--picture' : 'dash-who'}>
+      {picture && <Picture address={picture} />}
       <h2 className="h2">{looking ? 'looking at an address' : account.name || `your ${POCKET.name}`}</h2>
       <p>
         <span title={account.address}>{shortAddress(account.address)}</span> <span className="dim">{what}</span>
@@ -121,6 +124,21 @@ function Who({ account }: { account: Shown }) {
         >
           {copied ? 'copied' : 'copy address'}
         </button>
+        {picture && (
+          <>
+            <button className="link" onClick={() => savePicture(picture, true)}>
+              save picture
+            </button>
+            <button className="link" onClick={() => savePicture(picture, false)}>
+              save it in white
+            </button>
+          </>
+        )}
+        {!picture && (
+          <button className="link" onClick={() => openConnect({ pocket: false })}>
+            connect {wallet} again for your picture
+          </button>
+        )}
         {account.kind === 'pocket' && !wallet ? (
           <button className="link" onClick={() => openConnect({ pocket: false })}>
             connect a wallet too
@@ -131,6 +149,11 @@ function Who({ account }: { account: Shown }) {
           </button>
         )}
       </p>
+      {picture && (
+        <p className="dim small">
+          {looking ? 'the picture of this address' : 'your profile picture'}, the same on perm.cx and permWIKI. it is made from the address: whoever compares the two can tell that they belong together.
+        </p>
+      )}
       {wallet && <p className="dim small">disconnecting also closes your {POCKET.name} in this browser. the money stays in it, and {wallet} opens it again.</p>}
     </div>
   );

@@ -1,0 +1,53 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the picture of a wallet > never changes 1`] = `
+"                       
+                       
+    RMPER  #  PERMP    
+  ERMPERMP # PERMPERM  
+                       
+  MP      ###      PE  
+   E  P ## # ## R  E   
+  E        #        M  
+  RM  #         #  MP  
+  M   #  # # #  #   E  
+     # ## ### ## #     
+  ##### # ### # #####  
+     # ## ### ## #     
+  M   #  # # #  #   E  
+  PE  #         #  ER  
+  E        #        M  
+   M  R ## # ## P  M   
+  MP      ###      PE  
+                       
+  ERMPERMP # PERMPERM  
+    PERMP  #  RMPER    
+                       
+                       "
+`;
+
+exports[`the picture of a wallet > never changes 2`] = `
+"P  M     E   E     M  R
+E M  R     P     R  E M
+   E MP R     P RM E   
+  E M E    #    M E M  
+P  MPE   # # #   ERM  R
+  M E   #  #  #   M E  
+R     #    #    #     P
+ P   # #  # #  # #   P 
+  R  #    ###    #  P  
+E M      #####      E M
+    #     ###     #    
+ P  # ########### #  P 
+    #     ###     #    
+E M      #####      E M
+  P  #    ###    #  R  
+ P   # #  # #  # #   P 
+P     #    #    #     R
+  M E   #  #  #   M E  
+R  ERM   # # #   MPE  P
+  E M E    #    M E M  
+   M ER P     R PE M   
+E M  R     P     R  E M
+R  E     M   M     E  P"
+`;

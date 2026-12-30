@@ -11,7 +11,8 @@ import { isFree, permalink, prepareItem, receiptJson, uploadItem, verifyStored, 
 import type { DataItem } from './ans104';
 import { connect, declined, findWallets, signTypedData, usdcBalance, useBase, type Wallet } from './wallet';
 import { formatUsdc, newAuthorization, paymentHeader, priceStorage, typedData, type PaymentRequirements } from './x402';
-import { shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe/account';
+import { pictureAddress, shortAddress, shownAccount, watchAccount, type Shown } from '@perm/inscribe/account';
+import { Picture } from './picture';
 import { MOON, SUN } from './daynight';
 import { rememberFile } from './files';
 import { useTheme } from './theme';
@@ -463,13 +464,15 @@ function WalletButton({ account, here, pocket, go }: { account: Shown | null; he
   if (!account) {
     return (
       <button className="btn btn--solid wallet-button" onClick={() => void import('@perm/inscribe').then((m) => m.openConnect({ pocket }))}>
-        connect wallet
+        connect<span className="wallet-more"> wallet</span>
       </button>
     );
   }
+  const picture = pictureAddress();
   return (
     <a
       className="btn wallet-button"
+      aria-label={`my dashboard, ${account.kind === 'pocket' ? 'my pocket' : shortAddress(account.address)}`}
       href="/wallet"
       title="open my dashboard"
       aria-current={here ? 'page' : undefined}
@@ -479,7 +482,8 @@ function WalletButton({ account, here, pocket, go }: { account: Shown | null; he
         go('/wallet');
       }}
     >
-      {account.kind === 'pocket' ? 'my pocket' : shortAddress(account.address)}
+      {picture && <Picture address={picture} small />}
+      <span className={picture ? 'wallet-label' : undefined}>{account.kind === 'pocket' ? 'my pocket' : shortAddress(account.address)}</span>
     </a>
   );
 }
