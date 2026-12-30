@@ -263,10 +263,10 @@ export function createApp(opts: Options): Hono {
   app.post('/api/claims', paying, limit({ max: 240, windowMs: MINUTE }), small, async (c) => {
     const { txid } = (await c.req.json().catch(() => ({}))) as { txid?: unknown };
     if (typeof txid !== 'string' || !TXID.test(txid)) throw new BadRequest('this is not a transaction id');
-    const asked = Date.now();
-    const claim = await ledger.claim(txid, (page) => wiki.file(page));
+    let first = false;
+    const claim = await ledger.claim(txid, (page) => wiki.file(page), () => (first = true));
     // The piece that completes an article, and only the first time it is sent.
-    if (Date.parse(claim.at) >= asked && ledger.isPermanent(claim.page)) reserved.giveBack(clientIp(c, trusted));
+    if (first && ledger.isPermanent(claim.page)) reserved.giveBack(clientIp(c, trusted));
     return c.json(claim);
   });
 
