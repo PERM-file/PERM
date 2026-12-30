@@ -17,10 +17,13 @@ import {
   type PocketNet,
 } from './pocket';
 import { base58 } from '@scure/base';
-import { loadAccount, saveAccount } from './account';
+import { loadAccount, saveAccount, shortAddress } from './account';
 import { declinedInWallet } from './coinwallet';
 import { formatCoins, type Utxo } from './ordinals';
-import { forgetSwap, formatSol, lamportsFor, litoshisFor, loadSwap, lookAtSwap, markSeen, startSwap, swapEnded, type Swap, type SwapNet, type SwapOffer } from './swap';
+import {
+  backSays, dropBack, forgetSwap, formatSol, lamportsBack, lamportsFor, litoshisFor, loadBack, loadSwap, lookAtBack, lookAtSwap,
+  markBackSeen, markSeen, pageLink, startBack, startSwap, swapEnded, type Swap, type SwapBack, type SwapNet, type SwapOffer,
+} from './swap';
 import { findSolanaWallets, keyFromWallet, watchSolanaWallets, type SolanaWallet } from './solana';
 
 /**
@@ -81,6 +84,14 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
   let offerAt = 0;
   /** What the part about SOL shows now, so that typing in it is not disturbed. */
   let swapShown = '';
+  /** The way back to SOL: the newest one, the price, and what is shown of it. */
+  let back: SwapBack | null = null;
+  let backOffer: SwapOffer | null = null;
+  let backOfferAt = 0;
+  let backTrouble = '';
+  let backShown = '';
+  /** Swap everything, until an amount is typed. */
+  let backAll = true;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => el.querySelector<T>(`[data-p="${name}"]`);
@@ -238,7 +249,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     <div class="pay-box">${o.qr(`litecoin:${p.address}`)}<div class="pay-fields"><p class="addr">${p.address}</p><p><button class="btn" data-p="copy">copy address</button></p></div></div>
     <p class="small"><strong>paying in ${o.swap ? 'another coin' : 'SOL or another coin'}?</strong> use a swap service you trust that sends litecoin, and enter this address as the receiver. most need at least a few dollars, and their own terms apply.</p>
     <p class="dim small">only send litecoin here, no inscriptions. everything paid from one ${NAME} can be linked by anyone who looks at the chain.</p></div>
-    ${o.pay ? '' : REST}
+    ${o.pay ? '' : `${o.swap ? '<div class="pocket-part" data-p="back" hidden></div>' : ''}${REST}`}
     <p class="small" data-p="said" role="status"></p><p class="small status--err" data-p="problem" role="alert"></p>
     <p class="small">${p.wallet ? `<span data-p="opener"></span> ` : ''}<button class="link" data-p="save">${p.wallet ? 'save a backup file too' : 'save the backup file again'}</button><button class="link" data-p="remove" hidden>${p.wallet ? 'close it in this browser' : 'remove it from this browser'}</button></p></div>`;
     text('opener', `${p.wallet} opens this ${NAME} on any device.`);
@@ -252,6 +263,10 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     showSwap(o.swap ? loadSwap(p.address) : null);
     swapShown = '';
     drawSwap();
+    back = o.swap ? loadBack(p.address) : null;
+    backShown = '';
+    backAll = true;
+    drawBack();
     on('save', saveFile);
     on('pay', () => act(() => o.pay!.run(p)));
     const send = (field: string, build: (to: string, rate: number) => { hex: string; txid: string }, said: string) =>
@@ -272,6 +287,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         const all = p.wallet ? [] : await Promise.all([o.net.payments(p.address), o.net.payments(p.keep)]);
         if (all.flat().length) throw new Error(`something arrived in your ${NAME}. it stays here.`);
         if (!p.wallet && swap && !swapEnded(swap)) throw new Error('litecoin from your swap is still on its way here.');
+        if (!p.wallet && back && !swapEnded(back)) throw new Error(`your swap to SOL is not finished. if it fails, the litecoin comes back to this ${NAME}.`);
         forgetPocket();
         pocket = null;
         draw();
@@ -325,7 +341,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     at.querySelector('span')!.textContent = how;
     const link = at.querySelector('a')!;
     link.textContent = `your order at ${last.service}`;
-    if (last.page.startsWith('https://')) link.href = last.page;
+    const page = pageLink(last.page);
+    if (page) link.href = page;
   }
 
   function drawSwap() {
@@ -353,7 +370,8 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         expired: `no payment reached ${s.service}, so nothing was swapped.`,
       }[s.state]);
       const link = $<HTMLAnchorElement>('order')!;
-      if (s.page.startsWith('https://')) link.href = s.page;
+      const page = pageLink(s.page);
+      if (page) link.href = page;
       link.textContent = `your order at ${s.service}`;
       text('swapend', swapEnded(s) ? 'ok' : 'it was not paid, start again');
       show('swapend', swapEnded(s) || (s.state === 'waiting' && (!s.signature || unseen(s))));
@@ -428,6 +446,142 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
     }
   }
 
+  // --- Back to SOL ------------------------------------------------------------------------
+
+  const backGoing = () => !!back && !back.seen;
+
+  /** What to swap in litoshis, or why it can't be. */
+  function wantedBack(): bigint | string {
+    const { ready } = balanceOf(coins);
+    if (!backOffer) return 'there is no price right now. trying again.';
+    const price = priceOfOne();
+    const typed = Number($<HTMLInputElement>('backsum')?.value.replace(',', '.'));
+    if (!backAll && (!price || !(typed > 0) || typed > 1e6)) return 'please enter an amount in dollars.';
+    const v = backAll ? ready : BigInt(Math.round((typed / price!) * 1e8));
+    const min = BigInt(backOffer.min);
+    const max = BigInt(backOffer.max);
+    if (v < min) return `${backOffer.service} takes at least ${amount(min)}.${ready < min ? ` there is less in your ${NAME}, so it can only be sent to a litecoin address.` : ''}`;
+    if (v > max) return `${backOffer.service} takes at most ${amount(max)} at once.`;
+    if (v > ready) return `there is only ${amount(ready)} in your ${NAME}.`;
+    return v;
+  }
+
+  function showBack() {
+    const field = $<HTMLInputElement>('backsum');
+    if (!field) return;
+    const { ready } = balanceOf(coins);
+    const usd = o.usd(ready);
+    show('backfield', usd !== null);
+    if (usd === null) backAll = true;
+    else if (backAll) field.value = usd.toFixed(2);
+    show('backall', !backAll);
+    const v = wantedBack();
+    text('backgets', typeof v === 'string' ? v : `${formatCoins(v)} LTC becomes about ${formatSol(lamportsBack(v, backOffer!))} SOL, less the network fees.`);
+    const go = $<HTMLButtonElement>('backgo');
+    if (go) go.disabled = busy || typeof v === 'string';
+  }
+
+  function drawBack() {
+    const at = $('back');
+    if (!at || !pocket) return;
+    at.hidden = !back && balanceOf(coins).ready === 0n;
+    const now = `${back ? `${back.id} ${back.state} ${!!back.hex} ${!!back.seen}` : ''} ${backGoing() ? '' : backOffer ? 'form' : 'none'}`;
+    if (now === backShown) return showBack();
+    backShown = now;
+    const order = '<a data-p="backorder" target="_blank" rel="noopener noreferrer"></a>';
+    const form = '<p><strong>swap it back to SOL</strong></p>';
+    if (backGoing()) {
+      const s = back!;
+      const sum = `${formatCoins(BigInt(s.litoshis))} LTC`;
+      at.innerHTML = `${form}<p data-p="backnow" role="status"></p><p class="small">${order}</p><button class="btn" data-p="backend" hidden></button>`;
+      text('backnow', {
+        waiting: s.hex
+          ? `your ${sum} did not reach the litecoin network yet. trying again by itself, please keep this page open. or cancel, and it stays in your ${NAME}.`
+          : `your ${sum} is on its way to ${s.service}. it counts after the next block, usually within a few minutes. you can close this page.`,
+        working: `${s.service} has your ${sum} and sends you SOL. this usually takes a few minutes. you can close this page.`,
+        done: `[x] ${s.service} sent ${s.received ? `${formatSol(BigInt(s.received))} SOL` : 'your SOL'} to ${shortAddress(s.to)}.`,
+        refund: `${s.service} could not swap your ${sum} and is sending it back to your ${NAME}.`,
+        refunded: `${s.service} sent your ${sum} back to your ${NAME}, less the network fee.`,
+        expired: s.hex ? `nothing was sent. your litecoin is still in your ${NAME}.` : `! your payment reached ${s.service} too late. please open your order and ask for help there.`,
+      }[s.state]);
+      text('backend', swapEnded(s) ? 'ok' : `cancel, keep it in my ${NAME}`);
+      show('backend', swapEnded(s) || !!s.hex);
+      on('backend', () =>
+        act(async () => {
+          back = swapEnded(s) ? markBackSeen(s) : await dropBack(o.net, s);
+          drawBack();
+        }),
+      );
+    } else {
+      at.innerHTML = `${form}<p class="small" data-p="backold" hidden>last swap: <span></span>, ${order}.</p>`;
+      if (back) {
+        show('backold', true);
+        at.querySelector('[data-p="backold"] span')!.textContent = `${formatCoins(BigInt(back.litoshis))} LTC ${backSays(back)}`;
+      }
+      if (!backOffer) {
+        at.insertAdjacentHTML('beforeend', '<p class="small" data-p="backgets" role="status"></p>');
+        text('backgets', backTrouble || 'asking for the price…');
+      } else {
+        at.insertAdjacentHTML('beforeend', `<label class="field" data-p="backfield"><span class="small">how much, in dollars</span><input type="text" inputmode="decimal" data-p="backsum" autocomplete="off"></label><button class="link small" data-p="backall" hidden>all of it</button>
+        <label class="field"><span class="small">to this solana address</span><input type="text" data-p="backto" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <p class="small" data-p="backgets" role="status"></p><button class="btn btn--solid" data-p="backgo">swap it to SOL</button>
+        <p class="dim small">please check the address: this can't be undone. the swap is done by <span data-p="backservice"></span>, not by PERM, and <a data-p="backterms" target="_blank" rel="noopener noreferrer">its terms</a> apply. it is not for people in some countries, such as the united states. it sees both addresses and your ip address. if it can't swap, the litecoin comes back to your ${NAME}.</p>`);
+        text('backservice', backOffer.service);
+        const terms = $<HTMLAnchorElement>('backterms')!;
+        if (backOffer.terms.startsWith('https://')) terms.href = backOffer.terms;
+        const account = loadAccount();
+        // Never one that was only looked at.
+        $<HTMLInputElement>('backto')!.value = account?.kind === 'solana' && !account.viewing ? account.address : (pocket.account ?? '');
+        $('backsum')!.oninput = () => {
+          backAll = false;
+          showBack();
+        };
+        on('backall', () => {
+          backAll = true;
+          showBack();
+        });
+        on('backgo', () => act(swapBack));
+      }
+    }
+    const link = $<HTMLAnchorElement>('backorder');
+    if (link && back) {
+      link.textContent = `your order at ${back.service}`;
+      const page = pageLink(back.page);
+      if (page) link.href = page;
+    }
+    showBack();
+  }
+
+  async function swapBack() {
+    const v = wantedBack();
+    if (typeof v === 'string') throw new Error(v);
+    const p = pocket!;
+    const to = $<HTMLInputElement>('backto')!.value;
+    try {
+      back = await startBack(o.swap!, o.net, p, to, backAll ? 'all' : v, backOffer!);
+      backAll = true;
+    } finally {
+      drawBack();
+    }
+  }
+
+  async function lookBack(p: Pocket) {
+    if (!o.swap || o.pay) return;
+    try {
+      if (back && !swapEnded(back)) {
+        const next = await lookAtBack(o.swap, o.net, back);
+        if (pocket === p && back?.id === next.id) back = next;
+      } else if (!backGoing() && balanceOf(coins).ready > 0n && Date.now() - backOfferAt > OFFER_MS) {
+        backOfferAt = Date.now();
+        backOffer = await o.swap.offerBack();
+      }
+    } catch (err) {
+      backTrouble = (err as Error).message;
+      if (!stopped && pocket === p && !backOffer) text('backgets', backTrouble);
+    }
+    if (!stopped && pocket === p && !busy) drawBack();
+  }
+
   function update() {
     if (!pocket?.backedUp || o.onlyOpen || !looked) return;
     const { ready, arriving } = balanceOf(coins);
@@ -450,6 +604,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
       show('swap', !!swap || (!enough && !paid));
     }
     showAmount();
+    drawBack();
     for (const name of ['empty', 'move', 'remove']) {
       const b = $<HTMLButtonElement>(name);
       if (b) b.disabled = busy;
@@ -491,7 +646,7 @@ export function mountPocket(el: HTMLElement, o: PanelOptions): () => void {
         if (!looked || behind) text('ready', behind ? (err as Error).message : 'the network does not answer. trying again.');
       }
     }
-    if (!document.hidden && !busy) await lookSwap(p);
+    if (!document.hidden && !busy) await Promise.all([lookSwap(p), lookBack(p)]);
     clearTimeout(timer);
     if (!stopped) timer = setTimeout(look, POLL_MS);
   }

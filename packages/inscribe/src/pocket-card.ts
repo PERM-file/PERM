@@ -3,11 +3,11 @@ import { otherOwner } from './connect';
 import { CHAINS, formatCoins, type Received, type Utxo } from './ordinals';
 import { balanceOf, loadPocket, POCKET, type Pocket } from './pocket';
 import { mountPocket, type PanelOptions } from './pocket-panel';
-import { formatSol, lookAtSwaps, pastSwaps, type Swap } from './swap';
+import { backSays, formatSol, lookAtBacks, lookAtSwaps, pageLink, pastBacks, pastSwaps, type Swap, type SwapBack } from './swap';
 
 /**
- * The pocket on the dashboard: how much is in it, and everything that was put
- * in. Filling it and taking money out stay on the pocket's own page.
+ * The pocket on the dashboard: how much is in it, everything that was put in,
+ * and what was swapped back to SOL. Filling it and taking money out stay on the pocket's own page.
  */
 
 export type CardOptions = Pick<PanelOptions, 'net' | 'usd' | 'qr' | 'swap'>;
@@ -30,6 +30,11 @@ export function swapSays(s: Swap): string {
   }[s.state];
 }
 
+const orderLink = (page: string) => {
+  const href = pageLink(page);
+  return href ? { label: 'order', href } : null;
+};
+
 export interface TopUp {
   /** Missing while a payment waits for its block. */
   at?: number;
@@ -39,12 +44,12 @@ export interface TopUp {
 }
 
 /**
- * Swaps and arrived litecoin in one list, newest first. A swap and its arrival
+ * Swaps in both directions and arrived litecoin in one list, newest first. A swap and its arrival
  * become one entry only when the service names the very transaction that the
  * chain shows. Otherwise both are listed, because a difference is what one
  * needs to see.
  */
-export function topUps(swaps: Swap[], received: Received[]): TopUp[] {
+export function topUps(swaps: Swap[], received: Received[], backs: SwapBack[] = []): TopUp[] {
   const paid = new Map(received.map((r) => [r.txid, r]));
   const joined = new Set(swaps.flatMap((s) => (s.payout && paid.has(s.payout) ? [s.payout] : [])));
   const transaction = (txid: string) => ({ label: 'transaction', href: CHAINS.litecoin.txUrl(txid) });
@@ -55,7 +60,7 @@ export function topUps(swaps: Swap[], received: Received[]): TopUp[] {
         at: Date.parse(s.startedAt),
         amount: `${formatSol(BigInt(s.lamports))} SOL`,
         says: arrived ? `became ${formatCoins(arrived.value)} LTC, ${arrived.confirmed ? `arrived in your ${NAME}` : 'arriving, ready after the next block'}` : swapSays(s),
-        link: arrived ? transaction(arrived.txid) : s.page.startsWith('https://') ? { label: 'order', href: s.page } : null,
+        link: arrived ? transaction(arrived.txid) : orderLink(s.page),
       };
     }),
     ...received.filter((r) => !joined.has(r.txid)).map((r) => ({
@@ -65,6 +70,14 @@ export function topUps(swaps: Swap[], received: Received[]): TopUp[] {
       link: transaction(r.txid),
     })),
   ];
+  all.push(
+    ...backs.map((s) => ({
+      at: Date.parse(s.startedAt),
+      amount: `${formatCoins(BigInt(s.litoshis))} LTC`,
+      says: backSays(s),
+      link: orderLink(s.page),
+    })),
+  );
   const when = (t: TopUp) => t.at ?? Number.MAX_SAFE_INTEGER;
   return all.sort((a, b) => when(b) - when(a));
 }
@@ -117,13 +130,14 @@ export function mountPocketCard(el: HTMLElement, o: CardOptions): () => void {
   async function look(p: Pocket) {
     clearTimeout(timer);
     if (!document.hidden) {
-      const [coins, received, swaps] = await Promise.all([
+      const [coins, received, swaps, backs] = await Promise.all([
         o.net.payments(p.address).catch((err: Error): Utxo[] | null => {
           trouble = /behind/.test(err?.message ?? '') ? err.message : 'the network does not answer. trying again.';
           return null;
         }),
         o.net.received ? o.net.received(p.address).catch((): Received[] | null => null) : null,
         o.swap ? lookAtSwaps(o.swap, p.address) : pastSwaps(p.address),
+        o.swap ? lookAtBacks(o.swap, o.net, p.address) : pastBacks(p.address),
       ]);
       if (stopped) return;
       if (coins) {
@@ -140,11 +154,11 @@ export function mountPocketCard(el: HTMLElement, o: CardOptions): () => void {
         $('out').hidden = ready === 0n;
       } else if (!known) $('sum').textContent = trouble;
       // An answer that is missing must not look like money that is missing.
-      if (received || !list.length) list = topUps(swaps, received ?? []);
+      if (received || !list.length) list = topUps(swaps, received ?? [], backs);
       $('none').textContent = received
         ? list.length
           ? ''
-          : 'nothing yet. every payment into it will be listed here.'
+          : 'nothing yet. every payment into it and every swap will be listed here.'
         : 'the payments could not be loaded from the network just now. trying again.';
       drawList();
     }
@@ -171,7 +185,7 @@ export function mountPocketCard(el: HTMLElement, o: CardOptions): () => void {
     const other = otherOwner();
     el.innerHTML = `<div class="pocket-card"><p class="pocket-sum" data-k="sum">looking…</p><p data-k="state" role="status"></p>${other ? '<p class="small warn" data-k="other"></p>' : ''}
     <div class="pocket-acts"><a class="btn btn--solid" href="/pocket" data-k="fill">add money</a><a class="btn" href="/pocket" data-k="out" hidden>take it out</a></div>
-    <h3>top-ups</h3><p class="small dim" data-k="none">looking…</p><ul class="moves" data-k="list"></ul><button class="link small" data-k="more" hidden></button></div>`;
+    <h3>top-ups and swaps</h3><p class="small dim" data-k="none">looking…</p><ul class="moves" data-k="list"></ul><button class="link small" data-k="more" hidden></button></div>`;
     if (other) $('other').textContent = `! this ${NAME} was opened with another solana account, ${shortAddress(other)}. to switch, disconnect and connect again.`;
     $('more').onclick = () => {
       all = true;

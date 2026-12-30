@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { hex } from '@scure/base';
 import { RawTx } from '@scure/btc-signer';
-import { describe, expect, it } from 'vitest';
-import { envelopes, fileName, kindOf, parseRef, refPath, txidOf, type Read } from '../src/read';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { envelopes, fileName, kindOf, NotFound, parseRef, readRef, refPath, txidOf, type Read } from '../src/read';
 
 const fixture = (name: string) => new URL(`./fixtures/${name}`, import.meta.url);
 const GENESIS_TXID = 'cf38affe98325fd5172caea88efba7934ddfcb86005c3d1405ff46526a547e79';
@@ -122,5 +122,47 @@ describe('what kind of content', () => {
     expect(fileName(read('text/plain;charset=utf-8'))).toBe(`${GENESIS_TXID}i0.txt`);
     expect(fileName(read('image/jpeg'))).toBe(`${GENESIS_TXID}i0.jpg`);
     expect(fileName(read('application/x-unknown', new Uint8Array(4)))).toBe(`${GENESIS_TXID}i0.bin`);
+  });
+});
+
+describe('reading while an explorer is behind', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const ref = { kind: 'inscription', txid: GENESIS_TXID, index: 0 } as const;
+  const SECOND = 'api.blockcypher.com';
+  const stand = (second: () => Response, first: (path: string) => Response = () => new Response('Transaction not found', { status: 404 })) => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      const { host, pathname } = new URL(url);
+      asked.push(host);
+      return host === SECOND ? second() : host === 'litecoinspace.org' ? first(pathname) : new Response('Transaction not found', { status: 404 });
+    });
+    return asked;
+  };
+  const answer = (changes = {}) => Response.json({ hex: hex.encode(genesisTx), block_height: 3234414, confirmed: '2026-12-22T13:00:04Z', ...changes });
+
+  it('finds the file at the second source, with its block', async () => {
+    stand(() => answer());
+    const read = await readRef(ref);
+    expect(read.bytes).toEqual(genesisFile);
+    expect(read).toMatchObject({ network: 'litecoin', proven: true, block: { height: 3234414, time: 1797944404 } });
+    stand(() => answer({ block_height: -1, confirmed: undefined }));
+    expect((await readRef(ref)).block).toBeUndefined();
+  });
+
+  it('leaves the second source alone when the first has it', async () => {
+    const asked = stand(() => answer(), (path) => (path.endsWith('/hex') ? new Response(hex.encode(genesisTx)) : Response.json({ confirmed: true, block_height: 3234414, block_time: 1 })));
+    expect((await readRef(ref)).block).toEqual({ height: 3234414, time: 1 });
+    expect(asked).not.toContain(SECOND);
+  });
+
+  it('says what is not there, and what nobody could tell', async () => {
+    stand(() => new Response('{}', { status: 404 }));
+    await expect(readRef(ref)).rejects.toThrow(NotFound);
+    for (const second of [() => new Response('{}', { status: 429 }), () => answer({ hex: undefined })]) {
+      stand(second);
+      await expect(readRef(ref)).rejects.toThrow('not every source answered');
+    }
+    stand(() => answer());
+    await expect(readRef({ ...ref, txid: 'ab'.repeat(32) })).rejects.toThrow('does not match this id');
   });
 });
