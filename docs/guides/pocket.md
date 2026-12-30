@@ -34,7 +34,9 @@ Choose **inscribe on litecoin**, then **i have SOL or something else**, and pay 
 
 ## Take everything out
 
-On the **pocket** page you can send all the money to any Litecoin address, and move inscriptions to a wallet with ordinals support. Moving them costs the network fee, which comes out of the pocket.
+**Back to SOL.** Where swaps are offered, the **pocket** page also swaps the Litecoin back. Choose an amount or everything, and check the Solana address: a connected wallet, or the one that opened the pocket, is filled in. The pocket pays SideShift directly, and SideShift sends SOL to that address. The smallest amount is about $3, and each direction costs the network fees and SideShift's margin. If the swap can't be done, the Litecoin comes back to the pocket.
+
+**As Litecoin.** On the same page you can send all the money to any Litecoin address, and move inscriptions to a wallet with ordinals support. Moving them costs the network fee, which comes out of the pocket.
 
 ## Good to know
 

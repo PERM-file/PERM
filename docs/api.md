@@ -19,8 +19,10 @@ It answers PERM's own pages only (no CORS headers), caps request bodies at 16 KB
 | POST | `/api/ltc/tx` | the transaction as hex | Broadcasts it: `{ txid }` |
 | GET | `/api/swap/offer` | none | SOL to Litecoin: `{ rate, min, max, service, terms }`, amounts in lamports. 403 where the service does not serve the visitor |
 | POST | `/api/swap/order` | `{ to, from, amount }` | An order that pays the pocket `to`: `{ id, deposit, min, max, expiresAt, blockhash, page }` |
-| POST | `/api/swap/status` | `{ id }` | `{ state }`: `waiting`, `working`, `done`, `refund`, `refunded` or `expired` |
+| GET | `/api/swap/back/offer` | none | The same for Litecoin to SOL, amounts in litoshis |
+| POST | `/api/swap/back/order` | `{ to, from }` | An order that pays the Solana address `to` and refunds the pocket `from`: `{ id, deposit, min, max, expiresAt, page }` |
+| POST | `/api/swap/status` | `{ id }` | `{ state, payout?, received? }`: `waiting`, `working`, `done`, `refund`, `refunded` or `expired`, and once done the transaction and amount that were sent |
 
 `/api/upgrade` exists because OpenTimestamps calendars send no CORS headers. It asks only calendars on a fixed list (`OTS_UPGRADE_CALENDARS` in `packages/core/src/ots.ts`), so it cannot be used to reach any other host. Commitments are 1 to 64 bytes of hex, answers are capped at 64 KiB, and it allows 30 requests a minute per visitor.
 
-The `/api/swap` routes exist only with a swap service and the pocket switched on. A visitor can make 10 orders an hour.
+The `/api/swap` routes exist only with a swap service and the pocket switched on. A visitor can make 10 orders an hour, both directions together.
